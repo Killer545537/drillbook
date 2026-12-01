@@ -5,7 +5,7 @@ import { sql } from "drizzle-orm";
 
 import { COURSES, RUNS } from "../db/courses.ts";
 import { db } from "../db/index.ts";
-import { courseRuns, courses } from "../db/schema.ts";
+import { courseRuns, courses } from "../db/schema/courses.ts";
 import { upsertWeek } from "../lib/ingest.ts";
 
 const take = (column: string) => sql.raw(`excluded.${column}`);

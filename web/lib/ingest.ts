@@ -4,7 +4,9 @@ import { type Question, Week } from "@drillbook/schema";
 import { and, eq, notInArray, type SQL, sql } from "drizzle-orm";
 
 import type { Db } from "../db/index.ts";
-import { assets, courseRuns, questions } from "../db/schema.ts";
+import { assets } from "../db/schema/assets.ts";
+import { courseRuns } from "../db/schema/courses.ts";
+import { questions } from "../db/schema/questions.ts";
 
 type QuestionRow = typeof questions.$inferInsert & { contentHash: string };
 type AssetRow = typeof assets.$inferInsert;

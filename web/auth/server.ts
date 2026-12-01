@@ -4,14 +4,14 @@ import { nextCookies } from "better-auth/next-js";
 import { headers } from "next/headers";
 
 import { db } from "@/db/index.ts";
-import * as schema from "@/db/schema.ts";
+import * as authSchema from "@/db/schema/auth.ts";
 import { env } from "@/env.ts";
 
-// Regenerate the tables in db/schema.ts after adding a plugin: `pnpm dlx auth generate --config auth/server.ts`.
+// Its tables live in db/schema/auth.ts; regenerate them after adding a plugin (see that file).
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
-  database: drizzleAdapter(db, { provider: "pg", schema }),
+  database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
   emailAndPassword: { enabled: true },
   socialProviders: {
     google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET },

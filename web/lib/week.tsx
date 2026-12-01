@@ -4,7 +4,7 @@ import { inArray } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { db } from "../db/index.ts";
-import { assets } from "../db/schema.ts";
+import { assets } from "../db/schema/assets.ts";
 import { assetRefs, type ImageInfo, Md, MdInline, withImageInfo } from "./markdown.tsx";
 import { courseById, type QuestionRow, weekQuestions } from "./queries.ts";
 

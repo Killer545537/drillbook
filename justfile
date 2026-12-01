@@ -32,7 +32,7 @@ test:
 gen:
     pnpm --dir schema gen
 
-# Generate a SQL migration after changing web/db/schema.ts; review it before applying
+# Generate a SQL migration after changing web/db/schema/; review it before applying
 db-generate name:
     pnpm --dir web exec drizzle-kit generate --name {{name}}
 

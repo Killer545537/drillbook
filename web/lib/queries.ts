@@ -2,10 +2,11 @@ import { and, asc, count, eq, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { db } from "../db/index.ts";
-import { courses, questions } from "../db/schema.ts";
+import { courses } from "../db/schema/courses.ts";
+import { questions } from "../db/schema/questions.ts";
 import { route } from "./route.ts";
 
-// A question is live while at least one run still includes it (see seenInRuns in db/schema.ts).
+// A question is live while at least one run still includes it (see seenInRuns in db/schema/questions.ts).
 const live = sql`cardinality(${questions.seenInRuns}) > 0`;
 const ofType = (type: string) => sql<number>`count(*) filter (where ${questions.type} = ${type})`.mapWith(Number);
 
