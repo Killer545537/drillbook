@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { MarkSvg } from "@/components/brand-image.tsx";
+import { MarkSvg } from "@/components/brand/brand-image.tsx";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";

@@ -51,6 +51,11 @@ Style is the same on both sides: 120 columns, double quotes, sorted imports.
 - Fonts come from `next/font` in `web/app/layout.tsx`: Geist (`font-sans`), Bricolage Grotesque (`font-display`), JetBrains Mono (`font-mono`, metadata only, uppercase).
 - One light theme, no dark mode. One accent per view. Green and red only mean correct and wrong, after checking, always repeated in text.
 
+## Structure
+
+- `web/app/` holds routes only, in groups whose `layout.tsx` carries the shared shell: `(marketing)` landing, `(auth)` sign-in and sign-up, `(app)` pages under the app bar, `(study)` a week's practice, mock and results. A `page.tsx` composes components and holds route config (metadata, `generateStaticParams`), nothing else.
+- `web/components/<area>/` holds everything a page renders; `components/ui/` the design system's primitives (`Button`, `ButtonLink`, `Input`, `Field`, `Stat`, `Progress`, `Icon`, `Logo`). Use them instead of raw `db-btn` or `db-input` markup.
+
 ## Database
 
 - Schema in `web/db/schema/`, one file per area, re-exported by `index.ts` (Drizzle, `casing: "snake_case"`). Better Auth's tables are alone in `auth.ts`. After changing it: `just db-generate <name>`, read the SQL in `web/db/migrations/`, then `just db-migrate`.

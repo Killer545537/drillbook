@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, JetBrains_Mono } from "next/font/google";
 
-import { BRAND } from "@/components/brand-image.tsx";
+import { BRAND } from "@/components/brand/brand-image.tsx";
+import { Providers } from "@/components/layout/providers.tsx";
 import { env } from "@/env.ts";
-import { openGraph } from "@/lib/og.ts";
 
 import "./globals.css";
 
-import { Providers } from "./providers.tsx";
+import { openGraph } from "@/lib/og.ts";
 
 // The design system's three families, self-hosted by next/font. tokens.css builds --font-sans,
 // --font-display and --font-mono from these variables.

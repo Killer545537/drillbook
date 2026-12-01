@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { BRAND } from "@/components/brand-image.tsx";
+import { BRAND } from "@/components/brand/brand-image.tsx";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {

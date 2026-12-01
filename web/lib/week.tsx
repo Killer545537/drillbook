@@ -2,6 +2,7 @@
 import type { Gradable } from "@drillbook/schema/grade";
 import { inArray } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { notFound } from "next/navigation";
 
 import { db } from "../db/index.ts";
 import { assets } from "../db/schema/assets.ts";
@@ -49,6 +50,14 @@ export async function loadWeek(courseId: string, week: number) {
   const md = (text: string | null) => (text === null ? null : <Md>{withImageInfo(text, images)}</Md>);
   const inline = (text: string) => <MdInline>{withImageInfo(text, images)}</MdInline>;
   return { course, rows, md, inline };
+}
+
+/** A week for a page, from its route params: a 404 when the week isn't a number or has no live questions. */
+export async function requireWeek(courseId: string, weekParam: string) {
+  const week = parseWeek(weekParam);
+  const loaded = week === undefined ? null : await loadWeek(courseId, week);
+  if (week === undefined || loaded === null) notFound();
+  return { ...loaded, week };
 }
 
 export const TYPE_LABEL = { mcq: "MCQ", msq: "MSQ", numeric: "Numerical" } as const;

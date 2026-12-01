@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { LogoMark } from "@/components/logo.tsx";
+import { ButtonLink } from "@/components/ui/button.tsx";
+import { LogoMark } from "@/components/ui/logo.tsx";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: true } };
 
@@ -21,12 +21,12 @@ export default function NotFound() {
         <p className="m-0 text-ink-muted">The page you followed doesn’t exist, or the week hasn’t been added yet.</p>
       </div>
       <div className="flex flex-wrap justify-center gap-2.5">
-        <Link href="/courses" className="db-btn db-btn-lg db-btn-primary">
+        <ButtonLink href="/courses" variant="primary" size="lg">
           Browse courses
-        </Link>
-        <Link href="/" className="db-btn db-btn-lg db-btn-secondary">
+        </ButtonLink>
+        <ButtonLink href="/" variant="secondary" size="lg">
           Home
-        </Link>
+        </ButtonLink>
       </div>
     </main>
   );

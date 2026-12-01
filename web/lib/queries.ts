@@ -1,5 +1,6 @@
 import { and, asc, count, eq, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { notFound } from "next/navigation";
 
 import { db } from "../db/index.ts";
 import { courses } from "../db/schema/courses.ts";
@@ -67,6 +68,18 @@ export async function getCourse(id: string) {
   return course === undefined ? undefined : { ...course, weekStats };
 }
 
+export type CourseDetail = NonNullable<Awaited<ReturnType<typeof getCourse>>>;
+
+/** A course's live question count across all weeks. */
+export const courseTotal = (course: CourseDetail) => course.weekStats.reduce((n, w) => n + w.total, 0);
+
+/** One course for a page: a 404 when the id matches no course. */
+export async function requireCourse(id: string) {
+  const course = await getCourse(id);
+  if (course === undefined) notFound();
+  return course;
+}
+
 /** The first practisable week across the library, for links that need somewhere to land. */
 export async function firstWeek() {
   "use cache";
@@ -104,6 +117,16 @@ export async function allWeeks() {
     .where(live)
     .orderBy(asc(questions.courseId), asc(questions.week));
   return rows;
+}
+
+/** generateStaticParams for course pages. */
+export async function courseParams() {
+  return (await listCourses()).map((c) => ({ course: c.id }));
+}
+
+/** generateStaticParams for a week's pages. */
+export async function weekParams() {
+  return (await allWeeks()).map((w) => ({ course: w.course, week: String(w.week) }));
 }
 
 export const courseHref = (courseId: string) => route(`/courses/${courseId}`);

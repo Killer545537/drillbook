@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
-import { BRAND, MarkSvg } from "@/components/brand-image.tsx";
+import { BRAND, MarkSvg } from "@/components/brand/brand-image.tsx";
 
 export const alt = "Drillbook: every NPTEL assignment, solved and sorted into a practice deck.";
 export const size = { width: 1200, height: 630 };
