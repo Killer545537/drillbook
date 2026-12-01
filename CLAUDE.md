@@ -15,10 +15,19 @@ The docs are the source of truth. When work changes a decision in them, update t
 - `ingest/data/` holds downloaded PDFs and ingester output. It is gitignored; never commit it.
 - `ingest/evals/<run>/w<NN>/questions.json` are hand-written expected outputs, used to grade the parser. Official text in them is transcribed verbatim, typos included.
 
+## Commands
+
+Run from the repo root (`just` lists them all):
+
+- `just fmt`: apply ruff's lint fixes, then format the Python code.
+- `just check`: lint, format check, ty type check and both sides' tests. Must pass before every commit.
+
+Python style is set in `ingest/pyproject.toml`: 120 columns, double quotes, ruff rules `E4 E7 E9 F I UP B SIM RUF`.
+
 ## Schema
 
 - `schema/questions.ts` (Zod) is the contract. Never edit `schema/questions.schema.json` or `ingest/src/drill/models.py` by hand.
-- After changing it: `pnpm --dir schema gen`, then `pnpm --dir schema test` and `uv run --directory ingest pytest`.
+- After changing it: `just gen`, then `just test`.
 - TypeScript runs directly on Node 25 (no build step), so use only erasable syntax (no `enum`, no `namespace`) and import with `.ts` extensions.
 
 ## Version control

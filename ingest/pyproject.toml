@@ -11,7 +11,16 @@ dependencies = [
 dev = [
     "datamodel-code-generator>=0.106.0",
     "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "ty>=0.0.115",
 ]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["src/drill/models.py"]  # generated
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [build-system]
 requires = ["uv_build>=0.13,<0.14"]
