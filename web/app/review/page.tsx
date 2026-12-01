@@ -7,7 +7,11 @@ import { listCourses } from "@/lib/queries.ts";
 
 import { Ledger } from "./ledger.tsx";
 
-export const metadata: Metadata = { title: "Mistake ledger · Drillbook" };
+export const metadata: Metadata = {
+  title: "Mistake ledger",
+  description: "The questions you got wrong, brought back for review when they are due.",
+  robots: { index: false, follow: true },
+};
 
 export default async function ReviewPage() {
   await connection();

@@ -10,7 +10,8 @@ import { gradable, loadWeek, parseWeek } from "@/lib/week.tsx";
 
 type Props = PageProps<"/courses/[course]/week/[week]/mock/results">;
 
-export const metadata: Metadata = { title: "Mock test results · Drillbook" };
+// The URL carries one learner's answers, so keep it out of search results.
+export const metadata: Metadata = { title: "Mock test results", robots: { index: false, follow: true } };
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

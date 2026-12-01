@@ -2,7 +2,8 @@ import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { mockHref } from "@/lib/queries.ts";
+import { openGraph } from "@/lib/og.ts";
+import { courseById, mockHref } from "@/lib/queries.ts";
 import { loadWeek, parseWeek } from "@/lib/week.tsx";
 
 import { Mock, type MockQuestion } from "./mock.tsx";
@@ -10,7 +11,17 @@ import { Mock, type MockQuestion } from "./mock.tsx";
 type Props = PageProps<"/courses/[course]/week/[week]/mock">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `Mock test · Week ${(await params).week} · Drillbook` };
+  const { course: courseId, week } = await params;
+  const course = await courseById(courseId);
+  if (course === undefined) return { title: "Course not found" };
+  const title = `Week ${week} mock test · ${course.title}`;
+  const description = `Run week ${week} of NPTEL's ${course.title} as a timed exam. Answers and explanations appear when you submit.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/courses/${course.id}/week/${week}/mock` },
+    openGraph: openGraph(title, description),
+  };
 }
 
 export default async function MockPage({ params }: Props) {

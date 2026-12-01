@@ -4,7 +4,11 @@ import Link from "next/link";
 import { AuthAside, Benefits, Divider } from "../_auth/aside.tsx";
 import { NewPasswordField } from "../_auth/fields.tsx";
 
-export const metadata: Metadata = { title: "Create account · Drillbook" };
+export const metadata: Metadata = {
+  title: "Create account",
+  description: "Create a Drillbook account to save your progress across every NPTEL course you study.",
+  robots: { index: false, follow: true },
+};
 
 const BENEFITS = [
   "A mistake ledger that brings back what you miss",

@@ -2,7 +2,8 @@ import "katex/dist/katex.min.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { mockHref } from "@/lib/queries.ts";
+import { openGraph } from "@/lib/og.ts";
+import { courseById, mockHref } from "@/lib/queries.ts";
 import { gradable, loadWeek, parseWeek, TYPE_LABEL } from "@/lib/week.tsx";
 
 import { Practice, type PracticeQuestion } from "./practice.tsx";
@@ -10,7 +11,17 @@ import { Practice, type PracticeQuestion } from "./practice.tsx";
 type Props = PageProps<"/courses/[course]/week/[week]/practice">;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: `Practice · Week ${(await params).week} · Drillbook` };
+  const { course: courseId, week } = await params;
+  const course = await courseById(courseId);
+  if (course === undefined) return { title: "Course not found" };
+  const title = `Week ${week} practice · ${course.title}`;
+  const description = `Week ${week} of NPTEL's ${course.title}, one question at a time: instant feedback, the answer and a worked explanation for each.`;
+  return {
+    title,
+    description,
+    alternates: { canonical: `/courses/${course.id}/week/${week}/practice` },
+    openGraph: openGraph(title, description),
+  };
 }
 
 export default async function PracticePage({ params }: Props) {

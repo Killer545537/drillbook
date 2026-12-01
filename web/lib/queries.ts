@@ -1,4 +1,5 @@
 import { and, asc, count, eq, sql } from "drizzle-orm";
+import { cache } from "react";
 
 import { db } from "../db/index.ts";
 import { courses, questions } from "../db/schema.ts";
@@ -23,10 +24,13 @@ export function listCourses() {
     .orderBy(asc(courses.title));
 }
 
-/** One course, its weeks that have questions, and its question-type breakdown. */
-export async function getCourse(id: string) {
+/** One course row; cached per request so a page and its metadata share the lookup. */
+export const courseById = cache((id: string) => db.query.courses.findFirst({ where: eq(courses.id, id) }));
+
+/** One course, its weeks that have questions, and its question-type breakdown. Cached per request. */
+export const getCourse = cache(async (id: string) => {
   const [course, weekStats] = await Promise.all([
-    db.query.courses.findFirst({ where: eq(courses.id, id) }),
+    courseById(id),
     db
       .select({
         week: questions.week,
@@ -41,7 +45,7 @@ export async function getCourse(id: string) {
       .orderBy(asc(questions.week)),
   ]);
   return course === undefined ? undefined : { ...course, weekStats };
-}
+});
 
 /** The first practisable week across the library, for links that need somewhere to land. */
 export async function firstWeek() {

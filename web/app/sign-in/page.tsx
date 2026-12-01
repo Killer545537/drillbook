@@ -4,7 +4,11 @@ import Link from "next/link";
 import { AuthAside, BubbleSheet, Divider } from "../_auth/aside.tsx";
 import { PasswordField } from "../_auth/fields.tsx";
 
-export const metadata: Metadata = { title: "Sign in · Drillbook" };
+export const metadata: Metadata = {
+  title: "Sign in",
+  description: "Sign in to Drillbook to keep your progress, mistake ledger and mock-test scores.",
+  robots: { index: false, follow: true },
+};
 
 // ponytail: the layout only. BetterAuth with Google arrives in build step 9; until then the buttons go to the
 // library and nothing typed here leaves the page (no <form>, so Enter can't submit it anywhere).

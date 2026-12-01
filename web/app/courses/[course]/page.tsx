@@ -6,13 +6,22 @@ import type { ReactNode } from "react";
 
 import { AppBar } from "@/components/app-bar.tsx";
 import { Icon, type IconName } from "@/components/icon.tsx";
+import { openGraph } from "@/lib/og.ts";
 import { getCourse, mockHref, practiceHref } from "@/lib/queries.ts";
 
 import { type WeekRow, Weeks } from "./weeks.tsx";
 
 export async function generateMetadata({ params }: PageProps<"/courses/[course]">): Promise<Metadata> {
   const course = await getCourse((await params).course);
-  return { title: `${course?.title ?? "Course"} · Drillbook` };
+  if (course === undefined) return { title: "Course not found" };
+  const total = course.weekStats.reduce((n, w) => n + w.total, 0);
+  const description = `Practise NPTEL's ${course.title} (${course.instructor}, ${course.institute}) week by week: ${total} assignment questions with answers and worked explanations.`;
+  return {
+    title: course.title,
+    description,
+    alternates: { canonical: `/courses/${course.id}` },
+    openGraph: openGraph(course.title, description),
+  };
 }
 
 export default async function CoursePage({ params }: PageProps<"/courses/[course]">) {

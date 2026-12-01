@@ -1,11 +1,11 @@
 // Server-side loading for a practisable week: rows, course credit, and markdown renderers with images resolved.
 import type { Gradable } from "@drillbook/schema/grade";
-import { eq, inArray } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 
 import { db } from "../db/index.ts";
-import { assets, courses } from "../db/schema.ts";
+import { assets } from "../db/schema.ts";
 import { assetRefs, type ImageInfo, Md, MdInline, withImageInfo } from "./markdown.tsx";
-import { type QuestionRow, weekQuestions } from "./queries.ts";
+import { courseById, type QuestionRow, weekQuestions } from "./queries.ts";
 
 export function gradable({ type, answer }: QuestionRow): Gradable {
   if (type === "msq" && Array.isArray(answer)) return { type, answer };
@@ -34,10 +34,7 @@ export function parseWeek(param: string) {
 }
 
 export async function loadWeek(courseId: string, week: number) {
-  const [course, rows] = await Promise.all([
-    db.query.courses.findFirst({ where: eq(courses.id, courseId) }),
-    weekQuestions(courseId, week),
-  ]);
+  const [course, rows] = await Promise.all([courseById(courseId), weekQuestions(courseId, week)]);
   if (course === undefined || rows.length === 0) return null;
   const images = await loadImages(rows);
   const md = (text: string | null) => (text === null ? null : <Md>{withImageInfo(text, images)}</Md>);

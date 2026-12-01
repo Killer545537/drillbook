@@ -5,7 +5,11 @@ import { AppBar } from "@/components/app-bar.tsx";
 
 import { Profile } from "./profile.tsx";
 
-export const metadata: Metadata = { title: "Profile · Drillbook" };
+export const metadata: Metadata = {
+  title: "Profile",
+  description: "Your Drillbook progress and study preferences.",
+  robots: { index: false, follow: true },
+};
 
 export default function ProfilePage() {
   return (
