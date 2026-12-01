@@ -251,7 +251,7 @@ Every hosted piece fits a free tier at this volume.
 | Database | Neon Postgres with Drizzle | Known stack, branching, free tier |
 | Auth | BetterAuth (`web/auth/`) with Google sign-in, plus email and password | Students already have Google accounts; email covers the rest |
 | Client state and forms | TanStack Query (the session, shared by the app bar, forms and sign-out), TanStack Form with Zod | One session cache that sign-in and sign-out update; validation from the same kind of schema as the contract |
-| Environment | t3-env (`web/env.ts`) | Every variable validated once, typed, never read from `process.env` directly |
+| Environment | t3-env (`web/env.ts`), with every variable mapped in `runtimeEnv` | Every variable validated once and typed; no other file reads `process.env` |
 | Math and markdown | react-markdown, remark-math, rehype-katex | Rendered on the server |
 | Search | Postgres full-text search | No separate search service |
 | Spaced repetition | `ts-fsrs` | FSRS scheduling for the mistake ledger |

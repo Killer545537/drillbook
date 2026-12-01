@@ -34,11 +34,11 @@ gen:
 
 # Generate a SQL migration after changing web/db/schema/; review it before applying
 db-generate name:
-    pnpm --dir web exec drizzle-kit generate --name {{name}}
+    cd web && node --env-file=.env.local node_modules/drizzle-kit/bin.cjs generate --name {{name}}
 
 # Apply pending migrations to the database in web/.env.local
 db-migrate:
-    pnpm --dir web exec drizzle-kit migrate
+    cd web && node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate
 
 # Load web/db/courses.ts and every week in ingest/evals/ (safe to re-run)
 seed:

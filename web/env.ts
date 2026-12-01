@@ -1,21 +1,37 @@
 import { createEnv } from "@t3-oss/env-nextjs";
-import { vercel } from "@t3-oss/env-nextjs/presets-zod";
 import { z } from "zod";
 
-// Every environment variable the site reads, validated once at startup. See .env.example for what each one is.
-// Server-only: nothing here may reach the browser, so there is no client section.
+// The only place that reads process.env: everything else imports `env` from here. See .env.example for what each
+// variable is. Every variable is server-only; a browser one goes in `client` with a NEXT_PUBLIC_ prefix.
 export const env = createEnv({
   server: {
     DATABASE_URL: z.url(),
     SITE_URL: z.url().optional(),
     ASSETS_URL: z.url().optional(),
+
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url(),
+
     GOOGLE_CLIENT_ID: z.string(),
     GOOGLE_CLIENT_SECRET: z.string(),
+
+    // Set by Vercel: the production domain, without https://.
+    VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
   },
-  // VERCEL_PROJECT_PRODUCTION_URL and the rest of Vercel's system variables.
-  extends: [vercel()],
-  experimental__runtimeEnv: {},
+  client: {},
+  runtimeEnv: {
+    DATABASE_URL: process.env.DATABASE_URL,
+    SITE_URL: process.env.SITE_URL,
+    ASSETS_URL: process.env.ASSETS_URL,
+
+    BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+    BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+
+    GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+
+    VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  },
+  // A blank line in .env.local (SITE_URL=) means unset, not an empty string.
   emptyStringAsUndefined: true,
 });
