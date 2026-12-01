@@ -1,0 +1,215 @@
+---
+author: Srijan Mahajan
+status: draft
+tags:
+  - drillbook
+  - architecture
+---
+
+# Drillbook — Architecture
+
+See [OVERVIEW.md](OVERVIEW.md) for the summary and [PRD.md](PRD.md) for requirements.
+
+Drillbook is two programs that share one contract: a Python ingester on your machine and a Next.js site in the cloud. All parsing and LLM work happens locally; the cloud only validates, stores and serves.
+
+```mermaid
+flowchart TB
+    subgraph local["Your machine · Python ingester"]
+        pdf[/"<b>Solution PDF</b><br/>one per course per week"/]
+        extract["<b>Extract + assets</b><br/>Docling layout · crops · transcription"]
+        structure["<b>Structure</b><br/>LLM places image refs → JSON"]
+        verify["<b>Verify + enrich</b><br/>checks · independent solve · explanations"]
+        review{{"<b>Review</b><br/>you check flagged questions"}}
+        push(["<b>drill push</b>"])
+        pdf --> extract --> structure --> verify --> review --> push
+    end
+
+    subgraph cloud["Cloud · free tiers"]
+        r2[("<b>Cloudflare R2</b><br/>assets/sha256.webp")]
+        api["<b>POST /api/ingest</b><br/>Zod · upsert · revalidateTag"]
+        db[("<b>Neon Postgres</b><br/>questions · attempts · review state")]
+        site["<b>Next.js on Vercel</b><br/>Server Components read · Actions write"]
+        api --> db --> site
+        r2 -. images .-> site
+    end
+
+    push -- "1 · images" --> r2
+    push -- "2 · JSON" --> api
+    students(("Students")) -- practise --> site
+
+    classDef step fill:#EEF2FF,stroke:#6366F1,stroke-width:1.5px,color:#1E1B4B
+    classDef human fill:#FFF4E5,stroke:#D97706,stroke-width:2px,color:#451A03
+    classDef store fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#064E3B
+    classDef web fill:#F0F9FF,stroke:#0284C7,stroke-width:1.5px,color:#0C4A6E
+    classDef person fill:#F8FAFC,stroke:#64748B,stroke-width:1.5px,color:#0F172A
+
+    class pdf,extract,structure,verify,push step
+    class review human
+    class r2,db store
+    class api,site web
+    class students person
+
+    style local fill:transparent,stroke:#94A3B8,stroke-dasharray:5 5
+    style cloud fill:transparent,stroke:#94A3B8,stroke-dasharray:5 5
+```
+
+Colours mark the kind of part: indigo for pipeline steps, amber for your review, green for storage, blue for the site. A week flows top to bottom on your machine, then `drill push` sends images to R2 and the JSON to the ingest API, which writes to Neon and refreshes the site's cache.
+
+## The shared contract
+
+- **The schema.** Written once in Zod in `schema/`, exported as JSON Schema; the ingester's Pydantic models are generated from it.
+- **The image key format.** `assets/{sha256}.webp` in R2. Content-addressed, so recycled questions never upload twice and files never change.
+- **The ingest endpoint.** `POST /api/ingest` with a bearer token. The site rejects anything the schema rejects, or any JSON that points at an image not yet in R2.
+
+### `questions.json`
+
+The ingester writes one `questions.json` per course week, next to an `assets/` folder.
+
+```json
+{
+  "course": "noc25-cs01",
+  "week": 4,
+  "questions": [
+    {
+      "num": 4,
+      "type": "msq",
+      "marks": 1,
+      "stem": "Which of these graphs are bipartite?\n\n![](asset:9f2c…)",
+      "options": [
+        { "key": "a", "md": "![](asset:1b7e…)" },
+        { "key": "b", "md": "$K_{3,3}$" }
+      ],
+      "answer": ["a", "b"],
+      "explanation": { "official": "…", "generated": null },
+      "sourcePage": 2
+    }
+  ],
+  "assets": {
+    "9f2c…": { "kind": "diagram", "text": "Four graphs labelled G1 to G4…", "w": 820, "h": 410 }
+  }
+}
+```
+
+Numeric questions carry `"options": null` and `"answer": 64`. Asset keys are SHA-256 hashes of the image bytes.
+
+## Ingester
+
+A Python command-line tool that turns one PDF into a reviewed `questions.json` + `assets/` folder, then pushes it. Each stage reads the previous stage's output from disk, so any stage can be re-run alone.
+
+1. **Extract.** Docling finds page layout: text blocks, figure bounding boxes and reading order. PyMuPDF renders each page at 200 DPI. OCR runs only when a page has no text layer.
+2. **Assets.** Each figure is cropped from the page render using its bounding box, hashed with SHA-256 and saved as WebP. A vision model then labels its kind (`text`, `diagram`, `mixed`) and transcribes it.
+   - Crop from the render, never pull embedded images out of the PDF: those are often tiled, masked or CMYK.
+3. **Structure.** An LLM with structured output receives the page markdown, with `[img:9f2c…]` placeholders in reading order, plus the page render. It returns JSON per question. It only places images by ID and never handles their bytes. This is also what makes a question that spans a page break work.
+4. **Verify.** Deterministic checks first:
+   - The answer key points to options that exist. MCQ has exactly one answer, MSQ at least one, numeric is an integer.
+   - Every `asset:` reference resolves to a cropped image.
+   - Every cropped image is used by some question. An unused image almost always means dropped or mis-assigned content.
+   - The question count matches the course's usual count.
+   - Then an independent solve: a second LLM call answers each question without seeing the key. Disagreement flags the question, catching both parse errors and wrong NPTEL keys.
+5. **Enrich.** Only where the official explanation is missing or thin, an LLM writes one into `explanation.generated`. The official key is never changed.
+6. **Review.** You open the week's folder and check the flagged questions against their page crops. At 10 to 15 questions a week this takes a few minutes.
+7. **Push.** Upload missing images to R2 first, then POST the JSON to `/api/ingest`. That order means the site never points at an image that is not there yet.
+
+### Safe re-runs
+
+- Each question has a content hash, so pushing the same week twice changes nothing.
+- Each source PDF records the `parser_version` that processed it, so old weeks can be re-parsed when the parser improves.
+- Prompts live in `.md` files read at runtime.
+
+### Commands
+
+| Command | Does |
+| --- | --- |
+| `drill ingest <pdf> --course <id> --week <n>` | Runs extract through enrich into the week's folder |
+| `drill run --stage <name> --course <id> --week <n>` | Re-runs one stage from cached inputs |
+| `drill push --course <id> --week <n>` | Uploads images, then the JSON |
+
+## Site
+
+A Next.js App Router app on Vercel. Server Components read from Postgres directly, Server Actions handle writes from the UI, and route handlers are used only where an outside caller or a GET request is needed.
+
+### Data access per screen
+
+| Screen | Reads | Writes |
+| --- | --- | --- |
+| Landing, sign in, create account | None | BetterAuth |
+| Course library | Server Component | None |
+| Course dashboard | Server Component | None |
+| Practice | Server Component | Server Action records each attempt |
+| Review (mistake ledger) | Server Component | Server Action updates review state |
+| Timed mock | Server Component (no answers sent) | Server Action grades on submit |
+| Profile and settings | Server Component | Server Action |
+
+### Route handlers
+
+| Route | Why it cannot be a Server Action |
+| --- | --- |
+| `POST /api/ingest` | The Python CLI needs a fixed URL. Bearer-token auth, Zod validation, one transaction, then `revalidateTag`. |
+| `/api/auth/[...all]` | BetterAuth requires it. |
+| `GET /api/search?q=` | Server Actions run one at a time per client, so typed searches would queue. GET responses can be cached. |
+
+### Grading
+
+- Practice: the answer is sent to the browser and checked there for instant feedback.
+- Timed mock: answers stay on the server until submit, and the Server Action grades.
+
+### Caching
+
+Course pages are cached and tagged `course:<id>`. After a successful ingest, the route handler calls `revalidateTag`, so the next page load shows the new week. No websockets are needed.
+
+### Rendering math and images
+
+react-markdown with remark-math and rehype-katex renders inside Server Components, so students load only KaTeX's CSS. `asset:<sha>` links are rewritten to the R2 public URL.
+
+## Database
+
+Neon Postgres through Drizzle, in eight tables plus BetterAuth's own. A question belongs to a course rather than a single run, so a question recycled across the January and July runs is one row and a student's history carries over.
+
+| Table | Key columns | Notes |
+| --- | --- | --- |
+| `courses` | `id`, `title`, `discipline`, `weeks`, `instructor`, `institute`, `nptel_url` | One row per course, across all runs |
+| `course_runs` | `id` (e.g. `noc25-cs01`), `course_id`, `term` | One row per semester offering |
+| `sources` | `id`, `run_id`, `week`, `pdf_sha256`, `parser_version`, `ingested_at` | Every PDF ingested, for re-parsing and audit |
+| `questions` | `id`, `course_id`, `week`, `num`, `type`, `marks`, `stem_md`, `options` (jsonb), `answer` (jsonb), `explanation_official`, `explanation_generated`, `content_hash` (unique), `seen_in_runs` (text[]), `search` (generated tsvector) | Options live on the question as jsonb |
+| `assets` | `sha256` (pk), `kind`, `text`, `width`, `height` | Image metadata. The bytes live in R2 at `assets/{sha256}.webp` |
+| `attempts` | `id`, `user_id`, `question_id`, `mode` (practice, review, mock), `answer` (jsonb, raw), `correct`, `mock_session_id`, `created_at` | Keeps the raw answer, not only right or wrong |
+| `review_state` | (`user_id`, `question_id`) pk, `due`, `stability`, `difficulty`, `reps`, `lapses`, `state`, `last_review` | FSRS card state per user and question |
+| `mock_sessions` | `id`, `user_id`, `course_id`, `week`, `started_at`, `submitted_at`, `score`, `max_score` | One row per timed attempt |
+
+Course requests stay as GitHub issues, so they need no table.
+
+### Rules the schema enforces
+
+- `content_hash` is unique, so re-pushing a week is a no-op and a recycled question only appends to `seen_in_runs`.
+- `attempts.answer` keeps exactly what the student submitted. When a re-ingest corrects an answer key, the same transaction re-grades that question's attempts.
+- `search` is generated from the stem, options and asset transcriptions, weighted so the stem ranks highest.
+
+## Stack and hosting
+
+Every hosted piece fits a free tier at this volume.
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| Ingester project | Python with uv | The best ecosystem for PDF and LLM work |
+| Layout | Docling | Figure bounding boxes and reading order, runs locally |
+| Rendering and cropping | PyMuPDF, Pillow (WebP) | Page renders at 200 DPI, crops, encoding |
+| LLM calls | Provider SDKs with structured output; Ollama optional for local vision | Reuses your multi-provider adapter |
+| Ingester types | Pydantic, generated from the JSON Schema with `datamodel-code-generator` | One schema, no drift |
+| Upload | boto3 against R2's S3 endpoint, httpx for the POST | R2 speaks the S3 API |
+| CLI | argparse | Three commands |
+| Site | Next.js App Router on Vercel Hobby | Server Components, Server Actions, tag-based caching |
+| Database | Neon Postgres with Drizzle | Known stack, branching, free tier |
+| Auth | BetterAuth with Google sign-in | Students already have Google accounts |
+| Math and markdown | react-markdown, remark-math, rehype-katex | Rendered on the server |
+| Search | Postgres full-text search | No separate search service |
+| Spaced repetition | `ts-fsrs` | FSRS scheduling for the mistake ledger |
+| Images | Cloudflare R2 on a custom domain | Zero egress fees. `r2.dev` URLs are for development only |
+
+### Deliberately skipped
+
+- oRPC and TanStack Query: Server Components replace a client data layer.
+- Turborepo: one JS app next to one Python app needs nothing to orchestrate. One repo with `ingest/`, `web/` and `schema/` folders.
+- Redis, queues, websockets, Vercel Workflows: one PDF a week needs none of them.
+- A VPS: considered and dropped as unnecessary complexity.
+
+**Hosting caveat.** Vercel Hobby is for personal, non-commercial use. Ads or a paid tier would mean moving to Pro.
