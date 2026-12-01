@@ -9,23 +9,25 @@ import { assets } from "../db/schema/assets.ts";
 import { assetRefs, type ImageInfo, Md, MdInline, withImageInfo } from "./markdown.tsx";
 import { courseById, type QuestionRow, weekQuestions } from "./queries.ts";
 
-export function gradable({ type, answer }: QuestionRow): Gradable {
+export function gradable({ type, answer }: Pick<QuestionRow, "type" | "answer">): Gradable {
   if (type === "msq" && Array.isArray(answer)) return { type, answer };
   if (type === "mcq" && typeof answer === "string") return { type, answer };
   if (type === "numeric" && typeof answer === "number") return { type, answer };
   throw new Error(`a ${type} question has the answer ${JSON.stringify(answer)}`);
 }
 
-async function loadImages(rows: QuestionRow[]) {
-  const texts = rows.flatMap((r) => [
-    r.stemMd,
-    r.explanationOfficial ?? "",
-    r.explanationGenerated ?? "",
-    ...(r.options ?? []).map((o) => o.md),
-  ]);
+async function loadImages(texts: string[]) {
   const shas = [...new Set(texts.flatMap((t) => assetRefs(t)))].toSorted();
   if (shas.length === 0) return new Map<string, ImageInfo>();
   return new Map((await assetsBySha(shas)).map((a) => [a.sha256, a]));
+}
+
+/** Markdown renderers for these texts, with their `asset:` images resolved. */
+export async function markdownFor(texts: string[]) {
+  const images = await loadImages(texts);
+  const md = (text: string | null) => (text === null ? null : <Md>{withImageInfo(text, images)}</Md>);
+  const inline = (text: string) => <MdInline>{withImageInfo(text, images)}</MdInline>;
+  return { md, inline };
 }
 
 /** Asset rows never change: the key is the hash of the image bytes. */
@@ -46,10 +48,13 @@ export function parseWeek(param: string) {
 export async function loadWeek(courseId: string, week: number) {
   const [course, rows] = await Promise.all([courseById(courseId), weekQuestions(courseId, week)]);
   if (course === undefined || rows.length === 0) return null;
-  const images = await loadImages(rows);
-  const md = (text: string | null) => (text === null ? null : <Md>{withImageInfo(text, images)}</Md>);
-  const inline = (text: string) => <MdInline>{withImageInfo(text, images)}</MdInline>;
-  return { course, rows, md, inline };
+  const texts = rows.flatMap((r) => [
+    r.stemMd,
+    r.explanationOfficial ?? "",
+    r.explanationGenerated ?? "",
+    ...(r.options ?? []).map((o) => o.md),
+  ]);
+  return { course, rows, ...(await markdownFor(texts)) };
 }
 
 /** A week for a page, from its route params: a 404 when the week isn't a number or has no live questions. */

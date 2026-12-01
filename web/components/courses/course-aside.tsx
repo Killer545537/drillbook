@@ -1,10 +1,11 @@
 import type { Route } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import { Icon, type IconName } from "@/components/ui/icon.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
 import { type CourseDetail, courseTotal, mockHref, practiceHref } from "@/lib/queries.ts";
+import { courseProgress } from "@/progress/queries.ts";
 
 function ModeLink(props: {
   href: Route;
@@ -26,6 +27,21 @@ function ModeLink(props: {
       {props.extra}
     </Link>
   );
+}
+
+function DueBadge({ due }: { due: number }) {
+  return (
+    <span className="font-mono text-xs text-accent-ink">
+      {due}
+      <span className="sr-only"> due for review</span>
+    </span>
+  );
+}
+
+async function LearnerDueBadge({ courseId }: { courseId: string }) {
+  const progress = await courseProgress(courseId);
+  const now = Date.now();
+  return <DueBadge due={progress?.reviews.filter((r) => r.due.getTime() <= now).length ?? 0} />;
 }
 
 /** Beside the week list: study modes, the question-type breakdown and the progress legend. */
@@ -56,7 +72,11 @@ export function CourseAside({ course }: { course: CourseDetail }) {
               tone="bg-accent-soft text-accent-ink"
               title="Review mistakes"
               text="Only what you got wrong"
-              extra={<span className="font-mono text-xs text-accent-ink">0</span>}
+              extra={
+                <Suspense fallback={<DueBadge due={0} />}>
+                  <LearnerDueBadge courseId={course.id} />
+                </Suspense>
+              }
             />
             <ModeLink
               href={mockHref(course.id, first)}

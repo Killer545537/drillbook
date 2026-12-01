@@ -127,6 +127,7 @@ Build against one hand-written week first, then replace the hand-writing with th
 - [ ] **8. A second course.** Pick one with a different PDF layout.
   Done when: it ingests with no code changes, only prompt tweaks.
 - [ ] **9. The rest of the site.** Auth, course library and dashboard, mistake ledger with FSRS, timed mocks, search, profile.
+  Status: auth, the library, dashboard progress, the mistake ledger with FSRS, saved mocks and profile stats are built. Left: search, a review session over just the due questions, and a mock-tests index.
   Done when: every screen in the design works against real data.
 
 ## Later

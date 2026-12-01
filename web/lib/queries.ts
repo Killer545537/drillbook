@@ -8,7 +8,7 @@ import { questions } from "../db/schema/questions.ts";
 import { route } from "./route.ts";
 
 // A question is live while at least one run still includes it (see seenInRuns in db/schema/questions.ts).
-const live = sql`cardinality(${questions.seenInRuns}) > 0`;
+export const live = sql`cardinality(${questions.seenInRuns}) > 0`;
 const ofType = (type: string) => sql<number>`count(*) filter (where ${questions.type} = ${type})`.mapWith(Number);
 
 // Course content only changes when a week is ingested, so reads are cached and tagged: `courses` for anything

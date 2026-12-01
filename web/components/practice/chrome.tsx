@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 
+import { useSession } from "@/auth/session.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 
 /** The focused top bar for study modes: back to the course, the week, the mode switch and week progress. */
@@ -102,9 +103,26 @@ export function Sidebar({
           <div className="mt-1.5 type-caption">to review</div>
         </div>
       </div>
-      <p className="m-0 px-1 type-body-s text-ink-muted">
-        Questions you get wrong will go to your <Link href="/review">mistake ledger</Link> once sign-in arrives.
-      </p>
+      <LedgerNote />
     </aside>
+  );
+}
+
+/** Signed in, a miss is saved to the ledger; a guest is told to sign in to keep them. */
+function LedgerNote() {
+  const signedIn = (useSession().data ?? null) !== null;
+  return (
+    <p className="m-0 px-1 type-body-s text-ink-muted">
+      {signedIn ? (
+        <>
+          Questions you get wrong go to your <Link href="/review">mistake ledger</Link> and come back when due.
+        </>
+      ) : (
+        <>
+          <Link href="/sign-in">Sign in</Link> to keep your answers: questions you get wrong then go to your mistake
+          ledger.
+        </>
+      )}
+    </p>
   );
 }

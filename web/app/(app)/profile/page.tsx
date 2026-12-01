@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ProfileOverview } from "@/components/profile/overview.tsx";
 import { ProfileHeader } from "@/components/profile/profile-header.tsx";
 import { ProfileTabs } from "@/components/profile/profile-tabs.tsx";
 
@@ -13,7 +14,7 @@ export default function ProfilePage() {
   return (
     <>
       <ProfileHeader />
-      <ProfileTabs />
+      <ProfileTabs overview={<ProfileOverview />} />
     </>
   );
 }

@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
-import { Overview } from "./overview.tsx";
 import { SettingsTab } from "./settings.tsx";
 
 const TABS = ["Overview", "Settings"] as const;
 
-export function ProfileTabs() {
+/** Overview and Settings tabs. The overview is a server component (it reads progress), so the page passes it in. */
+export function ProfileTabs({ overview }: { overview: ReactNode }) {
   const [tab, setTab] = useState(0);
   // pb-10: room below the last setting for the sticky save bar.
   return (
@@ -35,7 +35,7 @@ export function ProfileTabs() {
           ))}
         </div>
       </div>
-      {tab === 0 ? <Overview /> : <SettingsTab />}
+      {tab === 0 ? overview : <SettingsTab />}
     </div>
   );
 }

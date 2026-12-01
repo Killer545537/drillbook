@@ -4,4 +4,5 @@
 export * from "./assets.ts";
 export * from "./auth.ts";
 export * from "./courses.ts";
+export * from "./progress.ts";
 export * from "./questions.ts";

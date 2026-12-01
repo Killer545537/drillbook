@@ -6,6 +6,7 @@ import { and, eq, notInArray, type SQL, sql } from "drizzle-orm";
 import type { Db } from "../db/index.ts";
 import { assets } from "../db/schema/assets.ts";
 import { courseRuns } from "../db/schema/courses.ts";
+import { attempts } from "../db/schema/progress.ts";
 import { questions } from "../db/schema/questions.ts";
 
 type QuestionRow = typeof questions.$inferInsert & { contentHash: string };
@@ -62,6 +63,27 @@ const retireMissing = (db: Db, run: string, courseId: string, week: number, keep
     )
     .returning({ id: questions.id });
 
+// grade() in SQL: two-way jsonb containment is exact match for an MCQ key or a number, and set equality for an MSQ
+// array (a scalar answer never matches an array key, or the other way round, because both directions must hold).
+const graded = sql`(${attempts.answer} @> ${questions.answer} and ${questions.answer} @> ${attempts.answer})`;
+
+/** Re-grades the week's attempts against its current keys, so a corrected key corrects past answers. Touches only
+ * attempts whose result changes, so a repeat ingest updates nothing. */
+const regrade = (db: Db, courseId: string, week: number) =>
+  db
+    .update(attempts)
+    .set({ correct: graded })
+    .from(questions)
+    .where(
+      and(
+        eq(attempts.questionId, questions.id),
+        eq(questions.courseId, courseId),
+        eq(questions.week, week),
+        sql`${attempts.correct} is distinct from ${graded}`,
+      ),
+    )
+    .returning({ id: attempts.id });
+
 const upsertAssets = (db: Db, rows: AssetRow[]) =>
   db
     .insert(assets)
@@ -75,6 +97,9 @@ const upsertAssets = (db: Db, rows: AssetRow[]) =>
         height: sql`excluded.height`,
       },
     });
+
+const assetRowsOf = (week: Week): AssetRow[] =>
+  Object.entries(week.assets).map(([sha256, a]) => ({ sha256, kind: a.kind, text: a.text, width: a.w, height: a.h }));
 
 /** Validate one week and write it in a single transaction. Shared by `just seed` and POST /api/ingest. */
 export async function upsertWeek(db: Db, input: unknown) {
@@ -99,13 +124,7 @@ export async function upsertWeek(db: Db, input: unknown) {
     contentHash: contentHash(courseId, q),
     seenInRuns: [run],
   }));
-  const assetRows = Object.entries(week.assets).map(([sha256, a]) => ({
-    sha256,
-    kind: a.kind,
-    text: a.text,
-    width: a.w,
-    height: a.h,
-  }));
+  const assetRows = assetRowsOf(week);
 
   const upsert = upsertQuestions(db, run, rows);
   const retire = retireMissing(
@@ -115,14 +134,16 @@ export async function upsertWeek(db: Db, input: unknown) {
     week.week,
     rows.map((r) => r.contentHash),
   );
-  // neon-http runs a batch as one transaction.
-  const [changed, retired] =
+  // neon-http runs a batch as one transaction. Re-grading runs after the upsert, so it sees the new keys.
+  const regraded = regrade(db, courseId, week.week);
+  const [changed, retired, corrected] =
     assetRows.length > 0
-      ? await db.batch([upsert, retire, upsertAssets(db, assetRows)])
-      : await db.batch([upsert, retire]);
+      ? await db.batch([upsert, retire, regraded, upsertAssets(db, assetRows)])
+      : await db.batch([upsert, retire, regraded]);
   return {
     inserted: changed.filter((r) => r.inserted).length,
     updated: changed.filter((r) => !r.inserted).length,
     retired: retired.length,
+    regraded: corrected.length,
   };
 }

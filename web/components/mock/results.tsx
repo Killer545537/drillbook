@@ -3,6 +3,7 @@ import { type ReactNode, Suspense } from "react";
 
 import { ButtonLink } from "@/components/ui/button.tsx";
 import { courseHref, mockHref } from "@/lib/queries.ts";
+import { responseOf } from "@/lib/responses.ts";
 import { gradable, requireWeek } from "@/lib/week.tsx";
 
 type Props = Pick<PageProps<"/courses/[course]/week/[week]/mock/results">, "params" | "searchParams">;
@@ -10,14 +11,6 @@ type Props = Pick<PageProps<"/courses/[course]/week/[week]/mock/results">, "para
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-
-/** Read one answer from the URL in the shape its question type grades (see resultsHref in ./mock.tsx). */
-function responseOf(q: Gradable, raw: string | undefined): Response | undefined {
-  if (raw === undefined || raw === "") return undefined;
-  if (q.type === "msq") return raw.split(".");
-  if (q.type === "mcq") return raw;
-  return /^-?\d+$/u.test(raw) ? Number(raw) : undefined;
-}
 
 const shown = (q: Gradable, r: Response | undefined) => {
   if (r === undefined) return "Skipped";

@@ -2,6 +2,7 @@ import { type Gradable, grade } from "@drillbook/schema/grade";
 import type { ReactNode } from "react";
 
 export type PracticeQuestion = Gradable & {
+  id: number;
   num: number;
   marks: number;
   typeLabel: string;
@@ -15,7 +16,7 @@ export type Put = (patch: Partial<Answer>) => void;
 
 export const BLANK: Answer = { sel: [], num: "", checked: false };
 
-const toResponse = (q: Gradable, a: Answer) => {
+export const toResponse = (q: Gradable, a: Answer) => {
   if (q.type === "msq") return a.sel;
   if (q.type === "mcq") return a.sel[0] ?? "";
   return /^-?\d+$/u.test(a.num.trim()) ? Number(a.num) : Number.NaN;

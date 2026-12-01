@@ -8,6 +8,7 @@ export async function PracticeWeek({ course: courseId, week: weekParam }: { cour
   const { course, rows, md, inline, week } = await requireWeek(courseId, weekParam);
   const questions = rows.map((r) =>
     Object.assign(gradable(r), {
+      id: r.id,
       num: r.num,
       marks: r.marks,
       typeLabel: TYPE_LABEL[r.type],

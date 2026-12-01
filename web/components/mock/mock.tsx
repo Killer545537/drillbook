@@ -2,15 +2,15 @@
 
 import type { Route } from "next";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 
+import { useSession } from "@/auth/session.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
-import { route } from "@/lib/route.ts";
 import { noSubscribe, parseSettings, readSettings, storedSettings } from "@/lib/settings.ts";
 
 import { Running } from "./running.tsx";
+import { useFinish } from "./use-finish.ts";
 
 /** A mock question carries no answer or explanation: those stay on the server until the test is submitted. */
 export type MockQuestion = {
@@ -23,14 +23,9 @@ export type Sel = Record<number, string[]>;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-/** Answers go in the results URL: q<num>=b, q<num>=a.c (MSQ), q<num>=64 (numeric); t = seconds used. */
-function resultsHref(base: Route, sel: Sel, used: number) {
-  const params = new URLSearchParams({ t: String(used) });
-  for (const [num, keys] of Object.entries(sel)) if (keys.some((k) => k !== "")) params.set(`q${num}`, keys.join("."));
-  return route(`${base}/results?${params.toString()}`);
-}
-
 type Props = {
+  courseId: string;
+  week: number;
   questions: MockQuestion[];
   title: string;
   heading: string;
@@ -40,16 +35,21 @@ type Props = {
 };
 
 export function Mock(props: Props) {
-  const { questions, resultsBase } = props;
-  const router = useRouter();
+  const { questions, resultsBase, courseId, week } = props;
   const [limit, setLimit] = useState(0);
   const [left, setLeft] = useState(0);
   const [sel, setSel] = useState<Sel>({});
   const running = limit > 0;
 
+  const finish = useFinish({ courseId, week, resultsBase });
+  // An effect event reads the latest answers without making them a dependency of the timer.
+  const timeUp = useEffectEvent(() => {
+    void finish(sel, limit);
+  });
+
   useEffect(() => {
     // At zero the test submits itself; until then, tick once a second.
-    if (running && left <= 0) router.push(resultsHref(resultsBase, sel, limit));
+    if (running && left <= 0) timeUp();
     const tick =
       running && left > 0
         ? setTimeout(() => {
@@ -59,7 +59,7 @@ export function Mock(props: Props) {
     return () => {
       clearTimeout(tick);
     };
-  }, [running, left, limit, sel, router, resultsBase]);
+  }, [running, left]);
 
   const start = () => {
     const total = questions.length * readSettings().pace;
@@ -67,7 +67,7 @@ export function Mock(props: Props) {
     setLeft(total);
   };
   const submit = () => {
-    router.push(resultsHref(resultsBase, sel, limit - left));
+    void finish(sel, limit - left);
   };
 
   return (
@@ -132,6 +132,7 @@ function Intro({ count, heading, onStart }: { count: number; heading: string; on
     [clock(count * pace), "minutes"],
     ["0", "negative marks"],
   ];
+  const signedIn = (useSession().data ?? null) !== null;
   return (
     <div className="swap mx-auto flex w-full max-w-[1280px] flex-wrap items-start gap-6 px-6 pt-12 pb-20">
       <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-7 rounded-3xl border border-line bg-surface p-[clamp(24px,4vw,48px)]">
@@ -162,7 +163,17 @@ function Intro({ count, heading, onStart }: { count: number; heading: string; on
       </main>
       <aside className="flex-[1_1_300px] rounded-2xl border border-line bg-surface p-5.5">
         <h2 className="m-0 mb-3.5 type-title-s">Past attempts</h2>
-        <p className="m-0 type-body-s text-ink-muted">Your scores will be kept here once sign-in arrives.</p>
+        <p className="m-0 type-body-s text-ink-muted">
+          {signedIn ? (
+            <>
+              Your score is saved when you submit; see it on your <Link href="/profile">profile</Link>.
+            </>
+          ) : (
+            <>
+              <Link href="/sign-in">Sign in</Link> to keep your scores.
+            </>
+          )}
+        </p>
       </aside>
     </div>
   );

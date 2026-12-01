@@ -1,15 +1,28 @@
-import { listCourses } from "@/lib/queries.ts";
+import { Suspense } from "react";
 
+import { type LedgerItem, ledgerItems } from "./ledger-items.tsx";
 import { Ledger } from "./ledger.tsx";
 import { ReviewAside } from "./review-aside.tsx";
 
-/** The ledger, filterable by course, with the explainer aside. */
-export async function ReviewBody() {
-  const courses = await listCourses();
+function BodyView({ items, guest }: { items: LedgerItem[]; guest: boolean }) {
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <Ledger courses={courses.map((c) => c.title)} />
-      <ReviewAside />
+      <Ledger items={items} guest={guest} />
+      <ReviewAside items={items} />
     </div>
+  );
+}
+
+async function LearnerBody() {
+  const { guest, items } = await ledgerItems();
+  return <BodyView items={items} guest={guest} />;
+}
+
+/** The ledger, filterable by course, with misses by week beside it. Reads the session, so it streams in. */
+export function ReviewBody() {
+  return (
+    <Suspense fallback={<BodyView items={[]} guest={false} />}>
+      <LearnerBody />
+    </Suspense>
   );
 }

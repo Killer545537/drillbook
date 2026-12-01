@@ -15,6 +15,8 @@ export async function MockWeek({ course: courseId, week: weekParam }: { course: 
   }));
   return (
     <Mock
+      courseId={course.id}
+      week={week}
       questions={questions}
       title={`Week ${week} mock test`}
       heading={`Run week ${week} as an exam.`}
