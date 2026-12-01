@@ -12,8 +12,13 @@ export const contentType = "image/png";
 // Answer-sheet bubbles in the corner, as on the landing page's closing band: c = accent, f = filled, . = empty.
 const BUBBLES = "..c...f..f.".split("").map((c, id) => ({ id, c }));
 
-// The display face, as a static 800 instance: next/og can't read variable fonts. Licence: assets/fonts/OFL.txt.
-const display = await readFile(join(process.cwd(), "assets/fonts/BricolageGrotesque-ExtraBold.ttf"));
+// Static instances (next/og can't read variable fonts): Bricolage 800 for display text, Geist 400 for the rest.
+// Licences: assets/fonts/OFL-*.txt.
+const fontFile = (name: string) => readFile(join(process.cwd(), "assets/fonts", name));
+const [display, sans] = await Promise.all([
+  fontFile("BricolageGrotesque-ExtraBold.ttf"),
+  fontFile("Geist-Regular.ttf"),
+]);
 const DISPLAY = "Bricolage Grotesque";
 
 export default function OpengraphImage() {
@@ -67,6 +72,13 @@ export default function OpengraphImage() {
         </div>
       </div>
     </div>,
-    { ...size, fonts: [{ name: DISPLAY, data: display, weight: 800, style: "normal" }] },
+    {
+      ...size,
+      fonts: [
+        // First is the default for text that names no family.
+        { name: "Geist", data: sans, weight: 400, style: "normal" },
+        { name: DISPLAY, data: display, weight: 800, style: "normal" },
+      ],
+    },
   );
 }
