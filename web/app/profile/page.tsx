@@ -6,7 +6,7 @@ import { getSession } from "@/auth/server.ts";
 import { AppBar } from "@/components/app-bar.tsx";
 
 import { Profile } from "./profile.tsx";
-import { signOut } from "./sign-out.ts";
+import { SignOutButton } from "./sign-out.tsx";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -40,12 +40,7 @@ async function SessionHeader() {
   }
   return (
     <Header name={user.name} initial={user.name.at(0)?.toUpperCase() ?? ""}>
-      <form action={signOut}>
-        {user.email} ·{" "}
-        <button type="submit" className="cursor-pointer border-0 bg-transparent p-0 font-semibold underline">
-          Sign out
-        </button>
-      </form>
+      {user.email} · <SignOutButton />
     </Header>
   );
 }

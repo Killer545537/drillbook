@@ -1,6 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 
+import { AccountLink } from "./account-link.tsx";
 import { Icon } from "./icon.tsx";
 import { Logo } from "./logo.tsx";
 
@@ -41,14 +42,7 @@ export function AppBar({ current }: { current?: Section }) {
           Search questions
           <span className="ml-auto rounded-[5px] border border-line bg-surface px-1.5 font-mono text-[11px]">⌘K</span>
         </button>
-        <Link
-          href="/profile"
-          aria-label="Your profile"
-          aria-current={current === "profile" ? "page" : undefined}
-          className="flex size-10 items-center justify-center rounded-full bg-ink font-mono text-[13px] text-surface no-underline aria-[current=page]:shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--accent)] max-md:ml-auto"
-        >
-          G
-        </Link>
+        <AccountLink current={current === "profile"} />
       </nav>
     </header>
   );

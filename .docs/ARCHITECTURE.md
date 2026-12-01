@@ -229,6 +229,8 @@ Every hosted piece fits a free tier at this volume.
 | Site | Next.js App Router on Vercel Hobby | Server Components, Server Actions, tag-based caching |
 | Database | Neon Postgres with Drizzle | Known stack, branching, free tier |
 | Auth | BetterAuth (`web/auth/`) with Google sign-in, plus email and password | Students already have Google accounts; email covers the rest |
+| Client state and forms | TanStack Query (the session, shared by the app bar, forms and sign-out), TanStack Form with Zod | One session cache that sign-in and sign-out update; validation from the same kind of schema as the contract |
+| Environment | t3-env (`web/env.ts`) | Every variable validated once, typed, never read from `process.env` directly |
 | Math and markdown | react-markdown, remark-math, rehype-katex | Rendered on the server |
 | Search | Postgres full-text search | No separate search service |
 | Spaced repetition | `ts-fsrs` | FSRS scheduling for the mistake ledger |
@@ -236,7 +238,7 @@ Every hosted piece fits a free tier at this volume.
 
 ### Deliberately skipped
 
-- oRPC and TanStack Query: Server Components replace a client data layer.
+- oRPC, and TanStack Query for server data: Server Components and `"use cache"` replace a client data layer. TanStack Query holds only what the browser fetches itself.
 - Turborepo: one JS app next to one Python app needs nothing to orchestrate. One repo with `ingest/`, `web/` and `schema/` folders.
 - Redis, queues, websockets, Vercel Workflows: one PDF a week needs none of them.
 - A VPS: considered and dropped as unnecessary complexity.

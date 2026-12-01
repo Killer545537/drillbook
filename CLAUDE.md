@@ -57,7 +57,8 @@ Style is the same on both sides: 120 columns, double quotes, sorted imports.
 - `just seed` loads `web/db/courses.ts` and every week in `ingest/evals/`. A course and its run must be in `courses.ts` before a week of it can be ingested.
 - Writes go through `upsertWeek` in `web/lib/ingest.ts`; never insert questions any other way.
 - Env vars: listed in `web/.env.example` and validated by t3-env in `web/env.ts`. Read them through `env` from there, never `process.env` (only `web/drizzle.config.ts`, which runs outside Next, still does). `DATABASE_URL` points at the Neon dev branch.
-- Auth lives in `web/auth/`: `server.ts` (the Better Auth instance and `getSession`), `client.ts` (the browser client).
+- Auth lives in `web/auth/`: `server.ts` (the Better Auth instance and `getSession`), `client.ts` (the browser client), `session.ts` (the TanStack Query session entry the browser shares).
+- Server data is read in Server Components and cached with `"use cache"`; TanStack Query is only for state the browser fetches itself (today, the session). Forms use TanStack Form with a Zod schema.
 - Scripts that Node runs directly (`web/scripts/`) import with `.ts` extensions and relative paths, not `@/`.
 
 ## Schema

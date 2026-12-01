@@ -7,6 +7,8 @@ import { openGraph } from "@/lib/og.ts";
 
 import "./globals.css";
 
+import { Providers } from "./providers.tsx";
+
 // The design system's three families, self-hosted by next/font. tokens.css builds --font-sans,
 // --font-display and --font-mono from these variables.
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
@@ -39,7 +41,9 @@ export const viewport: Viewport = { themeColor: BRAND.paper, colorScheme: "light
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geist.variable} ${bricolage.variable} ${jetbrains.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
