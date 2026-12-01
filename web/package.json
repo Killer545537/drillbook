@@ -9,8 +9,10 @@
     "start": "next start"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "^1.7.29",
     "@drillbook/schema": "workspace:*",
     "@neondatabase/serverless": "^1.2.2",
+    "better-auth": "^1.7.29",
     "drizzle-orm": "^0.45.4",
     "katex": "^0.19.1",
     "next": "16.4.6",

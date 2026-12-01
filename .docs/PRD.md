@@ -31,7 +31,7 @@ NPTEL publishes assignment solutions as PDFs. Explanations are often thin or mis
 
 ## Users
 
-- **Students** sign in with Google and practise, review and take mocks.
+- **Students** sign in with Google (or email and password) and practise, review and take mocks.
 - **You (the maintainer)** ingest PDFs, review flagged questions and push weeks.
 
 ## Content model
@@ -64,7 +64,7 @@ Each question carries an `official` explanation from the PDF and, only where tha
 
 | Screen | Shows |
 | --- | --- |
-| Landing, sign in, create account | Product pitch, Google sign-in |
+| Landing, sign in, create account | Product pitch, Google or email sign-in |
 | Course library | All courses, request a course link |
 | Course dashboard | Weeks with per-question progress, accuracy, due count, type breakdown |
 | Practice | One question at a time, instant feedback, explanation |

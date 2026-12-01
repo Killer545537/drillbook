@@ -7,6 +7,7 @@ import { Icon } from "@/components/icon.tsx";
 /** Password input with a show/hide toggle (the design system's revealable TextField). */
 export function PasswordField(props: {
   id: string;
+  name: string;
   autoComplete: string;
   placeholder: string;
   describedBy?: string;
@@ -17,6 +18,8 @@ export function PasswordField(props: {
     <div className="db-field-control db-field-revealable">
       <input
         id={props.id}
+        name={props.name}
+        required
         className="db-input"
         type={shown ? "text" : "password"}
         autoComplete={props.autoComplete}
@@ -59,6 +62,7 @@ export function NewPasswordField() {
       </label>
       <PasswordField
         id="su-pw"
+        name="password"
         autoComplete="new-password"
         placeholder="At least 8 characters"
         describedBy="su-pw-help"

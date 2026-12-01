@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { getSession } from "@/lib/auth.ts";
 
 import { AuthAside, Benefits, Divider } from "../_auth/aside.tsx";
-import { NewPasswordField } from "../_auth/fields.tsx";
+import { GoogleButton, SignUpForm } from "../_auth/forms.tsx";
 
 export const metadata: Metadata = {
   title: "Create account",
@@ -16,8 +19,8 @@ const BENEFITS = [
   "Timed mock tests with your past scores",
 ];
 
-// ponytail: the layout only, like sign-in. Accounts arrive with BetterAuth in build step 9.
-export default function SignUp() {
+export default async function SignUp() {
+  if (await getSession()) redirect("/courses");
   return (
     <div className="flex min-h-screen flex-wrap">
       <AuthAside title="Save your progress across every course.">
@@ -36,40 +39,9 @@ export default function SignUp() {
               </Link>
             </p>
           </div>
-          <Link href="/courses" className="db-btn db-btn-secondary min-h-control-lg">
-            Sign up with Google
-          </Link>
+          <GoogleButton label="Sign up with Google" />
           <Divider />
-          <div className="flex flex-col gap-4">
-            <div className="db-field">
-              <label htmlFor="su-name" className="db-field-label">
-                Name
-              </label>
-              <input
-                id="su-name"
-                className="db-input"
-                type="text"
-                autoComplete="name"
-                placeholder="What should we call you?"
-              />
-            </div>
-            <div className="db-field">
-              <label htmlFor="su-email" className="db-field-label">
-                Email
-              </label>
-              <input
-                id="su-email"
-                className="db-input"
-                type="email"
-                autoComplete="email"
-                placeholder="you@example.com"
-              />
-            </div>
-            <NewPasswordField />
-            <Link href="/courses" className="db-btn db-btn-lg db-btn-primary mt-1">
-              Create account
-            </Link>
-          </div>
+          <SignUpForm />
         </div>
       </main>
     </div>
