@@ -40,6 +40,14 @@ Style is the same on both sides: 120 columns, double quotes, sorted imports.
   - In `*.test.ts` only, `no-unsafe-*`: tests build deliberately invalid JSON.
   - The `react-perf` plugin is not enabled: it demands `useCallback`/`useMemo` for every inline prop, which only helps `memo` children and goes against React's own guidance.
 
+## Design system
+
+- Source of truth: the Drillbook Design System artifact (https://claude.ai/artifact/935ZeEaxnCp9r7NqeBUpq2). Read its `project/README.md` before designing a screen; it holds the voice, colour, type, layout, motion and component rules.
+- `web/app/tokens.css` mirrors its `tokens.json` under the same variable names (`--paper`, `--ink`, `--radius-lg`, `--shadow-pop`, `--control-md`). Change a value in the system first, then here.
+- Tailwind's default colours, radii and shadows are removed: use the token utilities (`bg-paper`, `text-ink-muted`, `border-line`, `rounded-xl`, `shadow-pop`, `h-control-md`) and the `type-*` text styles (`type-question`, `type-mono-label`, …). Never a raw hex or a Tailwind palette colour.
+- Fonts come from `next/font` in `web/app/layout.tsx`: Geist (`font-sans`), Bricolage Grotesque (`font-display`), JetBrains Mono (`font-mono`, metadata only, uppercase).
+- One light theme, no dark mode. One accent per view. Green and red only mean correct and wrong, after checking, always repeated in text.
+
 ## Database
 
 - Schema in `web/db/schema.ts` (Drizzle, `casing: "snake_case"`). After changing it: `just db-generate <name>`, read the SQL in `web/db/migrations/`, then `just db-migrate`.

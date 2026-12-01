@@ -1,0 +1,272 @@
+/*
+ * Drillbook design system: tokens and text styles.
+ * Source: the "Drillbook Design System" artifact (project/tokens.json, project/README.md),
+ * https://claude.ai/artifact/935ZeEaxnCp9r7NqeBUpq2. Change values there first, then mirror them here.
+ * Variable names match the system's own tokens.css, so its component CSS works against this file unchanged.
+ * One light theme: there is no dark mode.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Ground */
+  --paper: #f2f4f7;
+  --surface: #ffffff;
+  --surface-sunken: #f7f8fa;
+  --panel: #eef1f5;
+
+  /* Lines */
+  --line-faint: #e6e9ee;
+  --line: #dce1e8;
+  --line-strong: #c4cbd5; /* 1.6:1 on surface, below the 3:1 control target: pair with a label and focus ring */
+  --ring: #8a94a6;
+
+  /* Ink: text at three levels; ink also fills primary buttons and dark panels */
+  --ink: #0e1726;
+  --ink-hover: #1d2a40;
+  --ink-muted: #3b4556;
+  --ink-subtle: #556070; /* the lightest text allowed on light grounds */
+
+  /* On ink panels */
+  --ink-raised: #1b2538;
+  --ink-line: #3b4a63;
+  --on-ink-muted: #c9d1de;
+  --on-ink-subtle: #a9b3c4;
+
+  /* Accent: one call to attention per view */
+  --accent: #c2410c;
+  --accent-ink: #9a3412;
+  --accent-hover: #b23a0b;
+  --accent-soft: #fce9df;
+  --accent-wash: #fff4ee;
+  --accent-line: #f5c9b1;
+
+  /* Correct and wrong: only after an answer is checked, never decoration */
+  --success: #2b8a3e;
+  --success-ink: #1f6b30;
+  --success-soft: #ebf7ee;
+  --success-tile: #e3f1e6;
+  --danger: #c92a2a;
+  --danger-ink: #a61e1e;
+  --danger-soft: #fdecec;
+
+  /* Spacing: 4px base (Tailwind's own scale is also 4px, so p-4 = space-4) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-section: 100px;
+
+  /* Control heights: nothing tappable under 44px */
+  --control-sm: 40px;
+  --control-md: 44px;
+  --control-lg: 48px;
+  --control-xl: 52px;
+}
+
+/*
+ * Names that are also Tailwind namespaces: each line is both the CSS variable and its utilities.
+ * `static` emits every variable even when no utility uses it, so var(--shadow-pop) and friends always exist.
+ */
+@theme static {
+  --font-sans: var(--font-geist), "Geist", system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist), "Geist", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+  --radius-pill: 999px;
+
+  /* Borders, not shadows: a shadow means the thing is lifted. */
+  --shadow-*: initial;
+  --shadow-raised: 0 1px 2px rgba(14, 23, 38, 0.12), 0 0 0 1px #dce1e8;
+  --shadow-thumb: 0 1px 2px rgba(14, 23, 38, 0.3);
+  --shadow-pop: 0 1px 2px rgba(14, 23, 38, 0.08), 0 18px 36px -18px rgba(14, 23, 38, 0.35);
+  --shadow-lift: 0 14px 28px -20px rgba(14, 23, 38, 0.4);
+  --shadow-hero: 0 1px 0 #e1e5eb, 0 30px 60px -30px rgba(14, 23, 38, 0.35);
+  --shadow-focus: 0 0 0 3px rgba(194, 65, 12, 0.18);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Utilities for the tokens above: bg-paper, text-ink-muted, border-line, h-control-md, py-section. */
+@theme inline {
+  --color-*: initial;
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-panel: var(--panel);
+  --color-line-faint: var(--line-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-ink-raised: var(--ink-raised);
+  --color-ink-line: var(--ink-line);
+  --color-on-ink-muted: var(--on-ink-muted);
+  --color-on-ink-subtle: var(--on-ink-subtle);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-wash: var(--accent-wash);
+  --color-accent-line: var(--accent-line);
+  --color-success: var(--success);
+  --color-success-ink: var(--success-ink);
+  --color-success-soft: var(--success-soft);
+  --color-success-tile: var(--success-tile);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-soft: var(--danger-soft);
+
+  --spacing-section: var(--space-section);
+  --spacing-control-sm: var(--control-sm);
+  --spacing-control-md: var(--control-md);
+  --spacing-control-lg: var(--control-lg);
+  --spacing-control-xl: var(--control-xl);
+}
+
+/*
+ * Text styles: one class per style in tokens.json, each setting family, size, leading, weight and tracking.
+ * Display sizes are fluid, as the system specifies for pages.
+ */
+@utility type-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 7vw, 88px);
+  line-height: 0.98;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+@utility type-display-l {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.6vw, 56px);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+@utility type-display-m {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 4.4vw, 52px);
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+@utility type-stat {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1;
+  font-weight: 800;
+}
+@utility type-title-l {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+@utility type-title-m {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+@utility type-title-s {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 700;
+}
+@utility type-body-l {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+@utility type-question {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.45;
+  font-weight: 500;
+}
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+@utility type-body-s {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+}
+/* Mono is for metadata only: always uppercase, parts separated with " · ". */
+@utility type-mono-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@utility type-mono-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@utility type-mono-body {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.55;
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+
+  /* Every interactive element: a 2px accent outline offset 2px. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}

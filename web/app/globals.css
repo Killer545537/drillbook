@@ -1,28 +1,5 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-}
+@import "./tokens.css";
 
 a {
   @apply underline underline-offset-2;
@@ -30,7 +7,7 @@ a {
 
 /* Rendered markdown (lib/markdown.tsx). Tailwind's reset strips lists and code blocks, so restore them here. */
 .md {
-  @apply grid gap-3 leading-relaxed;
+  @apply grid gap-3;
 
   & ul {
     @apply list-disc pl-6;
@@ -42,47 +19,90 @@ a {
     @apply list-[circle];
   }
   & pre {
-    @apply overflow-x-auto rounded-lg bg-zinc-100 px-4 py-3 text-sm dark:bg-zinc-900;
+    @apply overflow-x-auto rounded-lg border border-line-faint bg-surface-sunken px-4 py-3 font-mono text-sm;
   }
   & :not(pre) > code {
-    @apply rounded bg-zinc-100 px-1 py-0.5 text-[0.9em] dark:bg-zinc-800;
+    @apply rounded-sm bg-panel px-1 py-0.5 font-mono text-[0.9em];
   }
   & table {
     @apply border-collapse justify-self-start;
   }
   & th,
   & td {
-    @apply border border-zinc-300 px-3 py-1 text-left dark:border-zinc-700;
+    @apply border border-line px-3 py-1 text-left;
   }
   & .katex-display {
     @apply overflow-x-auto overflow-y-hidden py-1;
   }
 }
 
+/* Answer option (the system's AnswerOption): 56px min, 1.5px line border, 14px radius. */
 .choice {
-  @apply flex items-start gap-3 rounded-lg border border-zinc-300 p-3 has-[:checked]:border-zinc-900 dark:border-zinc-700 dark:has-[:checked]:border-zinc-100;
+  @apply flex min-h-14 items-start gap-3.5 rounded-[14px] border-[1.5px] border-line bg-surface px-[18px] py-3.5;
+  @apply has-checked:border-ink has-checked:bg-surface-sunken;
 }
 .choice-right {
-  @apply border-green-600 bg-green-50 dark:bg-green-950;
+  @apply border-success bg-success-soft has-checked:border-success has-checked:bg-success-soft;
 }
 .choice-wrong {
-  @apply border-red-600 bg-red-50 dark:bg-red-950;
+  @apply border-danger bg-danger-soft has-checked:border-danger has-checked:bg-danger-soft;
 }
+
+/* Text field: ink border and focus shadow when focused. */
 .input {
-  @apply rounded-lg border border-zinc-300 px-3 py-2 dark:border-zinc-700;
+  @apply h-control-lg rounded-lg border border-line-strong bg-surface px-3.5 text-base text-ink;
+  @apply focus:border-ink focus:shadow-focus focus:outline-none;
+}
+
+/* Buttons: secondary and primary (ink). Press scales to 0.97. */
+.btn,
+.btn-primary {
+  @apply inline-flex min-h-control-md items-center justify-center gap-2 rounded-lg border px-4 text-[15px] leading-none font-semibold;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    @apply cursor-not-allowed opacity-45;
+  }
 }
 .btn {
-  @apply rounded-lg border border-zinc-300 px-4 py-2 disabled:opacity-40 dark:border-zinc-700;
+  @apply border-line-strong bg-surface text-ink;
 }
 .btn-primary {
-  @apply rounded-lg bg-zinc-900 px-4 py-2 text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900;
+  @apply border-transparent bg-ink text-surface;
 }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    @apply border-ink;
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply bg-ink-hover;
+  }
+}
+
+/* Explanation boxes: official on surface, Drillbook's on panel so the two never read as one. */
 .explanation {
-  @apply grid gap-2 rounded-lg border border-zinc-200 p-4 dark:border-zinc-800;
+  @apply grid gap-2 rounded-lg border border-line bg-surface p-5;
 }
 .explanation-drillbook {
-  @apply border-sky-300 bg-sky-50 dark:border-sky-800 dark:bg-sky-950;
+  @apply border-line-faint bg-panel;
 }
 .explanation-title {
-  @apply text-sm font-semibold tracking-wide uppercase;
+  @apply type-mono-label text-ink-subtle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn-primary {
+    transition: none;
+
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
 }

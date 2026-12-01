@@ -64,7 +64,7 @@ export function Practice({ questions }: { questions: PracticeQuestion[] }) {
 function Progress(props: { position: number; total: number; marks: number; results: boolean[] }) {
   const { position, total, marks, results } = props;
   return (
-    <p className="text-sm text-zinc-500">
+    <p className="type-mono-label text-ink-subtle">
       Question {position} of {total} · {marks} {marks === 1 ? "mark" : "marks"} · {results.filter(Boolean).length} of{" "}
       {results.length} answered correctly
     </p>
@@ -155,9 +155,7 @@ function NumericAnswer({ value, onChange }: { value: string; onChange: (d: Draft
 function Feedback({ question: q, correct }: { question: PracticeQuestion; correct: boolean }) {
   return (
     <div className="grid gap-4">
-      <output
-        className={`font-semibold ${correct ? "text-green-700 dark:text-green-400" : "text-red-700 dark:text-red-400"}`}
-      >
+      <output className={`font-semibold ${correct ? "text-success-ink" : "text-danger-ink"}`}>
         {correct ? "Correct." : `Not quite. The answer is ${show(q)}.`}
       </output>
       {q.official !== null && (

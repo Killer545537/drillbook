@@ -67,7 +67,7 @@ export default async function PracticePage({ params }: PageProps<"/courses/[cour
         <h1 className="text-2xl font-semibold">
           {course.title}: Week {week}
         </h1>
-        <p className="text-sm text-zinc-500">
+        <p className="type-caption text-ink-subtle">
           From NPTEL&apos;s <a href={course.nptelUrl}>{course.title}</a>, {course.instructor}, {course.institute}.
         </p>
       </header>
