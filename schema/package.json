@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./questions.ts"
+    ".": "./questions.ts",
+    "./grade": "./grade.ts"
   },
   "scripts": {
     "gen": "node export.ts && uv run --directory ../ingest datamodel-codegen",

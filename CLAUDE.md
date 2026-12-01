@@ -38,6 +38,15 @@ Style is the same on both sides: 120 columns, double quotes, sorted imports.
   - `eslint/no-redeclare`: misfires on a Zod value and its type sharing a name; tsc catches real redeclarations.
   - `typescript/prefer-readonly-parameter-types`: demands `readonly` on library types we can't change.
   - In `*.test.ts` only, `no-unsafe-*`: tests build deliberately invalid JSON.
+  - The `react-perf` plugin is not enabled: it demands `useCallback`/`useMemo` for every inline prop, which only helps `memo` children and goes against React's own guidance.
+
+## Database
+
+- Schema in `web/db/schema.ts` (Drizzle, `casing: "snake_case"`). After changing it: `just db-generate <name>`, read the SQL in `web/db/migrations/`, then `just db-migrate`.
+- `just seed` loads `web/db/courses.ts` and every week in `ingest/evals/`. A course and its run must be in `courses.ts` before a week of it can be ingested.
+- Writes go through `upsertWeek` in `web/lib/ingest.ts`; never insert questions any other way.
+- Env vars: see `web/.env.example`. `DATABASE_URL` points at the Neon dev branch.
+- Scripts that Node runs directly (`web/scripts/`) import with `.ts` extensions and relative paths, not `@/`.
 
 ## Schema
 

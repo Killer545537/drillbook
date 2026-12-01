@@ -165,14 +165,16 @@ react-markdown with remark-math and rehype-katex renders inside Server Component
 
 ## Database
 
-Neon Postgres through Drizzle, in eight tables plus BetterAuth's own. A question belongs to a course rather than a single run, so a question recycled across the January and July runs is one row and a student's history carries over.
+Neon Postgres through Drizzle (`web/db/schema.ts`, migrations in `web/db/migrations/`), in eight tables plus BetterAuth's own. A question belongs to a course rather than a single run, so a question recycled across the January and July runs is one row and a student's history carries over.
+
+Built so far: `courses`, `course_runs`, `questions`, `assets`. `sources` arrives with the ingest endpoint (step 4); `attempts`, `review_state` and `mock_sessions` with sign-in (step 9).
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
-| `courses` | `id`, `title`, `discipline`, `weeks`, `instructor`, `institute`, `nptel_url` | One row per course, across all runs |
+| `courses` | `id` (NPTEL course number, e.g. `106106231`), `title`, `discipline`, `weeks`, `instructor`, `institute`, `nptel_url` | One row per course, across all runs |
 | `course_runs` | `id` (e.g. `noc26_cs173`), `course_id`, `term` | One row per semester offering |
 | `sources` | `id`, `run_id`, `week`, `pdf_sha256`, `parser_version`, `ingested_at` | Every PDF ingested, for re-parsing and audit |
-| `questions` | `id`, `course_id`, `week`, `num`, `type`, `marks`, `stem_md`, `options` (jsonb), `answer` (jsonb), `explanation_official`, `explanation_generated`, `content_hash` (unique), `seen_in_runs` (text[]), `search` (generated tsvector) | Options live on the question as jsonb |
+| `questions` | `id`, `course_id`, `week`, `num`, `type`, `marks`, `stem_md`, `options` (jsonb), `answer` (jsonb), `explanation_official`, `explanation_generated`, `source_page`, `content_hash` (unique), `seen_in_runs` (text[]), `search` (step 9) | Options live on the question as jsonb |
 | `assets` | `sha256` (pk), `kind`, `text`, `width`, `height` | Image metadata. The bytes live in R2 at `assets/{sha256}.webp` |
 | `attempts` | `id`, `user_id`, `question_id`, `mode` (practice, review, mock), `answer` (jsonb, raw), `correct`, `mock_session_id`, `created_at` | Keeps the raw answer, not only right or wrong |
 | `review_state` | (`user_id`, `question_id`) pk, `due`, `stability`, `difficulty`, `reps`, `lapses`, `state`, `last_review` | FSRS card state per user and question |
@@ -182,9 +184,11 @@ Course requests stay as GitHub issues, so they need no table.
 
 ### Rules the schema enforces
 
-- `content_hash` is unique, so re-pushing a week is a no-op and a recycled question only appends to `seen_in_runs`.
+- `content_hash` is the SHA-256 of `[course_id, type, stem, options]` and is unique. Re-pushing a week is a no-op (rows are only rewritten when a column actually changes), a recycled question only appends to `seen_in_runs`, and a corrected key or explanation updates the existing row instead of adding one.
+- When a re-ingest no longer contains a question, its run is removed from `seen_in_runs`. A question with no runs is retired: hidden from practice but kept for its attempts.
+- One function, `upsertWeek` in `web/lib/ingest.ts`, does all of this in one transaction (a neon-http batch). `just seed` and `POST /api/ingest` both call it.
 - `attempts.answer` keeps exactly what the student submitted. When a re-ingest corrects an answer key, the same transaction re-grades that question's attempts.
-- `search` is generated from the stem, options and asset transcriptions, weighted so the stem ranks highest.
+- `search` is weighted so the stem ranks highest. It can't be a generated column as first planned, because a generated column only sees its own row and asset transcriptions live in `assets`. Decide how to fill it in step 9 (a trigger, or copying transcriptions onto the question at ingest).
 
 ## Stack and hosting
 

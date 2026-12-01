@@ -10,6 +10,7 @@ fmt:
 
 # Lint and check formatting without changing files
 lint:
+    pnpm --dir web exec next typegen
     uv run --directory ingest ruff check
     uv run --directory ingest ruff format --check
     pnpm exec oxlint
@@ -30,6 +31,18 @@ test:
 # Regenerate questions.schema.json and models.py from schema/questions.ts
 gen:
     pnpm --dir schema gen
+
+# Generate a SQL migration after changing web/db/schema.ts; review it before applying
+db-generate name:
+    pnpm --dir web exec drizzle-kit generate --name {{name}}
+
+# Apply pending migrations to the database in web/.env.local
+db-migrate:
+    pnpm --dir web exec drizzle-kit migrate
+
+# Load web/db/courses.ts and every week in ingest/evals/ (safe to re-run)
+seed:
+    cd web && node --env-file=.env.local scripts/seed.ts
 
 # Start the site in development mode
 dev:
