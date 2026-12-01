@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Geist, JetBrains_Mono } from "next/font/google";
 
 import { BRAND } from "@/components/brand-image.tsx";
+import { env } from "@/env.ts";
 import { openGraph } from "@/lib/og.ts";
 
 import "./globals.css";
@@ -13,8 +14,8 @@ const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: [
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 // Absolute URLs for share images: SITE_URL when set, else Vercel's production domain, else local dev.
-const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const siteUrl = process.env.SITE_URL ?? (production === undefined ? "http://localhost:3000" : `https://${production}`);
+const production = env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl = env.SITE_URL ?? (production === undefined ? "http://localhost:3000" : `https://${production}`);
 
 const TITLE = "Drillbook: practise your NPTEL assignments";
 const DESCRIPTION =

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { type SubmitEvent, useState } from "react";
 
-import { authClient } from "@/lib/auth-client.ts";
+import { authClient } from "@/auth/client.ts";
 
 import { NewPasswordField, PasswordField } from "./fields.tsx";
 

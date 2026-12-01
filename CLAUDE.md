@@ -56,7 +56,8 @@ Style is the same on both sides: 120 columns, double quotes, sorted imports.
 - Schema in `web/db/schema.ts` (Drizzle, `casing: "snake_case"`). After changing it: `just db-generate <name>`, read the SQL in `web/db/migrations/`, then `just db-migrate`.
 - `just seed` loads `web/db/courses.ts` and every week in `ingest/evals/`. A course and its run must be in `courses.ts` before a week of it can be ingested.
 - Writes go through `upsertWeek` in `web/lib/ingest.ts`; never insert questions any other way.
-- Env vars: see `web/.env.example`. `DATABASE_URL` points at the Neon dev branch.
+- Env vars: listed in `web/.env.example` and validated by t3-env in `web/env.ts`. Read them through `env` from there, never `process.env` (only `web/drizzle.config.ts`, which runs outside Next, still does). `DATABASE_URL` points at the Neon dev branch.
+- Auth lives in `web/auth/`: `server.ts` (the Better Auth instance and `getSession`), `client.ts` (the browser client).
 - Scripts that Node runs directly (`web/scripts/`) import with `.ts` extensions and relative paths, not `@/`.
 
 ## Schema

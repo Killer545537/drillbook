@@ -61,7 +61,8 @@ export const assets = pgTable("assets", {
   height: integer().notNull(),
 });
 
-// Better Auth's core tables (`pnpm dlx auth generate`), named as it expects. Regenerate if a plugin adds fields.
+// Better Auth's core tables, named as it expects. Regenerate after adding a plugin:
+// `pnpm dlx auth generate --config auth/server.ts`.
 
 const createdAt = () => timestamp().defaultNow().notNull();
 const updatedAt = () =>

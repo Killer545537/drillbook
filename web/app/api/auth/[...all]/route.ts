@@ -1,5 +1,5 @@
 import { toNextJsHandler } from "better-auth/next-js";
 
-import { auth } from "@/lib/auth.ts";
+import { auth } from "@/auth/server.ts";
 
 export const { GET, POST } = toNextJsHandler(auth);

@@ -7,6 +7,8 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 
+import { env } from "../env.ts";
+
 export type ImageInfo = { text: string; width: number; height: number };
 
 const ASSET = /^asset:([0-9a-f]{64})$/u;
@@ -24,7 +26,7 @@ export function withImageInfo(md: string, images: ReadonlyMap<string, ImageInfo>
 }
 
 function assetUrl(sha: string) {
-  const base = process.env.ASSETS_URL;
+  const base = env.ASSETS_URL;
   if (base === undefined) throw new Error("ASSETS_URL is not set (the R2 public URL, from step 4)");
   return `${base}/assets/${sha}.webp`;
 }

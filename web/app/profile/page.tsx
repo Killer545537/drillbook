@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
+import { getSession } from "@/auth/server.ts";
 import { AppBar } from "@/components/app-bar.tsx";
-import { getSession } from "@/lib/auth.ts";
 
 import { Profile } from "./profile.tsx";
 import { signOut } from "./sign-out.ts";

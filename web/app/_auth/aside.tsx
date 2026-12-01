@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { getSession } from "@/auth/server.ts";
 import { Icon } from "@/components/icon.tsx";
 import { Logo } from "@/components/logo.tsx";
-import { getSession } from "@/lib/auth.ts";
 
 // The answer-sheet bubbles behind the sign-in copy: c = correct, a = accent, . = empty.
 const SHEET = ".c...c....a.c..c......c.".split("").map((c, id) => ({
