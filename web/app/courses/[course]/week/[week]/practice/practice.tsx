@@ -1,5 +1,6 @@
 "use client";
 
+import type { Route } from "next";
 import { type ReactNode, useState } from "react";
 
 import { FocusBar, Sidebar } from "./chrome.tsx";
@@ -11,9 +12,9 @@ export type { PracticeQuestion } from "./model.ts";
 type Props = {
   questions: PracticeQuestion[];
   title: string;
-  backHref: string;
+  backHref: Route;
   backLabel: string;
-  mockHref: string;
+  mockHref: Route;
   credit: ReactNode;
 };
 

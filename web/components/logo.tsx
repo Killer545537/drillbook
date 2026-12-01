@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 
 /** Four answer bubbles, one filled orange. `onDark` inverts the tile for ink panels. */
@@ -15,7 +16,7 @@ export function LogoMark({ size = 28, onDark = false }: { size?: number; onDark?
   );
 }
 
-export function Logo({ href = "/", onDark = false, size = 28 }: { href?: string; onDark?: boolean; size?: number }) {
+export function Logo({ href = "/", onDark = false, size = 28 }: { href?: Route; onDark?: boolean; size?: number }) {
   return (
     <Link href={href} className={`db-logo no-underline ${onDark ? "db-logo-light" : ""}`}>
       <LogoMark size={size} onDark={onDark} />

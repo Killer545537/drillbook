@@ -172,7 +172,15 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 
 ### Caching
 
-Course pages are cached and tagged `course:<id>`. After a successful ingest, the route handler calls `revalidateTag`, so the next page load shows the new week. No websockets are needed.
+Cache Components is on (`cacheComponents` in `web/next.config.ts`), with the React Compiler and typed routes.
+
+- Every course read in `web/lib/queries.ts` is a `"use cache"` function tagged `courses` (anything listing every course) or `course:<id>` (one course), with `cacheLife("days")`. Asset rows are cached for good: their key is the hash of the bytes.
+- Course, practice and mock pages list their params in `generateStaticParams`, so known weeks prerender at build and new ones render on first visit. With an empty database the build fails: Cache Components needs at least one param.
+- After a successful ingest, the route handler calls `revalidateTag` for `courses` and `course:<id>`, so the next page load shows the new week. `just seed` runs outside Next and can't revalidate: restart `just dev`, or wait out the day.
+- Request data streams behind `<Suspense>` while the rest of the page stays in the static shell: the session on sign-in, sign-up and profile, and `searchParams` on mock results.
+- Built hrefs go through `route()` in `web/lib/route.ts`, which types them as `Route` without an unchecked cast.
+
+No websockets are needed.
 
 ### Rendering math and images
 

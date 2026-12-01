@@ -3,9 +3,9 @@ import { type Gradable, grade, type Response } from "@drillbook/schema/grade";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 
-import { mockHref } from "@/lib/queries.ts";
+import { courseHref, mockHref } from "@/lib/queries.ts";
 import { gradable, loadWeek, parseWeek } from "@/lib/week.tsx";
 
 type Props = PageProps<"/courses/[course]/week/[week]/mock/results">;
@@ -29,7 +29,16 @@ const shown = (q: Gradable, r: Response | undefined) => {
   return q.type === "numeric" ? String(r) : `(${r})`;
 };
 
-export default async function MockResults({ params, searchParams }: Props) {
+// The answers live in searchParams, which only exist at request time, so the whole result streams in.
+export default function MockResultsPage(props: Props) {
+  return (
+    <Suspense>
+      <MockResults {...props} />
+    </Suspense>
+  );
+}
+
+async function MockResults({ params, searchParams }: Props) {
   const [{ course: courseId, week: weekParam }, query] = await Promise.all([params, searchParams]);
   const week = parseWeek(weekParam);
   const loaded = week === undefined ? null : await loadWeek(courseId, week);
@@ -92,7 +101,7 @@ export default async function MockResults({ params, searchParams }: Props) {
         <Link href="/review" className="db-btn db-btn-secondary min-h-control-lg px-5">
           Review mistakes
         </Link>
-        <Link href={`/courses/${course.id}`} className="db-btn db-btn-secondary min-h-control-lg px-5">
+        <Link href={courseHref(course.id)} className="db-btn db-btn-secondary min-h-control-lg px-5">
           Back to course
         </Link>
       </div>

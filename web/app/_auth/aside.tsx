@@ -1,7 +1,9 @@
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Icon } from "@/components/icon.tsx";
 import { Logo } from "@/components/logo.tsx";
+import { getSession } from "@/lib/auth.ts";
 
 // The answer-sheet bubbles behind the sign-in copy: c = correct, a = accent, . = empty.
 const SHEET = ".c...c....a.c..c......c.".split("").map((c, id) => ({
@@ -58,4 +60,11 @@ export function Divider() {
       <span className="h-px flex-1 bg-line" />
     </div>
   );
+}
+
+/** Sends a signed-in visitor on to the library. Reads the session, so it sits in its own Suspense boundary and the
+ * form around it stays in the static shell. */
+export async function RedirectIfSignedIn() {
+  if (await getSession()) redirect("/courses");
+  return null;
 }

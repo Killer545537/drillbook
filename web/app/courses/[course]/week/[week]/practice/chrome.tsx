@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 
 import { Icon } from "@/components/icon.tsx";
@@ -5,9 +6,9 @@ import { Icon } from "@/components/icon.tsx";
 /** The focused top bar for study modes: back to the course, the week, the mode switch and week progress. */
 export function FocusBar(props: {
   title: string;
-  backHref: string;
+  backHref: Route;
   backLabel: string;
-  mockHref: string;
+  mockHref: Route;
   done: number;
   total: number;
 }) {

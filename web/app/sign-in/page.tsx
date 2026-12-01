@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
-import { getSession } from "@/lib/auth.ts";
-
-import { AuthAside, BubbleSheet, Divider } from "../_auth/aside.tsx";
+import { AuthAside, RedirectIfSignedIn, BubbleSheet, Divider } from "../_auth/aside.tsx";
 import { GoogleButton, SignInForm } from "../_auth/forms.tsx";
 
 export const metadata: Metadata = {
@@ -13,10 +11,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default async function SignIn() {
-  if (await getSession()) redirect("/courses");
+export default function SignIn() {
   return (
     <div className="flex min-h-screen flex-wrap">
+      <Suspense>
+        <RedirectIfSignedIn />
+      </Suspense>
       <AuthAside title="Pick up exactly where you left off.">
         <p className="m-0 text-[17px] text-on-ink-muted">
           Your progress, mistake ledger and mock-test history are waiting for you.

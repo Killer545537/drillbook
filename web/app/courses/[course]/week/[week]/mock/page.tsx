@@ -3,12 +3,16 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { openGraph } from "@/lib/og.ts";
-import { courseById, mockHref } from "@/lib/queries.ts";
+import { allWeeks, courseById, courseHref, mockHref } from "@/lib/queries.ts";
 import { loadWeek, parseWeek } from "@/lib/week.tsx";
 
 import { Mock, type MockQuestion } from "./mock.tsx";
 
 type Props = PageProps<"/courses/[course]/week/[week]/mock">;
+
+export async function generateStaticParams() {
+  return (await allWeeks()).map((w) => ({ course: w.course, week: String(w.week) }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { course: courseId, week } = await params;
@@ -44,7 +48,7 @@ export default async function MockPage({ params }: Props) {
       questions={questions}
       title={`Week ${week} mock test`}
       heading={`Run week ${week} as an exam.`}
-      backHref={`/courses/${course.id}`}
+      backHref={courseHref(course.id)}
       backLabel={course.title}
       resultsBase={mockHref(course.id, week)}
     />

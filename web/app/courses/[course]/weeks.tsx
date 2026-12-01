@@ -1,9 +1,10 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import { useState } from "react";
 
-export type WeekRow = { week: number; total: number; href: string | null };
+export type WeekRow = { week: number; total: number; href: Route | null };
 type Status = "progress" | "weak" | "done" | "todo";
 
 const FILTERS: ["all" | Status, string][] = [

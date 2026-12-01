@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 
 import { AppBar } from "@/components/app-bar.tsx";
 import { Icon } from "@/components/icon.tsx";
@@ -14,7 +13,6 @@ export const metadata: Metadata = {
 };
 
 export default async function ReviewPage() {
-  await connection();
   const courses = await listCourses();
   return (
     <>

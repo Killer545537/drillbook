@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 
 import { type Answer, isRight, optionState, type PracticeQuestion, type Put, show } from "./model.ts";
@@ -109,7 +110,7 @@ export function Footer(props: {
   idx: number;
   total: number;
   onMove: (i: number) => void;
-  backHref: string;
+  backHref: Route;
 }) {
   const { q, a, idx, total, onMove } = props;
   const canCheck = q.type === "numeric" ? a.num.trim() !== "" : a.sel.length > 0;

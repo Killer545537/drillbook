@@ -1,6 +1,7 @@
 // Server-side loading for a practisable week: rows, course credit, and markdown renderers with images resolved.
 import type { Gradable } from "@drillbook/schema/grade";
 import { inArray } from "drizzle-orm";
+import { cacheLife, cacheTag } from "next/cache";
 
 import { db } from "../db/index.ts";
 import { assets } from "../db/schema.ts";
@@ -21,10 +22,18 @@ async function loadImages(rows: QuestionRow[]) {
     r.explanationGenerated ?? "",
     ...(r.options ?? []).map((o) => o.md),
   ]);
-  const shas = [...new Set(texts.flatMap((t) => assetRefs(t)))];
+  const shas = [...new Set(texts.flatMap((t) => assetRefs(t)))].toSorted();
   if (shas.length === 0) return new Map<string, ImageInfo>();
-  const found = await db.select().from(assets).where(inArray(assets.sha256, shas));
-  return new Map(found.map((a) => [a.sha256, a]));
+  return new Map((await assetsBySha(shas)).map((a) => [a.sha256, a]));
+}
+
+/** Asset rows never change: the key is the hash of the image bytes. */
+async function assetsBySha(shas: string[]) {
+  "use cache";
+  cacheLife("max");
+  cacheTag("assets");
+  const rows = await db.select().from(assets).where(inArray(assets.sha256, shas));
+  return rows;
 }
 
 /** Parse the [week] route segment; undefined when it isn't a whole number. */

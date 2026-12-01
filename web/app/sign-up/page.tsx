@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
-import { getSession } from "@/lib/auth.ts";
-
-import { AuthAside, Benefits, Divider } from "../_auth/aside.tsx";
+import { AuthAside, RedirectIfSignedIn, Benefits, Divider } from "../_auth/aside.tsx";
 import { GoogleButton, SignUpForm } from "../_auth/forms.tsx";
 
 export const metadata: Metadata = {
@@ -19,10 +17,12 @@ const BENEFITS = [
   "Timed mock tests with your past scores",
 ];
 
-export default async function SignUp() {
-  if (await getSession()) redirect("/courses");
+export default function SignUp() {
   return (
     <div className="flex min-h-screen flex-wrap">
+      <Suspense>
+        <RedirectIfSignedIn />
+      </Suspense>
       <AuthAside title="Save your progress across every course.">
         <Benefits items={BENEFITS} />
       </AuthAside>

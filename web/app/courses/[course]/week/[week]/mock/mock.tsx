@@ -1,10 +1,12 @@
 "use client";
 
+import type { Route } from "next";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 
 import { Icon } from "@/components/icon.tsx";
+import { route } from "@/lib/route.ts";
 import { noSubscribe, parseSettings, readSettings, storedSettings } from "@/lib/settings.ts";
 
 import { Running } from "./running.tsx";
@@ -21,19 +23,19 @@ export type Sel = Record<number, string[]>;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
 /** Answers go in the results URL: q<num>=b, q<num>=a.c (MSQ), q<num>=64 (numeric); t = seconds used. */
-function resultsHref(base: string, sel: Sel, used: number) {
+function resultsHref(base: Route, sel: Sel, used: number) {
   const params = new URLSearchParams({ t: String(used) });
   for (const [num, keys] of Object.entries(sel)) if (keys.some((k) => k !== "")) params.set(`q${num}`, keys.join("."));
-  return `${base}/results?${params}`;
+  return route(`${base}/results?${params.toString()}`);
 }
 
 type Props = {
   questions: MockQuestion[];
   title: string;
   heading: string;
-  backHref: string;
+  backHref: Route;
   backLabel: string;
-  resultsBase: string;
+  resultsBase: Route;
 };
 
 export function Mock(props: Props) {
@@ -81,7 +83,7 @@ export function Mock(props: Props) {
 
 function MockBar(props: {
   title: string;
-  backHref: string;
+  backHref: Route;
   backLabel: string;
   running: boolean;
   left: number;

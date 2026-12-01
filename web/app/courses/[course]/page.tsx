@@ -1,15 +1,19 @@
+import type { Route } from "next";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { AppBar } from "@/components/app-bar.tsx";
 import { Icon, type IconName } from "@/components/icon.tsx";
 import { openGraph } from "@/lib/og.ts";
-import { getCourse, mockHref, practiceHref } from "@/lib/queries.ts";
+import { getCourse, listCourses, mockHref, practiceHref } from "@/lib/queries.ts";
 
 import { type WeekRow, Weeks } from "./weeks.tsx";
+
+export async function generateStaticParams() {
+  return (await listCourses()).map((c) => ({ course: c.id }));
+}
 
 export async function generateMetadata({ params }: PageProps<"/courses/[course]">): Promise<Metadata> {
   const course = await getCourse((await params).course);
@@ -25,7 +29,6 @@ export async function generateMetadata({ params }: PageProps<"/courses/[course]"
 }
 
 export default async function CoursePage({ params }: PageProps<"/courses/[course]">) {
-  await connection();
   const course = await getCourse((await params).course);
   if (course === undefined) notFound();
 
@@ -123,7 +126,7 @@ function Stats({ total }: { total: number }) {
 }
 
 function ModeLink(props: {
-  href: string;
+  href: Route;
   icon: IconName;
   tone: string;
   title: string;

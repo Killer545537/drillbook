@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import Link from "next/link";
 
 import { Icon } from "./icon.tsx";
@@ -5,7 +6,7 @@ import { Logo } from "./logo.tsx";
 
 type Section = "courses" | "review" | "mock" | "profile";
 
-const NAV: { section: Section; href: string; label: string }[] = [
+const NAV: { section: Section; href: Route; label: string }[] = [
   { section: "courses", href: "/courses", label: "Courses" },
   { section: "review", href: "/review", label: "Review" },
   { section: "mock", href: "/mock", label: "Mock tests" },
