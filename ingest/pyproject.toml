@@ -11,6 +11,9 @@ dependencies = [
     "pymupdf>=2.2",
 ]
 
+[project.scripts]
+drill = "drill.cli:main"
+
 [dependency-groups]
 dev = [
     "datamodel-code-generator>=0.106.0",

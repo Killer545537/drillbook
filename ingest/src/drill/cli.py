@@ -1,0 +1,50 @@
+"""`drill`: turn one NPTEL solution PDF into a week folder under ingest/data/<course>/w<NN>/."""
+
+import argparse
+import re
+import shutil
+from collections.abc import Callable
+from pathlib import Path
+
+from drill.enrich import enrich
+from drill.extract import assets, extract
+from drill.structure import structure
+from drill.verify import ROOT, verify
+
+# Each stage reads the previous stage's output from the week folder, so any one can be re-run alone.
+STAGES: dict[str, Callable[[Path], None]] = {
+    "extract": extract,  # PDF -> pages/, assets/*.webp, extract.json
+    "assets": assets,  # extract.json -> assets.json
+    "structure": structure,  # extract.json, assets.json -> structured.json
+    "verify": verify,  # structured.json -> verify.json
+    "enrich": enrich,  # structured.json -> questions.json
+}
+
+
+def course_id(value: str) -> str:
+    if not re.fullmatch(r"noc\d{2}_[a-z]+\d+", value):
+        raise argparse.ArgumentTypeError(f"{value!r} is not an NPTEL run id like noc26_cs173")
+    return value
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="drill", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    ingest = commands.add_parser("ingest", help="run every stage, extract through enrich")
+    ingest.add_argument("pdf", type=Path)
+    run = commands.add_parser("run", help="re-run one stage from the week folder's cached inputs")
+    run.add_argument("--stage", choices=STAGES, required=True)
+    for command in (ingest, run):
+        command.add_argument("--course", type=course_id, required=True)
+        command.add_argument("--week", type=int, required=True)
+    args = parser.parse_args(argv)
+
+    folder = ROOT / "data" / args.course / f"w{args.week:02}"
+    folder.mkdir(parents=True, exist_ok=True)
+    if args.command == "run":
+        STAGES[args.stage](folder)
+        return
+    if args.pdf.resolve().parent != folder.resolve():
+        shutil.copy2(args.pdf, folder / args.pdf.name)
+    for stage in STAGES.values():
+        stage(folder)
