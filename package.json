@@ -1,0 +1,10 @@
+{
+  "name": "drillbook",
+  "private": true,
+  "devDependencies": {
+    "oxfmt": "^0.80.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2009"
+  },
+  "packageManager": "pnpm@12.8.1"
+}

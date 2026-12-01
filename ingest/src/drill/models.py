@@ -28,9 +28,7 @@ class Explanation(BaseModel):
     ]
     generated: Annotated[
         Annotated[str, StringConstraints(min_length=1)] | None,
-        Field(
-            description="Drillbook's explanation, shown apart from the official one."
-        ),
+        Field(description="Drillbook's explanation, shown apart from the official one."),
     ]
 
 
@@ -44,9 +42,7 @@ class MsqQuestion(BaseModel):
     marks: Annotated[float, Field(gt=0.0)]
     stem: Annotated[str, Field(min_length=1)]
     options: Annotated[list[Option], Field(min_length=2)]
-    answer: Annotated[
-        list[Annotated[str, StringConstraints(pattern=r"^[a-z]$")]], Field(min_length=1)
-    ]
+    answer: Annotated[list[Annotated[str, StringConstraints(pattern=r"^[a-z]$")]], Field(min_length=1)]
     explanation: Explanation
     source_page: Annotated[
         int,
@@ -88,13 +84,7 @@ class Asset(BaseModel):
         populate_by_name=True,
     )
     kind: Literal["text", "diagram", "mixed"]
-    text: Annotated[
-        str,
-        Field(
-            description="Transcription (text, mixed) or description (diagram).",
-            min_length=1,
-        ),
-    ]
+    text: Annotated[str, Field(description="Transcription (text, mixed) or description (diagram).", min_length=1)]
     w: Annotated[int, Field(gt=0, le=9007199254740991)]
     h: Annotated[int, Field(gt=0, le=9007199254740991)]
 
@@ -127,17 +117,9 @@ class Week(BaseModel):
         extra="forbid",
         populate_by_name=True,
     )
-    course: Annotated[
-        str,
-        Field(
-            description="NPTEL run id, e.g. noc26_cs173.",
-            pattern="^noc\\d{2}_[a-z]+\\d+$",
-        ),
-    ]
+    course: Annotated[str, Field(description="NPTEL run id, e.g. noc26_cs173.", pattern="^noc\\d{2}_[a-z]+\\d+$")]
     week: Annotated[int, Field(ge=0, le=9007199254740991)]
-    questions: Annotated[
-        list[McqQuestion | MsqQuestion | NumericQuestion], Field(min_length=1)
-    ]
+    questions: Annotated[list[McqQuestion | MsqQuestion | NumericQuestion], Field(min_length=1)]
     assets: Annotated[
         dict[Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")], Asset],
         Field(description="Image metadata keyed by the SHA-256 of the image bytes."),

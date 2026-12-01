@@ -3,8 +3,8 @@
 import * as z from "zod";
 
 const markdown = z.string().min(1);
-const optionKey = z.string().regex(/^[a-z]$/);
-const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
+const optionKey = z.string().regex(/^[a-z]$/u);
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/u);
 
 export const Option = z.strictObject({ key: optionKey, md: markdown }).meta({ id: "Option" });
 
@@ -23,15 +23,42 @@ const explanation = Explanation;
 const sourcePage = z.int().positive().describe("1-based page in the source PDF where the question starts.");
 
 export const McqQuestion = z
-  .strictObject({ num, type: z.literal("mcq"), marks, stem, options: choices, answer: optionKey, explanation, sourcePage })
+  .strictObject({
+    num,
+    type: z.literal("mcq"),
+    marks,
+    stem,
+    options: choices,
+    answer: optionKey,
+    explanation,
+    sourcePage,
+  })
   .meta({ id: "McqQuestion" });
 
 export const MsqQuestion = z
-  .strictObject({ num, type: z.literal("msq"), marks, stem, options: choices, answer: z.array(optionKey).min(1), explanation, sourcePage })
+  .strictObject({
+    num,
+    type: z.literal("msq"),
+    marks,
+    stem,
+    options: choices,
+    answer: z.array(optionKey).min(1),
+    explanation,
+    sourcePage,
+  })
   .meta({ id: "MsqQuestion" });
 
 export const NumericQuestion = z
-  .strictObject({ num, type: z.literal("numeric"), marks, stem, options: z.null(), answer: z.int(), explanation, sourcePage })
+  .strictObject({
+    num,
+    type: z.literal("numeric"),
+    marks,
+    stem,
+    options: z.null(),
+    answer: z.int(),
+    explanation,
+    sourcePage,
+  })
   .meta({ id: "NumericQuestion" });
 
 export const Question = z.discriminatedUnion("type", [McqQuestion, MsqQuestion, NumericQuestion]);
@@ -45,13 +72,16 @@ export const Asset = z
   })
   .meta({ id: "Asset" });
 
-const ASSET_REF = /asset:([0-9a-f]{64})/g;
+const ASSET_REF = /asset:([0-9a-f]{64})/gu;
 
 // ponytail: cross-field rules live in superRefine, which JSON Schema can't express. The site enforces them at
 // /api/ingest; the Python side gets them from the verify stage instead.
 export const Week = z
   .strictObject({
-    course: z.string().regex(/^noc\d{2}_[a-z]+\d+$/).describe("NPTEL run id, e.g. noc26_cs173."),
+    course: z
+      .string()
+      .regex(/^noc\d{2}_[a-z]+\d+$/u)
+      .describe("NPTEL run id, e.g. noc26_cs173."),
     week: z.int().min(0),
     questions: z.array(Question).min(1),
     assets: z.record(sha256, Asset).describe("Image metadata keyed by the SHA-256 of the image bytes."),
@@ -65,17 +95,21 @@ export const Week = z
 
       if (q.type !== "numeric") {
         const keys = q.options.map((o) => o.key);
-        if (new Set(keys).size !== keys.length) ctx.addIssue({ code: "custom", path: at("options"), message: "duplicate option key" });
+        if (new Set(keys).size !== keys.length)
+          ctx.addIssue({ code: "custom", path: at("options"), message: "duplicate option key" });
         const answer = q.type === "mcq" ? [q.answer] : q.answer;
-        if (new Set(answer).size !== answer.length) ctx.addIssue({ code: "custom", path: at("answer"), message: "duplicate answer key" });
+        if (new Set(answer).size !== answer.length)
+          ctx.addIssue({ code: "custom", path: at("answer"), message: "duplicate answer key" });
         for (const key of answer)
-          if (!keys.includes(key)) ctx.addIssue({ code: "custom", path: at("answer"), message: `answer "${key}" is not an option` });
+          if (!keys.includes(key))
+            ctx.addIssue({ code: "custom", path: at("answer"), message: `answer "${key}" is not an option` });
       }
 
       const texts = [q.stem, q.explanation.official, q.explanation.generated, ...(q.options ?? []).map((o) => o.md)];
       for (const text of texts)
         for (const [, sha] of text?.matchAll(ASSET_REF) ?? [])
-          if (!(sha in week.assets)) ctx.addIssue({ code: "custom", path: at(), message: `asset:${sha} has no entry in assets` });
+          if (sha !== undefined && !(sha in week.assets))
+            ctx.addIssue({ code: "custom", path: at(), message: `asset:${sha} has no entry in assets` });
     });
   })
   .meta({ id: "Week", title: "Week" });

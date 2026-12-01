@@ -10,8 +10,15 @@ Turns NPTEL's weekly solution PDFs into a practice site. A local Python ingester
 
 The docs are the source of truth. When work changes a decision in them, update the doc in the same change.
 
+## Next.js
+
+This Next.js version has breaking changes: APIs, conventions and file structure may differ from your training data. Before writing Next.js code, read the relevant guide in the version-matched docs at `web/node_modules/next/dist/docs/` (start at `index.md`), and heed deprecation notices.
+
+`web/next.config.ts` sets `agentRules: false`, so `next dev` doesn't recreate `web/AGENTS.md`; this section replaces it.
+
 ## Repo
 
+- pnpm workspace (`schema`, `web`) with one lockfile at the root; Python lives in `ingest/` (uv).
 - `ingest/data/` holds downloaded PDFs and ingester output. It is gitignored; never commit it.
 - `ingest/evals/<run>/w<NN>/questions.json` are hand-written expected outputs, used to grade the parser. Official text in them is transcribed verbatim, typos included.
 
@@ -19,10 +26,18 @@ The docs are the source of truth. When work changes a decision in them, update t
 
 Run from the repo root (`just` lists them all):
 
-- `just fmt`: apply ruff's lint fixes, then format the Python code.
-- `just check`: lint, format check, ty type check and both sides' tests. Must pass before every commit.
+- `just fmt`: apply ruff's lint fixes, then format Python (ruff) and TypeScript (Oxfmt).
+- `just check`: lint, format checks, type checks (ty, tsc) and both sides' tests. Must pass before every commit.
+- `just dev`: start the site.
 
-Python style is set in `ingest/pyproject.toml`: 120 columns, double quotes, ruff rules `E4 E7 E9 F I UP B SIM RUF`.
+Style is the same on both sides: 120 columns, double quotes, sorted imports.
+
+- Python: `ingest/pyproject.toml`, ruff rules `E4 E7 E9 F I UP B SIM RUF`.
+- TypeScript: `.oxfmtrc.json` and `.oxlintrc.json` at the root. Oxlint is strict: correctness, suspicious, perf and pedantic are all errors, type-aware rules are on and warnings fail the run. Fix the code rather than disabling a rule. The few rules turned off are:
+  - `react/react-in-jsx-scope`: the automatic JSX runtime makes it obsolete.
+  - `eslint/no-redeclare`: misfires on a Zod value and its type sharing a name; tsc catches real redeclarations.
+  - `typescript/prefer-readonly-parameter-types`: demands `readonly` on library types we can't change.
+  - In `*.test.ts` only, `no-unsafe-*`: tests build deliberately invalid JSON.
 
 ## Schema
 
