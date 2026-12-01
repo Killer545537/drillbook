@@ -1,0 +1,270 @@
+{
+  "course": "noc26_cs173",
+  "week": 1,
+  "questions": [
+    {
+      "num": 1,
+      "type": "mcq",
+      "marks": 1,
+      "stem": "Consider the following code.\n\n```python\ndef fun(n):\n    total = 0\n    for i in range(n):\n        for j in range(n):\n            k = n\n            while (k > 1):\n                total = total + 1\n                k = k // 2\n    return total\n```\n\nWhat is the time complexity of the function `fun` in terms of `n`?",
+      "options": [
+        {
+          "key": "a",
+          "md": "$O(n^2)$"
+        },
+        {
+          "key": "b",
+          "md": "$O(n^2 \\log n)$"
+        },
+        {
+          "key": "c",
+          "md": "$O(n \\log n)$"
+        },
+        {
+          "key": "d",
+          "md": "$O(n^3)$"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "The outer two `for` loops each execute **n** times, giving **O(n²)** iterations. For every `(i, j)` pair, the `while` loop repeatedly divides `k` by 2, so it executes **O(log n)** times. Therefore, the total time complexity is:\n\n$$O(n^2) \\times O(\\log n) = O(n^2 \\log n)$$\n\nHence, **(b) O(n² log n)** is correct.",
+        "generated": "Count how many times `total = total + 1` runs.\n\n- The two `for` loops run over every `(i, j)` pair: $n \\cdot n = n^2$ pairs.\n- For each pair, `k` restarts at `n` and is halved until it reaches 1, which takes $\\lfloor \\log_2 n \\rfloor$ steps.\n\nSo the body runs $n^2 \\lfloor \\log_2 n \\rfloor$ times, which is $O(n^2 \\log n)$.\n\nWhy the others are wrong:\n\n- **(a)** $O(n^2)$ ignores the `while` loop. It is not constant, because `k` is reset to `n` for every pair.\n- **(c)** $O(n \\log n)$ counts only one of the two `for` loops.\n- **(d)** $O(n^3)$ would need the inner loop to run $n$ times, but halving makes it logarithmic."
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 2,
+      "type": "mcq",
+      "marks": 1,
+      "stem": "Consider the following `Reversort` algorithm discussed in lecture\n\n```\nReversort(L):\n  for i := 1 to length(L) - 1:\n    j := position with the minimum value in L between i and length(L), inclusive\n    Reverse(L[i..j])\n```\n\nFor which of the following input array of size N = 9, Cost C will be the minimum?",
+      "options": [
+        {
+          "key": "a",
+          "md": "[9, 8, 7, 6, 5, 4, 3, 2, 1]"
+        },
+        {
+          "key": "b",
+          "md": "[1, 3, 5, 7, 9, 8, 6, 4, 2]"
+        },
+        {
+          "key": "c",
+          "md": "[2, 5, 6, 8, 9, 7, 4, 1, 3]"
+        },
+        {
+          "key": "d",
+          "md": "[9, 1, 8, 2, 7, 3, 6, 4, 5]"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "In Reversort, the cost at each step is the **length of the subarray being reversed**. For option **(a)**, the array is in decreasing order. At each step, the minimum element of the remaining portion is at the **current end**, but reversing the suffix moves that minimum directly into its required position.\n\nThe costs are:\n\n8+1+1+1+1+1+1+1=16\n\nThis is lower than the costs of the other options:\n\n- (a) → **16**\n- (b) → 36\n- (c) → 34\n- (d) → 28\n\nTherefore, **(a) [9, 8, 7, 6, 5, 4, 3, 2, 1]** has the minimum Reversort cost.",
+        "generated": "Reversort runs $N - 1 = 8$ iterations, and iteration $i$ costs $j - i + 1$, the length of the reversed slice. Every iteration costs at least 1, so a cost close to 8 means the minimum is almost always already in place.\n\nTracing each option:\n\n| Option | Costs per iteration | Total |\n| --- | --- | --- |\n| (a) | 9, 1, 1, 1, 1, 1, 1, 1 | **16** |\n| (b) | 1, 8, 7, 6, 5, 4, 3, 2 | 36 |\n| (c) | 8, 7, 7, 1, 5, 1, 3, 2 | 34 |\n| (d) | 2, 3, 4, 5, 5, 4, 3, 2 | 28 |\n\nFor **(a)**, the first reversal flips the whole array (cost 9) and leaves it sorted, so the remaining seven iterations cost 1 each: $9 + 7 = 16$. In the other options the minimum keeps landing far from position $i$, so many long reversals are needed.\n\n**Answer: (a)**"
+      },
+      "sourcePage": 3
+    },
+    {
+      "num": 3,
+      "type": "numeric",
+      "marks": 1,
+      "stem": "Consider the problem **Reversort** discussed in the lecture. What cost will be added in the fifth iteration if the input array is `[2, 4, 6, 8, 9, 7, 5, 3, 1]`?",
+      "options": null,
+      "answer": 5,
+      "explanation": {
+        "official": "To determine the cost added in the fifth iteration ($i = 5$), we trace the execution of Reversort on the array step-by-step from $i = 1$ to $i = 5$.\n\nThe cost added in iteration $i$ is calculated as:\n\n$$\\text{Cost}_i = j - i + 1$$\n\nwhere $j$ is the 1-based index of the minimum element in the remaining subarray $L[i \\dots N]$.\n\n**Initial Array:** `[2, 4, 6, 8, 9, 7, 5, 3, 1]` ($N = 9$)\n\n- **Iteration 1 ($i = 1$):**\n  - Subarray $L[1 \\dots 9]$: `[2, 4, 6, 8, 9, 7, 5, 3, 1]`\n  - Minimum element `1` is at index $j = 9$.\n  - Cost $= 9 - 1 + 1 = 9$.\n  - Array after reversing $L[1 \\dots 9]$: `[1, 3, 5, 7, 9, 8, 6, 4, 2]`\n- **Iteration 2 ($i = 2$):**\n  - Subarray $L[2 \\dots 9]$: `[3, 5, 7, 9, 8, 6, 4, 2]`\n  - Minimum element `2` is at index $j = 9$.\n  - Cost $= 9 - 2 + 1 = 8$.\n  - Array after reversing $L[2 \\dots 9]$: `[1, 2, 4, 6, 8, 9, 7, 5, 3]`\n- **Iteration 3 ($i = 3$):**\n  - Subarray $L[3 \\dots 9]$: `[4, 6, 8, 9, 7, 5, 3]`\n  - Minimum element `3` is at index $j = 9$.\n  - Cost $= 9 - 3 + 1 = 7$.\n  - Array after reversing $L[3 \\dots 9]$: `[1, 2, 3, 5, 7, 9, 8, 6, 4]`\n- **Iteration 4 ($i = 4$):**\n  - Subarray $L[4 \\dots 9]$: `[5, 7, 9, 8, 6, 4]`\n  - Minimum element `4` is at index $j = 9$.\n  - Cost $= 9 - 4 + 1 = 6$.\n  - Array after reversing $L[4 \\dots 9]$: `[1, 2, 3, 4, 6, 8, 9, 7, 5]`\n- **Iteration 5 ($i = 5$):**\n  - Subarray $L[5 \\dots 9]$: `[6, 8, 9, 7, 5]`\n  - Minimum element `5` is at index $j = 9$.\n  - Cost $= 9 - 5 + 1 = \\mathbf{5}$.\n  - Array after reversing $L[5 \\dots 9]$: `[1, 2, 3, 4, 5, 7, 9, 8, 6]`",
+        "generated": "A shortcut: in this array, the minimum of the remaining part is always at the **last** position.\n\nThe array starts as increasing evens followed by decreasing odds. Reversing the suffix brings the smallest odd to the front of the suffix, and the rest of the suffix is again \"increasing, then decreasing\", with its minimum at the end.\n\nSo in every iteration $j = 9$ and\n\n$$\\text{Cost}_i = 9 - i + 1 = 10 - i$$\n\nThe costs are 9, 8, 7, 6, 5, …, so the fifth iteration adds $10 - 5 = \\mathbf{5}$."
+      },
+      "sourcePage": 4
+    },
+    {
+      "num": 4,
+      "type": "mcq",
+      "marks": 1,
+      "stem": "Consider the problem **Reversort** discussed in the lecture. What is the minimum and maximum cost possible for input list with 13 distinct elements?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Minimum: 13, Maximum: 77"
+        },
+        {
+          "key": "b",
+          "md": "Minimum: 12, Maximum: 169"
+        },
+        {
+          "key": "c",
+          "md": "Minimum: 13, Maximum: 91"
+        },
+        {
+          "key": "d",
+          "md": "Minimum: 12, Maximum: 90"
+        },
+        {
+          "key": "e",
+          "md": "Minimum: 12, Maximum: 78"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "Reversort performs $N - 1$ iterations for a list of $N$ distinct elements. In each iteration, the cost is the length of the subarray that is reversed.\n\nFor $N = 13$:\n\n- **Minimum cost:** Each iteration can have a reversal of length 1, so\n\n$$C_{min} = 13 - 1 = 12$$\n\n- **Maximum cost:** The largest possible reversal lengths are $13, 12, \\dots, 2$. Hence,\n\n$$C_{max} = 13 + 12 + \\cdots + 2 = (13(14))/2 - 1 = 90$$\n\nTherefore, the minimum and maximum possible costs are **12 and 90**.\n\n**Correct Answer: (d) Minimum: 12, Maximum: 90**.",
+        "generated": "With $N = 13$, Reversort runs $N - 1 = 12$ iterations. Iteration $i$ reverses a slice of length between $1$ and $N - i + 1$.\n\n- **Minimum:** each of the 12 iterations costs at least 1, so the minimum is $12$. A sorted list achieves it.\n- **Maximum:** each iteration costs at most $N - i + 1$, so the maximum is\n  $$13 + 12 + \\cdots + 2 = \\frac{13 \\cdot 14}{2} - 1 = 90$$\n  and inputs exist that hit every one of these maxima.\n\nWhy the others are wrong:\n\n- **(c)** 91 includes a 13th iteration of cost 1 that never happens.\n- **(e)** 78 is $12 + 11 + \\cdots + 1$, which shifts every cost down by one.\n- **(a)** and **(b)** get the minimum or the maximum wrong ($169 = 13^2$ is not a sum of slice lengths).\n\n**Answer: (d) Minimum: 12, Maximum: 90**"
+      },
+      "sourcePage": 5
+    },
+    {
+      "num": 5,
+      "type": "numeric",
+      "marks": 1,
+      "stem": "A friend sent you a hundred boxes as a gift on your birthday. Following are the points to note regarding these 100 boxes:\n\n- Only 1 box is open and remaining 99 are locked.\n- There is a unique key inside the open box which will open one of the locked boxes. A key does not indicate which locked box it opens. To find the correct box, you must try the key on the locked boxes one by one until it works.\n- Only one locked box has the actual gift, remaining boxes contain a unique key similar to the key in the open box.\n- The keys are arranged in such a way that the actual gift can be seen only after all the boxes are opened.\n\nTrying to unlock a box takes 10 seconds. Time spent in other activities like picking a key, collecting the gift, etc. can be ignored. What is the maximum time required (in seconds) to collect the gift?",
+      "options": null,
+      "answer": 49500,
+      "explanation": {
+        "official": "To maximize the time, the correct box must be the **last locked box tried** at every step.\n\n- Initially, there are **99 locked boxes**, so finding the first box can require 99 attempts.\n- After opening it, there are **98 locked boxes**, requiring up to 98 attempts.\n- This continues until the final box is opened.\n\nThus, the maximum number of attempts is:\n\n$$99 + 98 + \\cdots + 1 = (99 \\times 100)/2 = 4950$$\n\nEach attempt takes **10 seconds**, so the maximum time is:\n\n$4950 \\times 10 = 49500$ seconds\n\nHence, the **correct answer is 49500 seconds**.",
+        "generated": "Think about the worst case one key at a time.\n\nWhen $k$ boxes are still locked, the key you hold might fit only the last box you try, so it can take $k$ attempts. The number of locked boxes goes $99, 98, \\dots, 1$, so the worst case is\n\n$$99 + 98 + \\cdots + 1 = \\frac{99 \\cdot 100}{2} = 4950 \\text{ attempts}$$\n\nAt 10 seconds per attempt:\n\n$$4950 \\times 10 = 49500 \\text{ seconds}$$\n\nThat is about 13.75 hours."
+      },
+      "sourcePage": 6
+    },
+    {
+      "num": 6,
+      "type": "mcq",
+      "marks": 1,
+      "stem": "A friend sent you a hundred boxes as a gift on your birthday. Following are the points to note regarding these 100 boxes:\n\n- Only 1 box is open and remaining 99 are locked.\n- There is a unique key inside the open box which will open one of the locked boxes. A key does not indicate which locked box it opens. To find the correct box, you must try the key on the locked boxes one by one until it works.\n- Only one locked box has the actual gift, remaining boxes contain a unique key similar to the key in the open box.\n- The keys are arranged in such a way that the actual gift can be seen only after all the boxes are opened.\n\nConsider the following strategy to open $n$ boxes and collect the gift.\n\nFor each key that you find, go through the remaining boxes to determine which box it will open, to extract the next key. What will be the worst case time complexity of this algorithm?",
+      "options": [
+        {
+          "key": "a",
+          "md": "$O(n^2)$"
+        },
+        {
+          "key": "b",
+          "md": "$O(n \\log n)$"
+        },
+        {
+          "key": "c",
+          "md": "$O(\\log n)$"
+        },
+        {
+          "key": "d",
+          "md": "$O(n)$"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "For each key, the algorithm may need to check **every remaining box** to find the box it opens. In the worst case, this requires approximately n comparisons for the first key, $n - 1$ for the next, and so on.\n\nThus, the total work is:\n\n$$n + (n-1) + (n-2) + \\cdots + 1 = n(n+1)/2 = O(n^2)$$\n\nTherefore, the **worst-case time complexity is** $O(n^2)$.",
+        "generated": "This is Question 5 with $n$ boxes instead of 100.\n\nWith $n$ boxes, $n - 1$ are locked. Finding the box for each key means trying up to every remaining locked box:\n\n$$(n - 1) + (n - 2) + \\cdots + 1 = \\frac{n(n - 1)}{2} = O(n^2)$$\n\nWhy the others are wrong:\n\n- **(d)** $O(n)$ would need each key to tell you its box directly, which the problem rules out.\n- **(b)** and **(c)** would need a way to rule out many boxes per attempt, like a binary search. Trying keys one box at a time cannot do that.\n\n**Answer: (a)** $O(n^2)$"
+      },
+      "sourcePage": 6
+    },
+    {
+      "num": 7,
+      "type": "msq",
+      "marks": 1,
+      "stem": "Consider the problem **Number Game** discussed in the lecture. Suppose now it's Arya's turn. Which of the following is/are the winning position for Arya?",
+      "options": [
+        {
+          "key": "a",
+          "md": "A = B"
+        },
+        {
+          "key": "b",
+          "md": "A >= (5/3)B"
+        },
+        {
+          "key": "c",
+          "md": "A <= (144/89)B"
+        },
+        {
+          "key": "d",
+          "md": "A >= (89/55)B"
+        },
+        {
+          "key": "e",
+          "md": "A <= (21/13)B"
+        }
+      ],
+      "answer": [
+        "b",
+        "d"
+      ],
+      "explanation": {
+        "official": "According to the Number Game result shown in the lecture, $(A, B)$ is a **winning position if and only if**\n\n$$A \\geq \\phi B$$\n\nwhere $\\phi$ is the **Golden Ratio**:\n\n$$\\phi = (1 + \\sqrt{5})/2 \\approx 1.618$$\n\nThe ratios appearing in the options are closely related to **consecutive Fibonacci numbers**, which converge to $\\phi$.\n\n- **(a) A=B:** Not sufficient, since $A/B = 1 < \\phi$. ❌\n- **(b) A ≥ (5/3)B:** Since $35 \\approx 1.667 > \\phi$, this satisfies the winning condition. ✅\n- **(c) A ≤ (144/89)B:** This does not guarantee $A \\geq \\phi B$. ❌\n- **(d) A ≥ (89/55)B:** Since $89/55 \\approx 1.61818$, it is a Fibonacci approximation slightly greater than $\\phi$, so this satisfies the winning condition. ✅\n- **(e) A ≤ (21/13)B:** This does not guarantee $A \\geq \\phi B$. ❌\n\nTherefore, the winning positions are:\n\n(b), (d)",
+        "generated": "The lecture's result: with $A \\ge B$, the position $(A, B)$ is winning for the player to move exactly when $A \\ge \\phi B$, where $\\phi = \\frac{1 + \\sqrt{5}}{2} \\approx 1.6180$.\n\nEach option is a ratio of consecutive Fibonacci numbers, and these ratios alternate above and below $\\phi$:\n\n| Ratio | Value | Compared with $\\phi$ |\n| --- | --- | --- |\n| $5/3$ | 1.6667 | above |\n| $21/13$ | 1.6154 | below |\n| $89/55$ | 1.61818 | above (just) |\n| $144/89$ | 1.61798 | below (just) |\n\n- **(b)** $A \\ge \\frac{5}{3}B$ forces $A/B \\ge 1.667 > \\phi$: always winning. ✅\n- **(d)** $A \\ge \\frac{89}{55}B$ forces $A/B \\ge 1.61818 > \\phi$: always winning. ✅\n- **(a)** $A = B$: the only move subtracts $B$ and reaches 0, which loses. ❌\n- **(c)** and **(e)** are upper bounds, so they include $A = B$, which is a losing position. ❌\n\n**Answer: (b), (d)**"
+      },
+      "sourcePage": 8
+    },
+    {
+      "num": 8,
+      "type": "mcq",
+      "marks": 1,
+      "stem": "**Race of 80**\n\nThere are two players, **A** and **B**. Player **A** starts the game by announcing an integer between **1** and **5** (inclusive).\n\nAfter that, the players take turns alternately. On each turn, the player must announce a number that is **1 to 5 greater than the last number announced by the other player**. In other words, if the last announced number is `x`, then the next announced number must be one of\n\n`x+1, x+2, x+3, x+4, or x+5`\n\nNeither player is allowed to pass. The player who **first announces 80** wins the game.\n\nSuppose player **A** starts by announcing **1**. Which of the following strategies **guarantees** that player **B** wins?",
+      "options": [
+        {
+          "key": "a",
+          "md": "After every move of player **A**, player **B** announces a number that is **4 greater than A's last announced number**."
+        },
+        {
+          "key": "b",
+          "md": "After every move of player **A**, player **B** announces a number that is **5 greater than A's last announced number**."
+        },
+        {
+          "key": "c",
+          "md": "Player **B** first announces **2**. Thereafter, on each of B's turns, B announces a number that is **6 greater than the number B announced on B's previous turn** (that is, B announces **2, 8, 14, 20, ...**)."
+        },
+        {
+          "key": "d",
+          "md": "Player **B** always announces a **multiple of 6**."
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "The key idea is to maintain a **gap of 6** between B's consecutive announced numbers.\n\nSince A starts with **1**, B announces **2**. After that, B follows:\n\n$$2, 8, 14, 20, \\dots, 74, 80$$\n\nSuppose B has just announced some number $x$. A can increase it by only 1 to 5, so A's next number lies between $x + 1$ and $x + 5$. B can then always announce $x + 6$, which is exactly 1 to 5 greater than A's number.\n\nThus B can maintain this strategy throughout the game. Since\n\n$$80 = 2 + 13 \\times 6,$$\n\nB will be the first player to announce **80** and therefore wins.\n\nHence, the strategy that **guarantees B's victory is (c)**.",
+        "generated": "Work backwards from 80.\n\nIf B announces 74, A must say a number from 75 to 79, and B can then say 80. The same holds one step earlier: if B announces 68, B can always reach 74 next. So the numbers that win for whoever announces them are\n\n$$80, 74, 68, \\dots, 8, 2$$\n\nThese are exactly the numbers that leave remainder 2 when divided by 6.\n\n- **(c)** B announces 2, then 8, 14, …, 80. After B says $x$, A says something in $x+1$ to $x+5$, and $x + 6$ is always 1 to 5 more than that. B wins. ✅\n- **(d)** fails at once: 80 is not a multiple of 6, so B can never announce it. ❌\n- **(a)** and **(b)** let A choose B's numbers. If A says 8, 14, 20, … (one of them is always in reach), A takes the winning sequence and says 80 first. ❌\n\n**Answer: (c)**"
+      },
+      "sourcePage": 9
+    },
+    {
+      "num": 9,
+      "type": "numeric",
+      "marks": 1,
+      "stem": "Consider a problem where you begin with a stack of `n` boxes, and you make a sequence of moves. In each move, you divide one stack of boxes into two non-empty stacks. The game ends when you have `n` stacks, each containing a single box. You earn points for each move; in particular, if you divide one stack with boxes `a + b` into two stacks with boxes `a` and `b`, then you get score `a * b` points for that move. Your overall score is the sum of the points that you earn for each move, and it should be maximum in all possible strategy to dividing the stack.\n\nFor example `n = 8`\n\n```\nOne possible way of dividing:-\n8\n6 2 (Points for that move is 6 * 2 = 12)\n3 3 2 (Points for that move is 3 * 3 = 9)\n2 1 3 2 (Points for that move is 2 * 1 = 2)\n2 1 2 1 2 (Points for that move is 2 * 1 = 2)\n1 1 1 2 1 2 (Points for that move is 1 * 1 = 1)\n1 1 1 1 1 1 2 (Points for that move is 1 * 1 = 1)\n1 1 1 1 1 1 1 1 (Points for that move is 1 * 1 = 1)\nTotal Score = 12 + 9 + 2 + 2 + 1 + 1 + 1 = 28\n```\n\nWhat would be the maximum score if `n = 16`?",
+      "options": null,
+      "answer": 120,
+      "explanation": {
+        "official": "The key observation is that the total score is **independent of the order in which the stacks are divided**.\n\nWhenever a stack of $a + b$ boxes is divided into two stacks of sizes $a$ and $b$, the score gained is:\n\n$$a \\times b$$\n\nFor any complete division of $n$ boxes into $n$ individual boxes, the total score is:\n\n$$n(n-1)/2$$\n\nFor $n = 16$:\n\n$$(16 \\times 15)/2 = 120$$\n\nTherefore, the **maximum score is**\n\n120",
+        "generated": "The word \"maximum\" hides a trick: **every** way of dividing gives the same score.\n\nCount pairs of boxes. When a stack of $a + b$ is split into $a$ and $b$, exactly $a \\times b$ pairs of boxes, one from each part, end up in different stacks for good. Every pair of boxes is separated exactly once over the whole game, so the total score is the number of pairs:\n\n$$\\binom{n}{2} = \\frac{n(n - 1)}{2}$$\n\nThis matches the example: $n = 8$ gives $\\frac{8 \\cdot 7}{2} = 28$.\n\nFor $n = 16$:\n\n$$\\frac{16 \\cdot 15}{2} = \\mathbf{120}$$"
+      },
+      "sourcePage": 10
+    },
+    {
+      "num": 10,
+      "type": "msq",
+      "marks": 1,
+      "stem": "Consider the code given in the lecture ”Will It Stop?”. If we replace the term $3n + 3$ with $5n + 2$, then the code will look like below:\n\n```\nwhile n > 1 do:\n    if n mod 2 = 0 then:\n        n = n/2\n    else:\n        n = 5 * n + 2\n```\n\nAssume the input is an integer n > 1. Which of the following statements are correct?",
+      "options": [
+        {
+          "key": "a",
+          "md": "If $n$ is odd, then the code will never stop."
+        },
+        {
+          "key": "b",
+          "md": "If $n$ is even, then the code will always stop."
+        },
+        {
+          "key": "c",
+          "md": "It will definitely stop for all values of $n$ which are of the form $2^k$, where $k$ is a positive integer."
+        },
+        {
+          "key": "d",
+          "md": "It can stop for some values (at least one value) of $n$ which are not of the form $2^k$, where $k$ is a positive integer."
+        }
+      ],
+      "answer": [
+        "a",
+        "c"
+      ],
+      "explanation": {
+        "official": "The key is to observe what happens when n is **odd** and when it is **even**.\n\n**(a) Correct:** If $n$ is odd, then\n\n$$5n + 2 = odd + even = odd$$\n\nSo n remains odd after every iteration, and its value increases because $5n + 2 > n$. Therefore, the loop can never reach $n = 1$.\n\n**(b) Incorrect:** If $n$ is even, it is divided by 2. However, an even number that is not a power of 2 will eventually become an odd number greater than 1, after which the value increases forever.\n\n**(c) Correct:** If $n = 2k$, repeated division by 2 gives\n\n$$2^k \\to 2^{k-1} \\to \\cdots \\to 2 \\to 1$$\n\nTherefore, the code definitely stops.\n\n**(d) Incorrect:** No value other than a power of 2 can reach 1. If an even number is not a power of 2, repeated division eventually produces an odd number greater than 1, causing the loop to continue forever.",
+        "generated": "Two facts settle every option.\n\n1. **Odd numbers never stop.** If $n$ is odd, $5n$ is odd and $5n + 2$ is still odd, and $5n + 2 > n$. So $n$ stays odd and keeps growing.\n2. **Halving keeps the odd part.** Write $n = 2^a \\cdot m$ with $m$ odd. Halving $a$ times reaches $m$. If $m = 1$, the loop stops; if $m > 1$, fact 1 applies.\n\nSo the loop stops **exactly** when $n$ is a power of 2.\n\n- **(a)** True, by fact 1. ✅\n- **(b)** False: $n = 6 \\to 3 \\to 17 \\to 87 \\to \\cdots$ never stops. ❌\n- **(c)** True: $2^k \\to 2^{k-1} \\to \\cdots \\to 1$. ✅\n- **(d)** False, by fact 2. ❌\n\n**Answer: (a), (c)**"
+      },
+      "sourcePage": 11
+    }
+  ],
+  "assets": {}
+}
