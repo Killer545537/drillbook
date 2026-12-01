@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
 import { ImageResponse } from "next/og";
 
 import { BRAND, MarkSvg } from "@/components/brand-image.tsx";
@@ -9,7 +12,10 @@ export const contentType = "image/png";
 // Answer-sheet bubbles in the corner, as on the landing page's closing band: c = accent, f = filled, . = empty.
 const BUBBLES = "..c...f..f.".split("").map((c, id) => ({ id, c }));
 
-// ponytail: next/og's built-in sans, not Bricolage Grotesque; using the brand face here means shipping its .ttf.
+// The display face, as a static 800 instance: next/og can't read variable fonts. Licence: assets/fonts/OFL.txt.
+const display = await readFile(join(process.cwd(), "assets/fonts/BricolageGrotesque-ExtraBold.ttf"));
+const DISPLAY = "Bricolage Grotesque";
+
 export default function OpengraphImage() {
   return new ImageResponse(
     <div
@@ -26,11 +32,12 @@ export default function OpengraphImage() {
     >
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
         <MarkSvg size={72} onDark />
-        <span style={{ fontSize: 44, fontWeight: 800, letterSpacing: "-0.02em" }}>Drillbook</span>
+        <span style={{ fontFamily: DISPLAY, fontSize: 44, fontWeight: 800, letterSpacing: "-0.02em" }}>Drillbook</span>
       </div>
       <div
         style={{
           display: "flex",
+          fontFamily: DISPLAY,
           fontSize: 76,
           fontWeight: 800,
           lineHeight: 1.02,
@@ -60,6 +67,6 @@ export default function OpengraphImage() {
         </div>
       </div>
     </div>,
-    size,
+    { ...size, fonts: [{ name: DISPLAY, data: display, weight: 800, style: "normal" }] },
   );
 }
