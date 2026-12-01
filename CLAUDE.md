@@ -38,11 +38,14 @@ Style is the same on both sides: 120 columns, double quotes, sorted imports.
   - `eslint/no-redeclare`: misfires on a Zod value and its type sharing a name; tsc catches real redeclarations.
   - `typescript/prefer-readonly-parameter-types`: demands `readonly` on library types we can't change.
   - In `*.test.ts` only, `no-unsafe-*`: tests build deliberately invalid JSON.
+  - In `*.tsx`, `max-lines-per-function` is 80 (blank lines and comments not counted) instead of 50: Oxfmt puts each JSX attribute on its own line. Split a component before raising it further.
   - The `react-perf` plugin is not enabled: it demands `useCallback`/`useMemo` for every inline prop, which only helps `memo` children and goes against React's own guidance.
 
 ## Design system
 
 - Source of truth: the Drillbook Design System artifact (https://claude.ai/artifact/935ZeEaxnCp9r7NqeBUpq2). Read its `project/README.md` before designing a screen; it holds the voice, colour, type, layout, motion and component rules.
+- Screens come from the Drillbook design canvas (https://claude.ai/artifact/HtmBwNjG2TeurRJ7mY4Ucf): one artboard per screen. Match it when changing a screen.
+- `web/app/components.css` is the system's `components/bundle.css`, unchanged and imported into the `components` cascade layer. Build with its `db-*` classes (`db-btn`, `db-opt`, `db-chip`, `db-stat`, `db-card`, `db-seg`, `db-switch`, …); Tailwind utilities override them. Never import it unlayered: unlayered CSS beats every utility.
 - `web/app/tokens.css` mirrors its `tokens.json` under the same variable names (`--paper`, `--ink`, `--radius-lg`, `--shadow-pop`, `--control-md`). Change a value in the system first, then here.
 - Tailwind's default colours, radii and shadows are removed: use the token utilities (`bg-paper`, `text-ink-muted`, `border-line`, `rounded-xl`, `shadow-pop`, `h-control-md`) and the `type-*` text styles (`type-question`, `type-mono-label`, …). Never a raw hex or a Tailwind palette colour.
 - Fonts come from `next/font` in `web/app/layout.tsx`: Geist (`font-sans`), Bricolage Grotesque (`font-display`), JetBrains Mono (`font-mono`, metadata only, uppercase).

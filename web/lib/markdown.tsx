@@ -1,7 +1,7 @@
 // Server-only markdown: GFM tables, $math$ via KaTeX, and asset: images served from R2.
 // The page imports katex/dist/katex.min.css; the libraries here never reach the browser.
 import Image from "next/image";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import Markdown, { type Components, defaultUrlTransform } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
@@ -46,9 +46,12 @@ function AssetImage({ src, alt, title }: ComponentProps<"img">) {
   );
 }
 
+const Unwrap = ({ children }: { children?: ReactNode }) => children;
+
 const REMARK = [remarkGfm, remarkMath];
 const REHYPE = [rehypeKatex];
 const COMPONENTS: Components = { img: AssetImage };
+const INLINE_COMPONENTS: Components = { img: AssetImage, p: Unwrap };
 const keepAssets = (url: string) => (ASSET.test(url) ? url : defaultUrlTransform(url));
 
 export function Md({ children }: { children: string }) {
@@ -58,5 +61,16 @@ export function Md({ children }: { children: string }) {
         {children}
       </Markdown>
     </div>
+  );
+}
+
+/** For text inside a <button> (answer options): paragraphs unwrapped, so only phrasing content is rendered. */
+export function MdInline({ children }: { children: string }) {
+  return (
+    <span className="md-inline">
+      <Markdown remarkPlugins={REMARK} rehypePlugins={REHYPE} components={INLINE_COMPONENTS} urlTransform={keepAssets}>
+        {children}
+      </Markdown>
+    </span>
   );
 }

@@ -142,6 +142,21 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | Timed mock | Server Component (no answers sent) | Server Action grades on submit |
 | Profile and settings | Server Component | Server Action |
 
+### Routes
+
+| Route | Screen | Data today |
+| --- | --- | --- |
+| `/` | Landing | Static |
+| `/sign-in`, `/sign-up` | Sign in, create account | Layout only; BetterAuth arrives in step 9 |
+| `/courses` | Course library | Courses and question counts from Postgres |
+| `/courses/[course]` | Course dashboard | Weeks and question types from Postgres; progress stats zero until attempts exist |
+| `/courses/[course]/week/[week]/practice` | Practice | Live; graded in the browser |
+| `/courses/[course]/week/[week]/mock` | Timed mock | Live; the page carries no answers or explanations |
+| `/courses/[course]/week/[week]/mock/results` | Mock results | Answers arrive in the query string (`q<num>=…`, `t=` seconds) and are graded on the server |
+| `/mock` | Mock tests | Redirects to the first available week's mock |
+| `/review` | Mistake ledger | Empty state until attempts and review state exist |
+| `/profile` | Profile and settings | Guest state; study preferences in localStorage, read by the mock's pace |
+
 ### Route handlers
 
 | Route | Why it cannot be a Server Action |

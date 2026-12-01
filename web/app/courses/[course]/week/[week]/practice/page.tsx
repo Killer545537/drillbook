@@ -1,77 +1,50 @@
 import "katex/dist/katex.min.css";
-import type { Gradable } from "@drillbook/schema/grade";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { db } from "@/db/index.ts";
-import { assets, courses, questions } from "@/db/schema.ts";
-import { assetRefs, type ImageInfo, Md, withImageInfo } from "@/lib/markdown.tsx";
+import { mockHref } from "@/lib/queries.ts";
+import { gradable, loadWeek, parseWeek, TYPE_LABEL } from "@/lib/week.tsx";
 
 import { Practice, type PracticeQuestion } from "./practice.tsx";
 
-type Row = typeof questions.$inferSelect;
+type Props = PageProps<"/courses/[course]/week/[week]/practice">;
 
-function gradable({ type, answer }: Row): Gradable {
-  if (type === "msq" && Array.isArray(answer)) return { type, answer };
-  if (type === "mcq" && typeof answer === "string") return { type, answer };
-  if (type === "numeric" && typeof answer === "number") return { type, answer };
-  throw new Error(`a ${type} question has the answer ${JSON.stringify(answer)}`);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return { title: `Practice · Week ${(await params).week} · Drillbook` };
 }
 
-async function loadImages(rows: Row[]) {
-  const texts = rows.flatMap((r) => [
-    r.stemMd,
-    r.explanationOfficial ?? "",
-    r.explanationGenerated ?? "",
-    ...(r.options ?? []).map((o) => o.md),
-  ]);
-  const shas = [...new Set(texts.flatMap((t) => assetRefs(t)))];
-  if (shas.length === 0) return new Map<string, ImageInfo>();
-  const found = await db.select().from(assets).where(inArray(assets.sha256, shas));
-  return new Map(found.map((a) => [a.sha256, a]));
-}
-
-export default async function PracticePage({ params }: PageProps<"/courses/[course]/week/[week]/practice">) {
+export default async function PracticePage({ params }: Props) {
   const { course: courseId, week: weekParam } = await params;
-  const week = Number(weekParam);
-  if (!Number.isInteger(week)) notFound();
+  const week = parseWeek(weekParam);
+  const loaded = week === undefined ? null : await loadWeek(courseId, week);
+  if (week === undefined || loaded === null) notFound();
+  const { course, rows, md, inline } = loaded;
 
-  const [course, rows] = await Promise.all([
-    db.query.courses.findFirst({ where: eq(courses.id, courseId) }),
-    db
-      .select()
-      .from(questions)
-      .where(
-        and(eq(questions.courseId, courseId), eq(questions.week, week), sql`cardinality(${questions.seenInRuns}) > 0`),
-      )
-      .orderBy(asc(questions.num)),
-  ]);
-  if (course === undefined || rows.length === 0) notFound();
-
-  const images = await loadImages(rows);
-  const md = (text: string | null) => (text === null ? null : <Md>{withImageInfo(text, images)}</Md>);
-  const practice: PracticeQuestion[] = rows.map((r) =>
+  const questions: PracticeQuestion[] = rows.map((r) =>
     Object.assign(gradable(r), {
       num: r.num,
       marks: r.marks,
+      typeLabel: TYPE_LABEL[r.type],
       stem: md(r.stemMd),
-      options: r.options?.map((o) => ({ key: o.key, md: md(o.md) })) ?? null,
+      options: r.options?.map((o) => ({ key: o.key, md: inline(o.md) })) ?? null,
       official: md(r.explanationOfficial),
       generated: md(r.explanationGenerated),
     }),
   );
 
   return (
-    <main className="mx-auto grid max-w-3xl gap-8 px-4 py-8">
-      <header className="grid gap-1">
-        <h1 className="text-2xl font-semibold">
-          {course.title}: Week {week}
-        </h1>
-        <p className="type-caption text-ink-subtle">
-          From NPTEL&apos;s <a href={course.nptelUrl}>{course.title}</a>, {course.instructor}, {course.institute}.
-        </p>
-      </header>
-      <Practice questions={practice} />
-    </main>
+    <Practice
+      questions={questions}
+      title={`Week ${week}`}
+      backHref={`/courses/${course.id}`}
+      backLabel={course.title}
+      mockHref={mockHref(course.id, week)}
+      credit={
+        <>
+          Questions from NPTEL&apos;s <a href={course.nptelUrl}>{course.title}</a>, {course.instructor},{" "}
+          {course.institute}. Drillbook is not affiliated with NPTEL.
+        </>
+      }
+    />
   );
 }
