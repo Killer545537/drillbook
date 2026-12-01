@@ -1,0 +1,15 @@
+{
+  "name": "@drillbook/schema",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./questions.ts"
+  },
+  "scripts": {
+    "gen": "node export.ts && uv run --directory ../ingest datamodel-codegen",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

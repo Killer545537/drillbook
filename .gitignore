@@ -1,2 +1,7 @@
 # Source PDFs and per-week ingester output; sources.pdf_sha256 records what was ingested
 ingest/data/
+
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/

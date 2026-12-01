@@ -15,6 +15,12 @@ The docs are the source of truth. When work changes a decision in them, update t
 - `ingest/data/` holds downloaded PDFs and ingester output. It is gitignored; never commit it.
 - `ingest/evals/<run>/w<NN>/questions.json` are hand-written expected outputs, used to grade the parser. Official text in them is transcribed verbatim, typos included.
 
+## Schema
+
+- `schema/questions.ts` (Zod) is the contract. Never edit `schema/questions.schema.json` or `ingest/src/drill/models.py` by hand.
+- After changing it: `pnpm --dir schema gen`, then `pnpm --dir schema test` and `uv run --directory ingest pytest`.
+- TypeScript runs directly on Node 25 (no build step), so use only erasable syntax (no `enum`, no `namespace`) and import with `.ts` extensions.
+
 ## Version control
 
 - This is a colocated jj repo: use `jj`, not `git`, for commits and history.

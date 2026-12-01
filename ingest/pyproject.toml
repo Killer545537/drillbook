@@ -1,0 +1,38 @@
+[project]
+name = "drill"
+version = "0.1.0"
+description = "Drillbook ingester: NPTEL solution PDFs to questions.json"
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic>=2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "datamodel-code-generator>=0.106.0",
+    "pytest>=9.2.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+# Regenerate with `pnpm --dir schema gen`; never edit src/drill/models.py by hand.
+[tool.datamodel-codegen]
+input = "../schema/questions.schema.json"
+input-file-type = "jsonschema"
+output = "src/drill/models.py"
+output-model-type = "pydantic_v2.BaseModel"
+target-python-version = "3.13"
+snake-case-field = true
+allow-population-by-field-name = true
+use-annotated = true
+field-constraints = true
+use-union-operator = true
+use-standard-collections = true
+enum-field-as-literal = "all"
+use-double-quotes = true
+disable-timestamp = true
+collapse-root-models = true
+collapse-constrained-root-models-as-annotated = true
+formatters = ["builtin"]

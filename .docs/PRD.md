@@ -108,7 +108,7 @@ Build against one hand-written week first, then replace the hand-writing with th
 
 - [ ] **1. Hand-write one week.** One course week's `questions.json` + `assets/`, including an image-only question and an option that is an image.
   Done when: the file covers MCQ, MSQ and numeric, and becomes your first eval case.
-- [ ] **2. Schema.** The Zod schema in `schema/`, exported as JSON Schema, with Pydantic generated from it.
+- [x] **2. Schema.** The Zod schema in `schema/`, exported as JSON Schema, with Pydantic generated from it.
   Done when: the hand-written file validates on both sides.
 - [ ] **3. Database and Practice page.** Drizzle tables, a seed from the hand-written file, the Practice screen reading it.
   Done when: you can practise the week locally, math and images rendering.

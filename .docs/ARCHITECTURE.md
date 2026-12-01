@@ -57,7 +57,9 @@ Colours mark the kind of part: indigo for pipeline steps, amber for your review,
 
 ## The shared contract
 
-- **The schema.** Written once in Zod in `schema/`, exported as JSON Schema; the ingester's Pydantic models are generated from it.
+- **The schema.** Written once in Zod in `schema/questions.ts`, exported to `schema/questions.schema.json`; the ingester's Pydantic models (`ingest/src/drill/models.py`) are generated from it. `pnpm --dir schema gen` regenerates both.
+  - JSON Schema carries the shape: types, required fields, patterns, no unknown fields.
+  - Cross-field rules can't be expressed in JSON Schema, so they live in Zod's `superRefine` and are enforced by `/api/ingest`: unique question numbers and option keys, answers that name existing options, and `asset:` references that resolve. The ingester's verify stage applies the same rules on the Python side.
 - **The image key format.** `assets/{sha256}.webp` in R2. Content-addressed, so recycled questions never upload twice and files never change.
 - **The ingest endpoint.** `POST /api/ingest` with a bearer token. The site rejects anything the schema rejects, or any JSON that points at an image not yet in R2.
 
@@ -67,7 +69,7 @@ The ingester writes one `questions.json` per course week, next to an `assets/` f
 
 ```json
 {
-  "course": "noc25-cs01",
+  "course": "noc26_cs173",
   "week": 4,
   "questions": [
     {
@@ -90,7 +92,7 @@ The ingester writes one `questions.json` per course week, next to an `assets/` f
 }
 ```
 
-Numeric questions carry `"options": null` and `"answer": 64`. Asset keys are SHA-256 hashes of the image bytes.
+Numeric questions carry `"options": null` and `"answer": 64`. Asset keys are SHA-256 hashes of the image bytes. `course` is NPTEL's run id exactly as NPTEL writes it, with an underscore (`noc26_cs173`).
 
 ## Ingester
 
@@ -168,7 +170,7 @@ Neon Postgres through Drizzle, in eight tables plus BetterAuth's own. A question
 | Table | Key columns | Notes |
 | --- | --- | --- |
 | `courses` | `id`, `title`, `discipline`, `weeks`, `instructor`, `institute`, `nptel_url` | One row per course, across all runs |
-| `course_runs` | `id` (e.g. `noc25-cs01`), `course_id`, `term` | One row per semester offering |
+| `course_runs` | `id` (e.g. `noc26_cs173`), `course_id`, `term` | One row per semester offering |
 | `sources` | `id`, `run_id`, `week`, `pdf_sha256`, `parser_version`, `ingested_at` | Every PDF ingested, for re-parsing and audit |
 | `questions` | `id`, `course_id`, `week`, `num`, `type`, `marks`, `stem_md`, `options` (jsonb), `answer` (jsonb), `explanation_official`, `explanation_generated`, `content_hash` (unique), `seen_in_runs` (text[]), `search` (generated tsvector) | Options live on the question as jsonb |
 | `assets` | `sha256` (pk), `kind`, `text`, `width`, `height` | Image metadata. The bytes live in R2 at `assets/{sha256}.webp` |

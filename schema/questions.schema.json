@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/Week",
+  "$defs": {
+    "Week": {
+      "type": "object",
+      "properties": {
+        "course": {
+          "type": "string",
+          "pattern": "^noc\\d{2}_[a-z]+\\d+$",
+          "description": "NPTEL run id, e.g. noc26_cs173."
+        },
+        "week": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "questions": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/McqQuestion"
+              },
+              {
+                "$ref": "#/$defs/MsqQuestion"
+              },
+              {
+                "$ref": "#/$defs/NumericQuestion"
+              }
+            ]
+          }
+        },
+        "assets": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/Asset"
+          },
+          "description": "Image metadata keyed by the SHA-256 of the image bytes."
+        }
+      },
+      "required": [
+        "course",
+        "week",
+        "questions",
+        "assets"
+      ],
+      "additionalProperties": false,
+      "title": "Week"
+    },
+    "McqQuestion": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "type": "string",
+          "const": "mcq"
+        },
+        "marks": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Option"
+          }
+        },
+        "answer": {
+          "type": "string",
+          "pattern": "^[a-z]$"
+        },
+        "explanation": {
+          "$ref": "#/$defs/Explanation"
+        },
+        "sourcePage": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "1-based page in the source PDF where the question starts."
+        }
+      },
+      "required": [
+        "num",
+        "type",
+        "marks",
+        "stem",
+        "options",
+        "answer",
+        "explanation",
+        "sourcePage"
+      ],
+      "additionalProperties": false
+    },
+    "Option": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z]$"
+        },
+        "md": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "key",
+        "md"
+      ],
+      "additionalProperties": false
+    },
+    "Explanation": {
+      "type": "object",
+      "properties": {
+        "official": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "NPTEL's explanation, verbatim. Never edited."
+        },
+        "generated": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Drillbook's explanation, shown apart from the official one."
+        }
+      },
+      "required": [
+        "official",
+        "generated"
+      ],
+      "additionalProperties": false
+    },
+    "MsqQuestion": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "type": "string",
+          "const": "msq"
+        },
+        "marks": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "minItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Option"
+          }
+        },
+        "answer": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]$"
+          }
+        },
+        "explanation": {
+          "$ref": "#/$defs/Explanation"
+        },
+        "sourcePage": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "1-based page in the source PDF where the question starts."
+        }
+      },
+      "required": [
+        "num",
+        "type",
+        "marks",
+        "stem",
+        "options",
+        "answer",
+        "explanation",
+        "sourcePage"
+      ],
+      "additionalProperties": false
+    },
+    "NumericQuestion": {
+      "type": "object",
+      "properties": {
+        "num": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "type": {
+          "type": "string",
+          "const": "numeric"
+        },
+        "marks": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "stem": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "null"
+        },
+        "answer": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "explanation": {
+          "$ref": "#/$defs/Explanation"
+        },
+        "sourcePage": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "1-based page in the source PDF where the question starts."
+        }
+      },
+      "required": [
+        "num",
+        "type",
+        "marks",
+        "stem",
+        "options",
+        "answer",
+        "explanation",
+        "sourcePage"
+      ],
+      "additionalProperties": false
+    },
+    "Asset": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "text",
+            "diagram",
+            "mixed"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Transcription (text, mixed) or description (diagram)."
+        },
+        "w": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "h": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
