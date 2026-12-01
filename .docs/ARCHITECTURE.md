@@ -99,32 +99,53 @@ Numeric questions carry `"options": null` and `"answer": 64`. Asset keys are SHA
 A Python command-line tool that turns one PDF into a reviewed `questions.json` + `assets/` folder, then pushes it. Each stage reads the previous stage's output from disk, so any stage can be re-run alone.
 
 1. **Extract.** Docling finds page layout: text blocks, figure bounding boxes and reading order. PyMuPDF renders each page at 200 DPI. OCR runs only when a page has no text layer.
-2. **Assets.** Each figure is cropped from the page render using its bounding box, hashed with SHA-256 and saved as WebP. A vision model then labels its kind (`text`, `diagram`, `mixed`) and transcribes it.
+   - Each figure is cropped from the page render using its bounding box padded by 6 pt, saved as lossless WebP and keyed by the SHA-256 of those WebP bytes, so the key is also the R2 file's hash.
    - Crop from the render, never pull embedded images out of the PDF: those are often tiled, masked or CMYK.
+   - With OCR off, Docling drops an image region it finds no text in, such as a screenshot of code. So any raster image placed on the page that no Docling picture covers also becomes a figure: its position comes from the PDF, its pixels still from the render, and its placeholder goes after the last text above it.
+2. **Assets.** A vision model labels each figure's kind (`text`, `diagram`, `mixed`) and transcribes or describes it.
 3. **Structure.** An LLM with structured output receives the page markdown, with `[img:9f2c…]` placeholders in reading order, plus the page render. It returns JSON per question. It only places images by ID and never handles their bytes. This is also what makes a question that spans a page break work.
+   - All pages go in one call. The render is the truth when the markdown loses math or symbols, which it often does.
+   - Every figure is placed as `![](asset:<sha>)`, whatever its kind. A `text` figure's transcription lives in `assets[sha].text`, not copied into the stem, and the site shows it in place of the image.
 4. **Verify.** Deterministic checks first:
+   - The schema, validated strictly per question, then the same cross-field rules as Zod's `superRefine`: unique question numbers, option keys and answer keys.
    - The answer key points to options that exist. MCQ has exactly one answer, MSQ at least one, numeric is an integer.
    - Every `asset:` reference resolves to a cropped image.
    - Every cropped image is used by some question. An unused image almost always means dropped or mis-assigned content.
-   - The question count matches the course's usual count.
+   - Questions are numbered 1 to n with no gaps, and the count matches the course's usual count: the most common count among its other weeks in `ingest/data/` and `ingest/evals/`. A course's first week skips this.
    - Then an independent solve: a second LLM call answers each question without seeing the key. Disagreement flags the question, catching both parse errors and wrong NPTEL keys.
-5. **Enrich.** Only where the official explanation is missing or thin, an LLM writes one into `explanation.generated`. The official key is never changed.
-6. **Review.** You open the week's folder and check the flagged questions against their page crops. At 10 to 15 questions a week this takes a few minutes.
+5. **Enrich.** Only where the official explanation is missing or thin (under 120 characters), an LLM writes one into `explanation.generated`. The official key is never changed.
+6. **Review.** You open the week's folder and check the flagged questions in `verify.json` against the page renders and crops. At 10 to 15 questions a week this takes a few minutes. To fix one, edit `structured.json` and re-run `verify` and `enrich`.
 7. **Push.** Upload missing images to R2 first, then POST the JSON to `/api/ingest`. That order means the site never points at an image that is not there yet.
 
 ### Safe re-runs
 
 - Each question has a content hash, so pushing the same week twice changes nothing.
 - Each source PDF records the `parser_version` that processed it, so old weeks can be re-parsed when the parser improves.
-- Prompts live in `.md` files read at runtime.
+- Prompts live in `.md` files read at runtime, in `ingest/src/drill/prompts/`.
 
 ### Commands
 
 | Command | Does |
 | --- | --- |
-| `drill ingest <pdf> --course <id> --week <n>` | Runs extract through enrich into the week's folder |
+| `drill ingest <pdf> --course <id> --week <n>` | Copies the PDF into the week's folder, then runs extract through enrich |
 | `drill run --stage <name> --course <id> --week <n>` | Re-runs one stage from cached inputs |
 | `drill push --course <id> --week <n>` | Uploads images, then the JSON |
+
+### The week's folder
+
+`ingest/data/<course>/w<NN>/` holds the source PDF and each stage's output. Every stage reads only files written by the stages before it.
+
+| Stage | Module | Writes |
+| --- | --- | --- |
+| `extract` | `extract.py` | `pages/p<NN>.png` renders, `assets/<sha>.webp` crops, `extract.json` (page markdown with placeholders, figure boxes, PDF hash, `parserVersion`) |
+| `assets` | `extract.py` | `assets.json`: kind, text and size per figure, the shape of `questions.json`'s `assets` |
+| `structure` | `structure.py` | `structured.json`: the week as the LLM returned it, with `generated` explanations null |
+| `verify` | `verify.py` | `verify.json`: the flags, and the independent solve's answer per question |
+| `enrich` | `enrich.py` | `questions.json`: `structured.json` plus generated explanations, validated against the schema |
+
+### LLM calls
+
+`llm.py` is the only module that talks to a provider: the Anthropic SDK with structured output (`messages.stream` with a Pydantic `output_format`). The model is `claude-sonnet-5-5`, overridden by `DRILL_MODEL`; the key comes from `ANTHROPIC_API_KEY`. Requests opt into server-side fallback (`fallbacks: "default"`), so a policy decline retries on another model instead of failing the stage.
 
 ## Site
 

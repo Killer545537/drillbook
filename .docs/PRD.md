@@ -117,10 +117,13 @@ Build against one hand-written week first, then replace the hand-writing with th
   Done when: pushing the hand-written week makes it appear on the deployed site, and pushing it again changes nothing.
 - [ ] **5. Extract and assets.** Docling layout, page renders, crops, hashing, kind and transcription.
   Done when: every figure in the week's PDF is cropped cleanly and labelled.
+  Built. Week 1 of `noc26_cs173` has no figures, so cropping is checked on a test PDF; labelling has not run against the API yet.
 - [ ] **6. Structure.** LLM structuring with placeholders.
   Done when: the output matches your hand-written file for that week.
+  Built; not yet run against the API.
 - [ ] **7. Verify and enrich.** Deterministic checks, the independent solve, generated explanations.
   Done when: a deliberately broken key is flagged.
+  Built. The checks are tested, and a broken key is flagged with a stand-in solver; the real solve has not run against the API yet.
 - [ ] **8. A second course.** Pick one with a different PDF layout.
   Done when: it ingests with no code changes, only prompt tweaks.
 - [ ] **9. The rest of the site.** Auth, course library and dashboard, mistake ledger with FSRS, timed mocks, search, profile.
