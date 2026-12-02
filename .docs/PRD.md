@@ -69,6 +69,7 @@ Each question carries an `official` explanation from the PDF and, only where tha
 | Course dashboard | Weeks with per-question progress, accuracy, due count, type breakdown |
 | Practice | One question at a time, instant feedback, explanation |
 | Review (mistake ledger) | Wrong questions with your last answer, the correct one and when each is due |
+| Review session | The ledger's questions due today, one at a time like practice, across courses |
 | Timed mock | A full week against the clock |
 | Profile and settings | Account, preferences |
 
@@ -126,7 +127,7 @@ Build against one hand-written week first, then replace the hand-writing with th
 - [ ] **8. A second course.** Pick one with a different PDF layout.
   Done when: it ingests with no code changes, only prompt tweaks.
 - [ ] **9. The rest of the site.** Auth, course library and dashboard, mistake ledger with FSRS, timed mocks, search, profile.
-  Status: auth, the library, dashboard progress, the mistake ledger with FSRS, saved mocks with a mock-tests index, and profile stats are built. Left: search, and a review session over just the due questions.
+  Status: auth, the library, dashboard progress, the mistake ledger with FSRS and a review session over the questions due today, saved mocks with a mock-tests index, and profile stats are built. Left: search.
   Done when: every screen in the design works against real data.
 
 ## Later

@@ -33,6 +33,9 @@ const DAY_MS = 24 * HOUR_MS;
 const dayOf = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
+/** Whether a question is due before the end of today. The ledger's "due today" and the review session both use it. */
+export const isDueToday = (due: Date, now: number) => dayOf.format(due) <= dayOf.format(now);
+
 function dueLabel(due: Date, now: number) {
   const ms = due.getTime() - now;
   if (ms <= 0) return "Due now";
@@ -48,7 +51,6 @@ export async function ledgerItems() {
   if (rows === null) return { guest: true, items: [] as LedgerItem[] };
   const { inline } = await markdownFor(rows.map((r) => r.stemMd));
   const now = Date.now();
-  const today = dayOf.format(now);
   const items: LedgerItem[] = rows.map((r) => ({
     id: r.questionId,
     course: r.courseTitle,
@@ -60,7 +62,7 @@ export async function ledgerItems() {
     lastRight: r.last?.correct === true,
     answer: shown(r.answer),
     due: dueLabel(r.due, now),
-    dueToday: dayOf.format(r.due) <= today,
+    dueToday: isDueToday(r.due, now),
     lapses: r.lapses,
   }));
   return { guest: false, items };

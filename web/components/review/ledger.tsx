@@ -1,26 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 
 import { ButtonLink } from "@/components/ui/button.tsx";
 
+import { Empty } from "./empty.tsx";
 import type { LedgerItem } from "./ledger-items.tsx";
-
-function Empty({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-3 rounded-2xl border border-line bg-surface px-6 py-14 text-center">
-      <div aria-hidden="true" className="db-bubbles">
-        <span className="db-bubble size-3.5" />
-        <span className="db-bubble size-3.5" />
-        <span className="db-bubble size-3.5" />
-        <span className="db-bubble size-3.5" />
-      </div>
-      <h2 className="m-0 type-title-m">{title}</h2>
-      <p className="m-0 max-w-[440px] text-ink-muted">{children}</p>
-    </div>
-  );
-}
 
 function Row({ item }: { item: LedgerItem }) {
   return (

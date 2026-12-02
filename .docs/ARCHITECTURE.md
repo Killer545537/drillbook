@@ -159,7 +159,8 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | Course library | Server Component | None |
 | Course dashboard | Server Component | None |
 | Practice | Server Component | Server Action records each attempt |
-| Review (mistake ledger) | Server Component | Server Action updates review state |
+| Review (mistake ledger) | Server Component | None |
+| Review session | Server Component | Server Action records each attempt and moves its review state on |
 | Timed mock | Server Component (no answers sent) | Server Action grades on submit |
 | Profile and settings | Server Component | Server Action |
 
@@ -175,7 +176,8 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | `/courses/[course]/week/[week]/mock` | Timed mock | Live; the page carries no answers or explanations |
 | `/courses/[course]/week/[week]/mock/results` | Mock results | Answers arrive in the query string (`q<num>=…`, `t=` seconds) and are graded on the server |
 | `/mock` | Mock tests | Every week with questions, grouped by course; a signed-in learner's best score per week streams in |
-| `/review` | Mistake ledger | A signed-in learner's missed questions, soonest due first, with their last answer and misses by week; "Start review" opens the week of the first question due today |
+| `/review` | Mistake ledger | A signed-in learner's missed questions, soonest due first, with their last answer and misses by week; "Start review" opens the review session (disabled when nothing is due today) |
+| `/review/session` | Review session | The signed-in learner's questions due today (before midnight, Indian time), soonest due first, across courses and weeks, in the Practice UI; each question shows its course, week and number, and credits its course. A guest gets a sign-in prompt; nothing due, a link back to the ledger |
 | `/profile` | Profile and settings | Name, email and sign out from the session (guest when signed out); study preferences in localStorage, read by the mock's pace |
 
 ### Route handlers
@@ -188,7 +190,7 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 
 ### Grading
 
-- Practice: the answer is sent to the browser and checked there for instant feedback.
+- Practice and the review session: the answer is sent to the browser and checked there for instant feedback.
 - Timed mock: answers stay on the server until submit, and the Server Action grades.
 
 ### Caching
@@ -238,9 +240,10 @@ Course requests stay as GitHub issues, so they need no table.
 Code in `web/progress/`, beside `web/auth/`.
 
 - **Writes.** Two Server Actions in `actions.ts`, for signed-in learners only (a guest's answers stay in the page):
-  - `recordPracticeAnswer` runs when practice checks an answer.
+  - `recordAnswer` runs when practice or the review session checks an answer, and saves it with mode `practice` or `review`.
   - `submitMock` runs before the results page opens.
   - Both validate their input with Zod and grade on the server. `save.ts` writes the attempts, the mock and the review-state changes in one batch, then calls `updateTag("progress:<user>")`.
+- **Review session.** `components/review/due-questions.tsx` takes the ledger's questions due today (the same rule as its "due today") and loads their weeks through the cached week reads practice uses. Every saved answer refreshes the route and the due set shrinks, so the client keeps the question list the session started with (`components/review/session.tsx`); a reload starts a new session over what is still due.
 - **Scheduling.** A miss creates an FSRS card (`fsrs.ts`, ts-fsrs `DefaultScheduler`, no fuzz). Every later answer to that question moves the card on: Good when right, Again when wrong.
 - **Reads.** `queries.ts` caches each learner's progress with `"use cache"`, tagged `progress:<user>`. The cached functions take the user id and stay unexported. The exported readers resolve the session first, so they render inside Suspense.
 - **Study days** are counted in Indian time.

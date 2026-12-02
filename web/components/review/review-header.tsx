@@ -1,4 +1,3 @@
-import type { Route } from "next";
 import { Suspense } from "react";
 
 import { Button, ButtonLink } from "@/components/ui/button.tsx";
@@ -6,7 +5,7 @@ import { Icon } from "@/components/ui/icon.tsx";
 
 import { ledgerItems } from "./ledger-items.tsx";
 
-function HeaderView({ dueToday, total, href }: { dueToday: number; total: number; href: Route | undefined }) {
+function HeaderView({ dueToday, total }: { dueToday: number; total: number }) {
   const label = (
     <>
       Start review · {dueToday} {dueToday === 1 ? "question" : "questions"} <Icon name="arrow-right" />
@@ -20,12 +19,12 @@ function HeaderView({ dueToday, total, href }: { dueToday: number; total: number
         </div>
         <h1 className="m-0 type-display-m">Mistake ledger</h1>
       </div>
-      {href === undefined ? (
+      {dueToday === 0 ? (
         <Button variant="primary" size="lg" disabled>
           {label}
         </Button>
       ) : (
-        <ButtonLink href={href} variant="primary" size="lg">
+        <ButtonLink href="/review/session" variant="primary" size="lg">
           {label}
         </ButtonLink>
       )}
@@ -33,17 +32,15 @@ function HeaderView({ dueToday, total, href }: { dueToday: number; total: number
   );
 }
 
-// ponytail: "Start review" opens the week of the first question due today; answering there moves its card on. A
-// dedicated review session over just the due questions can replace it.
 async function LearnerHeader() {
   const { items } = await ledgerItems();
-  const due = items.filter((i) => i.dueToday);
-  return <HeaderView dueToday={due.length} total={items.length} href={due[0]?.href} />;
+  return <HeaderView dueToday={items.filter((i) => i.dueToday).length} total={items.length} />;
 }
 
+/** The ledger's counts, and "Start review", which opens a session over the questions due today. */
 export function ReviewHeader() {
   return (
-    <Suspense fallback={<HeaderView dueToday={0} total={0} href={undefined} />}>
+    <Suspense fallback={<HeaderView dueToday={0} total={0} />}>
       <LearnerHeader />
     </Suspense>
   );
