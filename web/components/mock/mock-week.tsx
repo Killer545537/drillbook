@@ -3,6 +3,7 @@ import { courseHref, mockHref } from "@/lib/queries.ts";
 import { requireWeek } from "@/lib/week.tsx";
 
 import { Mock } from "./mock.tsx";
+import { PastAttempts } from "./past-attempts.tsx";
 
 /** One week as a timed mock test. */
 export async function MockWeek({ course: courseId, week: weekParam }: { course: string; week: string }) {
@@ -25,6 +26,7 @@ export async function MockWeek({ course: courseId, week: weekParam }: { course: 
         backHref={courseHref(course.id)}
         backLabel={course.title}
         resultsBase={mockHref(course.id, week)}
+        pastAttempts={<PastAttempts courseId={course.id} week={week} />}
       />
       <p className="m-0 mx-auto w-full max-w-[1280px] px-6 pb-12 type-caption text-ink-subtle">
         <CourseCredit course={course} />

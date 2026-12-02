@@ -83,6 +83,27 @@ async function practisedByCourseFor(userId: string) {
 /** How many live questions the learner has answered in each course they've started, by course id. */
 export const practisedByCourse = () => signedIn(practisedByCourseFor);
 
+async function weekMocksFor(userId: string, courseId: string, week: number) {
+  "use cache";
+  cacheFor(userId);
+  const rows = await db
+    .select({
+      id: mockSessions.id,
+      score: mockSessions.score,
+      maxScore: mockSessions.maxScore,
+      seconds: mockSessions.seconds,
+      submittedAt: mockSessions.submittedAt,
+    })
+    .from(mockSessions)
+    .where(and(eq(mockSessions.userId, userId), eq(mockSessions.courseId, courseId), eq(mockSessions.week, week)))
+    .orderBy(desc(mockSessions.submittedAt))
+    .limit(5);
+  return rows;
+}
+
+/** The learner's latest mocks of one week, newest first. */
+export const weekMocks = (courseId: string, week: number) => signedIn((userId) => weekMocksFor(userId, courseId, week));
+
 async function ledgerFor(userId: string) {
   "use cache";
   cacheFor(userId);

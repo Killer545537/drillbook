@@ -4,7 +4,6 @@ import type { Route } from "next";
 import Link from "next/link";
 import { type ReactNode, useEffect, useEffectEvent, useState, useSyncExternalStore } from "react";
 
-import { useSession } from "@/auth/session.ts";
 import { Button } from "@/components/ui/button.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 import { noSubscribe, parseSettings, readSettings, storedSettings } from "@/lib/settings.ts";
@@ -32,6 +31,8 @@ type Props = {
   backHref: Route;
   backLabel: string;
   resultsBase: Route;
+  // The past-attempts aside, a server component that reads the learner's scores.
+  pastAttempts: ReactNode;
 };
 
 export function Mock(props: Props) {
@@ -76,7 +77,7 @@ export function Mock(props: Props) {
       {running ? (
         <Running questions={questions} sel={sel} onSel={setSel} />
       ) : (
-        <Intro count={questions.length} heading={props.heading} onStart={start} />
+        <Intro count={questions.length} heading={props.heading} onStart={start} pastAttempts={props.pastAttempts} />
       )}
     </>
   );
@@ -125,14 +126,14 @@ function MockBar(props: {
   );
 }
 
-function Intro({ count, heading, onStart }: { count: number; heading: string; onStart: () => void }) {
+function Intro(props: { count: number; heading: string; onStart: () => void; pastAttempts: ReactNode }) {
+  const { count, heading, onStart, pastAttempts } = props;
   const pace = parseSettings(useSyncExternalStore(noSubscribe, storedSettings, () => null)).pace;
   const tiles = [
     [String(count), "questions"],
     [clock(count * pace), "minutes"],
     ["0", "negative marks"],
   ];
-  const signedIn = (useSession().data ?? null) !== null;
   return (
     <div className="swap mx-auto flex w-full max-w-[1280px] flex-wrap items-start gap-6 px-6 pt-12 pb-20">
       <main className="flex min-w-0 flex-[999_1_560px] flex-col gap-7 rounded-3xl border border-line bg-surface p-[clamp(24px,4vw,48px)]">
@@ -161,20 +162,7 @@ function Intro({ count, heading, onStart }: { count: number; heading: string; on
           </Button>
         </div>
       </main>
-      <aside className="flex-[1_1_300px] rounded-2xl border border-line bg-surface p-5.5">
-        <h2 className="m-0 mb-3.5 type-title-s">Past attempts</h2>
-        <p className="m-0 type-body-s text-ink-muted">
-          {signedIn ? (
-            <>
-              Your score is saved when you submit; see it on your <Link href="/profile">profile</Link>.
-            </>
-          ) : (
-            <>
-              <Link href="/sign-in">Sign in</Link> to keep your scores.
-            </>
-          )}
-        </p>
-      </aside>
+      {pastAttempts}
     </div>
   );
 }
