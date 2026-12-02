@@ -2,7 +2,7 @@ import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
 
-import { useSession } from "@/auth/session.ts";
+import { useAuthState } from "@/auth/session.ts";
 import { route } from "@/lib/route.ts";
 import { submitMock } from "@/progress/actions.ts";
 
@@ -29,12 +29,13 @@ function resultsHref(base: Route, sel: Sel, used: number) {
  * timer can fire again while the save is in flight. */
 export function useFinish({ courseId, week, resultsBase }: { courseId: string; week: number; resultsBase: Route }) {
   const router = useRouter();
-  const signedIn = (useSession().data ?? null) !== null;
+  // As in practice: only a known guest skips saving; the server ignores a guest's submission anyway.
+  const guest = useAuthState() === "guest";
   const finished = useRef(false);
   return async (sel: Sel, used: number) => {
     if (finished.current) return;
     finished.current = true;
-    if (signedIn) await submitMock({ courseId, week, answers: encode(sel), seconds: used });
+    if (!guest) await submitMock({ courseId, week, answers: encode(sel), seconds: used });
     router.push(resultsHref(resultsBase, sel, used));
   };
 }

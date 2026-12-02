@@ -1,7 +1,7 @@
 import type { Route } from "next";
 import Link from "next/link";
 
-import { useSession } from "@/auth/session.ts";
+import { useAuthState } from "@/auth/session.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 
 import type { Mode } from "./model.ts";
@@ -129,7 +129,9 @@ export function Sidebar({
 
 /** Signed in, a miss is saved to the ledger; a guest is told to sign in to keep them. */
 function LedgerNote() {
-  const signedIn = (useSession().data ?? null) !== null;
+  const auth = useAuthState();
+  if (auth === "loading") return null;
+  const signedIn = auth === "signed-in";
   return (
     <p className="m-0 px-1 type-body-s text-ink-muted">
       {signedIn ? (

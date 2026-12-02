@@ -3,7 +3,7 @@
 import type { Route } from "next";
 import { type ReactNode, useState } from "react";
 
-import { useSession } from "@/auth/session.ts";
+import { useAuthState } from "@/auth/session.ts";
 import { recordAnswer } from "@/progress/actions.ts";
 
 import { FocusBar, Sidebar } from "./chrome.tsx";
@@ -29,7 +29,9 @@ export function Practice(props: Props) {
   const [idx, setIdx] = useState(0);
   // Keyed by question id: a review session can hold the same question number from several weeks.
   const [answers, setAnswers] = useState<Record<number, Answer>>({});
-  const signedIn = (useSession().data ?? null) !== null;
+  // Only a known guest skips saving; the server ignores a guest's answer anyway, so one checked while the session
+  // is still loading is sent rather than lost.
+  const guest = useAuthState() === "guest";
   const q = questions[idx];
   if (q === undefined) return null;
 
@@ -39,7 +41,7 @@ export function Practice(props: Props) {
     setAnswers({ ...answers, [q.id]: next });
     // A signed-in learner's checked answer is saved and graded again on the server; a guest's stays in the page.
     const response = toResponse(q, next);
-    if (signedIn && next.checked && !a.checked && !Number.isNaN(response)) {
+    if (!guest && next.checked && !a.checked && !Number.isNaN(response)) {
       void recordAnswer({ questionId: q.id, response, mode });
     }
   };

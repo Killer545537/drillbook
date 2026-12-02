@@ -16,3 +16,11 @@ export const sessionQuery = queryOptions({
 });
 
 export const useSession = () => useQuery(sessionQuery);
+
+/** Whether someone is signed in, once the browser knows. While the session loads it is "loading": treat that as
+ * neither, so nothing guest-only flashes for a signed-in learner and nothing of theirs is dropped. */
+export function useAuthState(): "loading" | "guest" | "signed-in" {
+  const { data, isPending } = useSession();
+  if (isPending) return "loading";
+  return (data ?? null) === null ? "guest" : "signed-in";
+}
