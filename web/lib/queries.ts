@@ -80,19 +80,6 @@ export async function requireCourse(id: string) {
   return course;
 }
 
-/** The first practisable week across the library, for links that need somewhere to land. */
-export async function firstWeek() {
-  "use cache";
-  cacheFor("courses");
-  const [first] = await db
-    .select({ courseId: questions.courseId, week: questions.week })
-    .from(questions)
-    .where(live)
-    .orderBy(asc(questions.courseId), asc(questions.week))
-    .limit(1);
-  return first;
-}
-
 /** A week's live questions in order. */
 export async function weekQuestions(courseId: string, week: number) {
   "use cache";

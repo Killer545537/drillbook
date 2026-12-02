@@ -104,6 +104,30 @@ async function weekMocksFor(userId: string, courseId: string, week: number) {
 /** The learner's latest mocks of one week, newest first. */
 export const weekMocks = (courseId: string, week: number) => signedIn((userId) => weekMocksFor(userId, courseId, week));
 
+async function bestMocksFor(userId: string) {
+  "use cache";
+  cacheFor(userId);
+  // Each course week's best mock, ranked by score over maximum.
+  const rows = await db
+    .selectDistinctOn([mockSessions.courseId, mockSessions.week], {
+      courseId: mockSessions.courseId,
+      week: mockSessions.week,
+      score: mockSessions.score,
+      maxScore: mockSessions.maxScore,
+    })
+    .from(mockSessions)
+    .where(eq(mockSessions.userId, userId))
+    .orderBy(
+      mockSessions.courseId,
+      mockSessions.week,
+      desc(sql`${mockSessions.score} / nullif(${mockSessions.maxScore}, 0)`),
+    );
+  return rows;
+}
+
+/** The learner's best mock score in every course week they've taken one. */
+export const bestMocks = () => signedIn(bestMocksFor);
+
 async function ledgerFor(userId: string) {
   "use cache";
   cacheFor(userId);

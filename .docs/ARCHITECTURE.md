@@ -174,7 +174,7 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | `/courses/[course]/week/[week]/practice` | Practice | Live; graded in the browser |
 | `/courses/[course]/week/[week]/mock` | Timed mock | Live; the page carries no answers or explanations |
 | `/courses/[course]/week/[week]/mock/results` | Mock results | Answers arrive in the query string (`q<num>=…`, `t=` seconds) and are graded on the server |
-| `/mock` | Mock tests | Redirects to the first available week's mock |
+| `/mock` | Mock tests | Every week with questions, grouped by course; a signed-in learner's best score per week streams in |
 | `/review` | Mistake ledger | A signed-in learner's missed questions, soonest due first, with their last answer and misses by week; "Start review" opens the week of the first question due today |
 | `/profile` | Profile and settings | Name, email and sign out from the session (guest when signed out); study preferences in localStorage, read by the mock's pace |
 
