@@ -29,7 +29,7 @@ Run from the repo root (`just` lists them all):
 - `just fmt`: apply ruff's lint fixes, then format Python (ruff) and TypeScript (Oxfmt).
 - `just check`: lint, format checks, type checks (ty, tsc) and both sides' tests. Must pass before every commit.
 - `just dev`: start the site.
-- `just push <course> <week>`: upload a week's images to R2, with credentials from `ingest/.env` (never commit it).
+- `just push <course> <week>`: upload a week's images to R2, then its questions to the site's `POST /api/ingest`, with settings from `ingest/.env` (never commit it).
 
 Style is the same on both sides: 120 columns, double quotes, sorted imports.
 

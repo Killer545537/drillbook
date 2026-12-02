@@ -1,10 +1,12 @@
-"""Push a week to the site: its images to Cloudflare R2 first, so the site never points at a missing image. Sending
-questions.json to POST /api/ingest comes with that endpoint (build step 4)."""
+"""Push a week to the site: its images to Cloudflare R2 first, so the site never points at a missing image, then
+questions.json to the site's POST /api/ingest."""
 
 import hashlib
 import json
 import os
 import re
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -72,8 +74,39 @@ def upload_assets(folder: Path, client: "S3Client", bucket: str) -> tuple[int, i
     return uploaded, skipped
 
 
+def source(folder: Path) -> dict:
+    """Where the week came from, for the site's `sources` table: what the extract stage recorded, or, for a week
+    transcribed by hand, parser version 0 and the hash of the PDF if it is in the folder."""
+    extract = folder / "extract.json"
+    if extract.exists():
+        recorded = json.loads(extract.read_text())
+        return {"pdfSha256": recorded["pdfSha256"], "parserVersion": recorded["parserVersion"]}
+    pdfs = sorted(folder.glob("*.pdf"))
+    return {"pdfSha256": hashlib.sha256(pdfs[0].read_bytes()).hexdigest() if pdfs else None, "parserVersion": 0}
+
+
+def post_week(folder: Path) -> dict:
+    """Sends questions.json to POST /api/ingest with the bearer token; returns the site's counts."""
+    missing = [name for name in ("SITE_URL", "INGEST_TOKEN") if not os.environ.get(name)]
+    if missing:
+        raise SystemExit(f"set {', '.join(missing)} in ingest/.env (see ingest/.env.example)")
+    body = {"week": json.loads((folder / "questions.json").read_text()), "source": source(folder)}
+    request = urllib.request.Request(
+        f"{os.environ['SITE_URL'].rstrip('/')}/api/ingest",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {os.environ['INGEST_TOKEN']}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"the site refused the week ({error.code}): {error.read().decode()}") from None
+
+
 def push(folder: Path) -> None:
     client, bucket = r2()
     uploaded, skipped = upload_assets(folder, client, bucket)
     print(f"images: {uploaded} uploaded, {skipped} already in R2")
-    print("questions.json: not sent; POST /api/ingest arrives with the rest of build step 4")
+    result = post_week(folder)
+    print(f"questions: {result['inserted']} new, {result['updated']} updated, {result['retired']} retired")

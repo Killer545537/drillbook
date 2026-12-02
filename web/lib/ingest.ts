@@ -7,6 +7,8 @@ import type { Db } from "../db/index.ts";
 import { assets } from "../db/schema/assets.ts";
 import { courseRuns } from "../db/schema/courses.ts";
 import { questions } from "../db/schema/questions.ts";
+import { sources } from "../db/schema/sources.ts";
+import { env } from "../env.ts";
 import { TS_CONFIG } from "./search.ts";
 
 // `search` is computed in SQL (searchDocument below).
@@ -102,8 +104,24 @@ const upsertAssets = (db: Db, rows: AssetRow[]) =>
 const assetRowsOf = (week: Week): AssetRow[] =>
   Object.entries(week.assets).map(([sha256, a]) => ({ sha256, kind: a.kind, text: a.text, width: a.w, height: a.h }));
 
-/** Validate one week and write it in a single transaction. Shared by `just seed` and POST /api/ingest. */
-export async function upsertWeek(db: Db, input: unknown) {
+/** The images of these hashes not yet served from R2 (a HEAD on the public URL each). POST /api/ingest refuses a week
+ * that points at one, so the site never shows a broken image. */
+export async function missingAssets(shas: string[]) {
+  if (shas.length === 0) return [];
+  const base = env.ASSETS_URL;
+  if (base === undefined) return shas;
+  const found = await Promise.all(
+    shas.map(async (sha) => (await fetch(`${base}/assets/${sha}.webp`, { method: "HEAD", cache: "no-store" })).ok),
+  );
+  return shas.filter((_, i) => found[i] !== true);
+}
+
+/** Where a pushed week came from, recorded in `sources`. `just seed`'s hand-written evals have none. */
+export type Source = { pdfSha256: string | null; parserVersion: number };
+
+/** Validate one week and write it in a single transaction, with its source if given. Shared by `just seed` and
+ * POST /api/ingest. */
+export async function upsertWeek(db: Db, input: unknown, source?: Source) {
   const week = Week.parse(input);
   const run = week.course;
   const [found] = await db.select({ courseId: courseRuns.courseId }).from(courseRuns).where(eq(courseRuns.id, run));
@@ -136,12 +154,14 @@ export async function upsertWeek(db: Db, input: unknown) {
     week.week,
     rows.map((r) => r.contentHash),
   );
+  const rest = [
+    ...(assetRows.length > 0 ? [upsertAssets(db, assetRows)] : []),
+    ...(source === undefined ? [] : [db.insert(sources).values({ runId: run, week: week.week, ...source })]),
+  ];
   // neon-http runs a batch as one transaction.
-  const [changed, retired] =
-    assetRows.length > 0
-      ? await db.batch([upsert, retire, upsertAssets(db, assetRows)])
-      : await db.batch([upsert, retire]);
+  const [changed, retired] = await db.batch([upsert, retire, ...rest]);
   return {
+    courseId,
     inserted: changed.filter((r) => r.inserted).length,
     updated: changed.filter((r) => !r.inserted).length,
     retired: retired.length,

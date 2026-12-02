@@ -44,7 +44,7 @@ db-migrate:
 seed:
     cd web && node --env-file=.env.local scripts/seed.ts
 
-# Upload a week's images to R2 (credentials from ingest/.env)
+# Push a week: its images to R2, then its questions to the site (settings from ingest/.env)
 push course week:
     cd ingest && uv run --env-file .env drill push --course {{course}} --week {{week}}
 

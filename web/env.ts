@@ -14,6 +14,8 @@ export const env = createEnv({
       .optional(),
 
     BETTER_AUTH_SECRET: z.string().min(32),
+    // Bearer token drill push sends to POST /api/ingest; unset, the endpoint refuses every request.
+    INGEST_TOKEN: z.string().min(32).optional(),
     BETTER_AUTH_URL: z.url(),
 
     GOOGLE_CLIENT_ID: z.string(),
@@ -29,6 +31,7 @@ export const env = createEnv({
     ASSETS_URL: process.env.ASSETS_URL,
 
     BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
+    INGEST_TOKEN: process.env.INGEST_TOKEN,
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
 
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,

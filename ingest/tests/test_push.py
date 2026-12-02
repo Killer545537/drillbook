@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from botocore.exceptions import ClientError
 
-from drill.push import account_id, upload_assets
+from drill.push import account_id, source, upload_assets
 
 
 class FakeR2:
@@ -58,3 +58,11 @@ def test_account_id_from_the_id_or_the_endpoint_url() -> None:
     assert account_id(f"https://{raw}.r2.cloudflarestorage.com") == raw
     with pytest.raises(SystemExit):
         account_id("https://example.com")
+
+
+def test_source_from_extract_or_by_hand(tmp_path: Path) -> None:
+    assert source(tmp_path) == {"pdfSha256": None, "parserVersion": 0}  # by hand, no PDF
+    (tmp_path / "solution.pdf").write_bytes(b"%PDF")
+    assert source(tmp_path) == {"pdfSha256": hashlib.sha256(b"%PDF").hexdigest(), "parserVersion": 0}
+    (tmp_path / "extract.json").write_text(json.dumps({"pdfSha256": "ab" * 32, "parserVersion": 3, "pages": []}))
+    assert source(tmp_path) == {"pdfSha256": "ab" * 32, "parserVersion": 3}

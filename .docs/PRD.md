@@ -114,6 +114,7 @@ Build against one hand-written week first, then replace the hand-writing with th
   Done when: you can practise the week locally, math and images rendering.
   Images are not yet seen on screen: Week 1 has none and R2 comes in step 4, so check them then.
 - [ ] **4. Ingest endpoint and push.** `POST /api/ingest` plus `drill push`, R2 bucket on a custom domain.
+  Status: the endpoint, `drill push` and the R2 bucket (on its `r2.dev` URL) work locally. Left: the custom domain and the deployed site.
   Done when: pushing the hand-written week makes it appear on the deployed site, and pushing it again changes nothing.
 - [ ] **5. Extract and assets.** Docling layout, page renders, crops, hashing, kind and transcription.
   Done when: every figure in the week's PDF is cropped cleanly and labelled.

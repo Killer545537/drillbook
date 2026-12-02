@@ -35,7 +35,9 @@ def main(argv: list[str] | None = None) -> None:
     ingest.add_argument("pdf", type=Path)
     run = commands.add_parser("run", help="re-run one stage from the week folder's cached inputs")
     run.add_argument("--stage", choices=STAGES, required=True)
-    send = commands.add_parser("push", help="upload the week's images to R2 (reads ingest/.env)")
+    send = commands.add_parser(
+        "push", help="upload the week's images to R2, then its questions to the site (reads ingest/.env)"
+    )
     for command in (ingest, run, send):
         command.add_argument("--course", type=course_id, required=True)
         command.add_argument("--week", type=int, required=True)
