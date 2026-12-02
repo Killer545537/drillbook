@@ -8,6 +8,7 @@ from pathlib import Path
 
 from drill.enrich import enrich
 from drill.extract import assets, extract
+from drill.push import push
 from drill.structure import structure
 from drill.verify import ROOT, verify
 
@@ -34,7 +35,8 @@ def main(argv: list[str] | None = None) -> None:
     ingest.add_argument("pdf", type=Path)
     run = commands.add_parser("run", help="re-run one stage from the week folder's cached inputs")
     run.add_argument("--stage", choices=STAGES, required=True)
-    for command in (ingest, run):
+    send = commands.add_parser("push", help="upload the week's images to R2 (reads ingest/.env)")
+    for command in (ingest, run, send):
         command.add_argument("--course", type=course_id, required=True)
         command.add_argument("--week", type=int, required=True)
     args = parser.parse_args(argv)
@@ -43,6 +45,9 @@ def main(argv: list[str] | None = None) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     if args.command == "run":
         STAGES[args.stage](folder)
+        return
+    if args.command == "push":
+        push(folder)
         return
     if args.pdf.resolve().parent != folder.resolve():
         shutil.copy2(args.pdf, folder / args.pdf.name)

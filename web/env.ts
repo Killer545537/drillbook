@@ -7,7 +7,11 @@ export const env = createEnv({
   server: {
     DATABASE_URL: z.url(),
     SITE_URL: z.url().optional(),
-    ASSETS_URL: z.url().optional(),
+    // The R2 public URL (r2.dev for now, a custom domain at deploy). A trailing slash is dropped.
+    ASSETS_URL: z
+      .url()
+      .transform((url) => url.replace(/\/+$/u, ""))
+      .optional(),
 
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url(),

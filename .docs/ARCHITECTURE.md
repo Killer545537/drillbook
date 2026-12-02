@@ -116,6 +116,7 @@ A Python command-line tool that turns one PDF into a reviewed `questions.json` +
 5. **Enrich.** Only where the official explanation is missing or thin (under 120 characters), an LLM writes one into `explanation.generated`. The official key is never changed.
 6. **Review.** You open the week's folder and check the flagged questions in `verify.json` against the page renders and crops. At 10 to 15 questions a week this takes a few minutes. To fix one, edit `structured.json` and re-run `verify` and `enrich`.
 7. **Push.** Upload missing images to R2 first, then POST the JSON to `/api/ingest`. That order means the site never points at an image that is not there yet.
+   - Built so far: the upload (`ingest/src/drill/push.py`). It reads R2 credentials from `ingest/.env` (template in `ingest/.env.example`), checks each image's bytes still hash to its name, skips keys already in the bucket, and sends the rest as `image/webp` with an immutable cache header. The POST arrives with the endpoint.
 
 ### Safe re-runs
 
@@ -129,7 +130,7 @@ A Python command-line tool that turns one PDF into a reviewed `questions.json` +
 | --- | --- |
 | `drill ingest <pdf> --course <id> --week <n>` | Copies the PDF into the week's folder, then runs extract through enrich |
 | `drill run --stage <name> --course <id> --week <n>` | Re-runs one stage from cached inputs |
-| `drill push --course <id> --week <n>` | Uploads images, then the JSON |
+| `drill push --course <id> --week <n>` (`just push <course> <week>`) | Uploads images, then the JSON (today only the images) |
 
 ### The week's folder
 
@@ -273,7 +274,7 @@ Every hosted piece fits a free tier at this volume.
 | Math and markdown | react-markdown, remark-math, rehype-katex | Rendered on the server |
 | Search | Postgres full-text search | No separate search service |
 | Spaced repetition | `ts-fsrs` | FSRS scheduling for the mistake ledger |
-| Images | Cloudflare R2 on a custom domain | Zero egress fees. `r2.dev` URLs are for development only |
+| Images | Cloudflare R2 (bucket `drillbook`), on a custom domain at deploy | Zero egress fees. Development uses the bucket's `r2.dev` URL as `ASSETS_URL`; `r2.dev` is rate-limited and not for production |
 
 ### Deliberately skipped
 

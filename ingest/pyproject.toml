@@ -5,6 +5,7 @@ description = "Drillbook ingester: NPTEL solution PDFs to questions.json"
 requires-python = ">=3.13"
 dependencies = [
     "anthropic>=2.15.0",
+    "boto3>=1.44.17",
     "docling>=2.155.0",
     "pillow>=13.0.0",
     "pydantic>=2.14.4",
@@ -20,6 +21,7 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
     "ty>=0.0.115",
+    "types-boto3[s3]>=1.44.17",
 ]
 
 [tool.ruff]

@@ -1,5 +1,7 @@
 # Source PDFs and per-week ingester output; sources.pdf_sha256 records what was ingested
 ingest/data/
+# R2 credentials for drill push
+ingest/.env
 
 node_modules/
 .venv/
