@@ -188,7 +188,7 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | --- | --- |
 | `POST /api/ingest` | The Python CLI needs a fixed URL. Bearer token `INGEST_TOKEN` (compared in constant time; unset refuses everything): 401. Body `{ week, source }`: 400 if malformed, 422 if the week breaks the contract or its run isn't in `web/db/courses.ts`, 409 listing any image not yet served from `ASSETS_URL`. Then `upsertWeek` writes the week and its `sources` row in one transaction and `revalidateTag` refreshes `courses` and `course:<id>` with `{ expire: 0 }`. |
 | `/api/auth/[...all]` | BetterAuth requires it. |
-| `GET /api/search?q=` | Server Actions run one at a time per client, so typed searches would queue. GET responses can be cached. Zod trims `q` and caps it at 100 characters (400 above that); returns up to 20 live questions, best first, each with its course title, week, number, practice href and a stem snippet as plain-text runs with the matches flagged, so the page never renders HTML from the database. |
+| `GET /api/search?q=` | Server Actions run one at a time per client, so typed searches would queue. GET responses can be cached. Zod trims `q` and caps it at 100 characters (400 above that); returns up to 20 live questions, best first, each with its course title, week, number, practice href and a snippet (from the stem, or from an option or explanation when only those match) as plain-text runs with the matches flagged, so the page never renders HTML from the database. Math in a snippet is spelled out as text (`plainMath` in `web/lib/search.ts`: `O(n \log n)` → O(n log n), `n^2` → n²). |
 
 ### Grading
 

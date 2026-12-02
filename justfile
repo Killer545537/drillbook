@@ -23,9 +23,10 @@ typecheck:
     pnpm --dir web exec next typegen
     pnpm --dir web exec tsc --noEmit
 
-# Run the schema tests on both sides
+# Run the schema tests on both sides, and the site's
 test:
     pnpm --dir schema test
+    cd web && node --test lib/*.test.ts
     uv run --directory ingest pytest -q
 
 # Regenerate questions.schema.json and models.py from schema/questions.ts
