@@ -26,10 +26,13 @@ This Next.js version has breaking changes: APIs, conventions and file structure 
 
 Run from the repo root (`just` lists them all):
 
+- `just setup`: install every dependency from the lockfiles (pnpm and uv).
 - `just fmt`: apply ruff's lint fixes, then format Python (ruff) and TypeScript (Oxfmt).
 - `just check`: lint, format checks, type checks (ty, tsc) and both sides' tests. Must pass before every commit.
 - `just dev`: start the site.
 - `just push <course> <week>`: upload a week's images to R2, then its questions to the site's `POST /api/ingest`, with settings from `ingest/.env` (never commit it).
+
+CI (`.github/workflows/`) has one workflow per flow (`lint`, `typecheck`, `test`, `gen`), each calling only `just`; the shared `.github/actions/setup` installs the tools and runs `just setup`. A new flow is a recipe first, then a workflow that calls it.
 
 Style is the same on both sides: 120 columns, double quotes, sorted imports.
 

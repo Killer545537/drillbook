@@ -1,0 +1,20 @@
+name: Setup
+description: Install just, Node, pnpm and uv, then every dependency with `just setup`.
+runs:
+  using: composite
+  steps:
+    - uses: extractions/setup-just@v4
+    # Version from packageManager in package.json.
+    - uses: pnpm/action-setup@v6.1.1
+    - uses: actions/setup-node@v7.2.0
+      with:
+        node-version: 25
+        cache: pnpm
+    - uses: astral-sh/setup-uv@v10.4.1
+      with:
+        enable-cache: true
+        cache-dependency-glob: ingest/uv.lock
+        # Keep downloaded wheels in the cache: docling pulls in torch, which is slow to fetch on every run.
+        prune-cache: false
+    - run: just setup
+      shell: bash

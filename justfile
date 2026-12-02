@@ -2,6 +2,11 @@
 default:
     @just --list
 
+# Install every dependency from the lockfiles (Node and Python)
+setup:
+    pnpm install --frozen-lockfile
+    uv sync --directory ingest --locked
+
 # Apply lint fixes, then format (Python and TypeScript)
 fmt:
     uv run --directory ingest ruff check --fix

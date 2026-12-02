@@ -1,0 +1,23 @@
+# Fail when questions.schema.json or models.py is out of date with schema/questions.ts.
+name: Generated files
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: ./.github/actions/setup
+      - run: just gen
+      - run: git diff --exit-code -- schema/questions.schema.json ingest/src/drill/models.py
