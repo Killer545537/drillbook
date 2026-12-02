@@ -1,4 +1,4 @@
-import { and, asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { notFound } from "next/navigation";
 
@@ -6,6 +6,7 @@ import { db } from "../db/index.ts";
 import { courses } from "../db/schema/courses.ts";
 import { questions } from "../db/schema/questions.ts";
 import { route } from "./route.ts";
+import { MATCH_END, MATCH_START, SEARCH_LIMIT, snippetRuns, TS_CONFIG } from "./search.ts";
 
 // A question is live while at least one run still includes it (see seenInRuns in db/schema/questions.ts).
 export const live = sql`cardinality(${questions.seenInRuns}) > 0`;
@@ -119,3 +120,43 @@ export async function weekParams() {
 export const courseHref = (courseId: string) => route(`/courses/${courseId}`);
 export const practiceHref = (courseId: string, week: number) => route(`/courses/${courseId}/week/${week}/practice`);
 export const mockHref = (courseId: string, week: number) => route(`/courses/${courseId}/week/${week}/mock`);
+
+const HEADLINE = `StartSel=${MATCH_START}, StopSel=${MATCH_END}, MaxFragments=1, MaxWords=24, MinWords=12, ShortWord=2, FragmentDelimiter=" … "`;
+// Figures are left out of the snippet: a hash means nothing to a reader.
+const FIGURE_REF = String.raw`!\[[^]]*\]\(asset:[0-9a-f]+\)`;
+
+/** Live questions matching a tsquery string from toTsQuery (lib/search.ts), best match first, with a snippet of
+ * the stem. Keyed by that normalized string, so "Graph " and "graph" share one cache entry. */
+export async function searchQuestions(tsQuery: string) {
+  "use cache";
+  cacheFor("courses");
+  const config = sql.raw(`'${TS_CONFIG}'`);
+  const query = sql`to_tsquery(${config}, ${tsQuery})`;
+  const rows = await db
+    .select({
+      id: questions.id,
+      courseId: questions.courseId,
+      courseTitle: courses.title,
+      week: questions.week,
+      num: questions.num,
+      headline: sql<string>`ts_headline(${config}, regexp_replace(${questions.stemMd}, ${FIGURE_REF}, '', 'g'), ${query}, ${HEADLINE})`,
+    })
+    .from(questions)
+    .innerJoin(courses, eq(courses.id, questions.courseId))
+    .where(and(live, sql`${questions.search} @@ ${query}`))
+    .orderBy(
+      desc(sql`ts_rank(${questions.search}, ${query})`),
+      asc(courses.title),
+      asc(questions.week),
+      asc(questions.num),
+    )
+    .limit(SEARCH_LIMIT);
+  return rows.map((r) => ({
+    id: r.id,
+    courseTitle: r.courseTitle,
+    week: r.week,
+    num: r.num,
+    snippet: snippetRuns(r.headline),
+    href: practiceHref(r.courseId, r.week),
+  }));
+}

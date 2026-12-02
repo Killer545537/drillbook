@@ -186,7 +186,7 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | --- | --- |
 | `POST /api/ingest` | The Python CLI needs a fixed URL. Bearer-token auth, Zod validation, one transaction, then `revalidateTag`. |
 | `/api/auth/[...all]` | BetterAuth requires it. |
-| `GET /api/search?q=` | Server Actions run one at a time per client, so typed searches would queue. GET responses can be cached. |
+| `GET /api/search?q=` | Server Actions run one at a time per client, so typed searches would queue. GET responses can be cached. Zod trims `q` and caps it at 100 characters (400 above that); returns up to 20 live questions, best first, each with its course title, week, number, practice href and a stem snippet as plain-text runs with the matches flagged, so the page never renders HTML from the database. |
 
 ### Grading
 
@@ -199,7 +199,8 @@ Cache Components is on (`cacheComponents` in `web/next.config.ts`), with the Rea
 
 - Every course read in `web/lib/queries.ts` is a `"use cache"` function tagged `courses` (anything listing every course) or `course:<id>` (one course), with `cacheLife("days")`. Asset rows are cached for good: their key is the hash of the bytes.
 - Course, practice and mock pages list their params in `generateStaticParams`, so known weeks prerender at build and new ones render on first visit. With an empty database the build fails: Cache Components needs at least one param.
-- After a successful ingest, the route handler calls `revalidateTag` for `courses` and `course:<id>`, so the next page load shows the new week. `just seed` runs outside Next and can't revalidate: restart `just dev`, or wait out the day.
+- Search results are cached the same way: `searchQuestions` in `web/lib/queries.ts` is keyed by the normalized tsquery (so `Graph ` and `graph` share an entry) and tagged `courses`. The route handler itself reads the query string, so it runs per request.
+- After a successful ingest, the route handler calls `revalidateTag` for `courses` and `course:<id>`, so the next page load shows the new week and search finds it. `just seed` runs outside Next and can't revalidate: restart `just dev`, or wait out the day.
 - Request data streams behind `<Suspense>` while the rest of the page stays in the static shell: the session on sign-in, sign-up and profile, and `searchParams` on mock results.
 - Built hrefs go through `route()` in `web/lib/route.ts`, which types them as `Route` without an unchecked cast.
 
