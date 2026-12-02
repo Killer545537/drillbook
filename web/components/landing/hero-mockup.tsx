@@ -1,4 +1,5 @@
 import { buttonClass } from "@/components/ui/button.tsx";
+import { MdInline } from "@/lib/markdown.tsx";
 
 import { Annotation } from "./hero.tsx";
 
@@ -82,20 +83,27 @@ function MockupQuestion() {
           <span className="db-chip db-chip-tag">1 mark</span>
         </div>
       </div>
-      <p className="m-0 text-[17px]">A recurrence T(n) = 2T(n/2) + n with T(1) = 1 solves to which of the following?</p>
+      <p className="m-0 text-[17px]">
+        <MdInline>{"A recurrence $T(n) = 2T(n/2) + n$ with $T(1) = 1$ solves to which of the following?"}</MdInline>
+      </p>
       <div className="flex flex-col gap-2.5">
         <div className="db-opt db-opt-idle">
-          <span className="db-opt-key">A</span>Θ(n)
+          <span className="db-opt-key">A</span>
+          <MdInline>{String.raw`$\Theta(n)$`}</MdInline>
         </div>
         <div className="db-opt db-opt-correct">
-          <span className="db-opt-key">B</span>Θ(n log n)<span className="db-opt-tag">CORRECT</span>
+          <span className="db-opt-key">B</span>
+          <MdInline>{String.raw`$\Theta(n \log n)$`}</MdInline>
+          <span className="db-opt-tag">CORRECT</span>
         </div>
         <div className="db-opt border-dashed border-accent bg-accent-wash">
-          <span className="db-opt-key border-accent text-accent-ink">C</span>Θ(n²)
+          <span className="db-opt-key border-accent text-accent-ink">C</span>
+          <MdInline>{String.raw`$\Theta(n^2)$`}</MdInline>
           <span className="db-opt-tag text-accent-ink">YOUR ANSWER</span>
         </div>
         <div className="db-opt db-opt-idle">
-          <span className="db-opt-key">D</span>Θ(log n)
+          <span className="db-opt-key">D</span>
+          <MdInline>{String.raw`$\Theta(\log n)$`}</MdInline>
         </div>
       </div>
       <div className="mt-auto flex flex-wrap gap-2.5">

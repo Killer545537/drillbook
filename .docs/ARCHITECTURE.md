@@ -210,7 +210,7 @@ No websockets are needed.
 
 ### Rendering math and images
 
-react-markdown with remark-math and rehype-katex renders inside Server Components, so students load only KaTeX's CSS. `asset:<sha>` links are rewritten to the R2 public URL.
+react-markdown with remark-math and rehype-katex renders inside Server Components, so students load only KaTeX's CSS. `asset:<sha>` links are rewritten to the R2 public URL. The landing's sample questions go through the same renderer (`Md`/`MdInline` in `web/lib/markdown.tsx`), handed to its client components as rendered nodes, so their math matches the study pages; the `(study)` and `(marketing)` layouts each import KaTeX's stylesheet.
 
 ## Database
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Icon } from "@/components/ui/icon.tsx";
+import { MdInline } from "@/lib/markdown.tsx";
 
 import { grid } from "./grid.ts";
 
@@ -56,7 +57,7 @@ export function Features() {
         >
           <div className="mt-auto flex items-center gap-3 rounded-lg bg-paper p-3.5 font-mono text-xs text-ink-muted">
             <Icon name="lightbulb" size={18} />
-            Why B: sift-down work per level sums to at most 2n.
+            <MdInline>{"Why B: sift-down work per level sums to at most $2n$."}</MdInline>
           </div>
         </Feature>
       </div>
