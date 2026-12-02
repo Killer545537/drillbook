@@ -220,7 +220,7 @@ Built so far: `courses`, `course_runs`, `questions`, `assets`, and BetterAuth's 
 | `courses` | `id` (NPTEL course number, e.g. `106106231`), `title`, `discipline`, `weeks`, `instructor`, `institute`, `nptel_url` | One row per course, across all runs |
 | `course_runs` | `id` (e.g. `noc26_cs173`), `course_id`, `term` | One row per semester offering |
 | `sources` | `id`, `run_id`, `week`, `pdf_sha256`, `parser_version`, `ingested_at` | Every PDF ingested, for re-parsing and audit |
-| `questions` | `id`, `course_id`, `week`, `num`, `type`, `marks`, `stem_md`, `options` (jsonb), `answer` (jsonb), `explanation_official`, `explanation_generated`, `source_page`, `content_hash` (unique), `seen_in_runs` (text[]), `search` (step 9) | Options live on the question as jsonb |
+| `questions` | `id`, `course_id`, `week`, `num`, `type`, `marks`, `stem_md`, `options` (jsonb), `answer` (jsonb), `explanation_official`, `explanation_generated`, `source_page`, `content_hash` (unique), `seen_in_runs` (text[]), `search` (tsvector, GIN index) | Options live on the question as jsonb |
 | `assets` | `sha256` (pk), `kind`, `text`, `width`, `height` | Image metadata. The bytes live in R2 at `assets/{sha256}.webp` |
 | `attempts` | `id`, `user_id`, `question_id`, `mode` (practice, review, mock), `answer` (jsonb, raw), `correct`, `mock_session_id`, `created_at` | Keeps the raw answer, not only right or wrong |
 | `review_state` | (`user_id`, `question_id`) pk, `due`, `last_review`, `state`, `reps`, `lapses`, `memory` (jsonb: the rest of the FSRS card) | FSRS-7 card per user and question, made on the first miss; only missed questions are scheduled |
@@ -233,6 +233,8 @@ Course requests stay as GitHub issues, so they need no table.
 - `content_hash` is the SHA-256 of `[course_id, type, stem, options]` and is unique. Re-pushing a week is a no-op (rows are only rewritten when a column actually changes), a recycled question only appends to `seen_in_runs`, and a changed explanation updates the existing row instead of adding one.
 - When a re-ingest no longer contains a question, its run is removed from `seen_in_runs`. A question with no runs is retired: hidden from practice but kept for its attempts.
 - One function, `upsertWeek` in `web/lib/ingest.ts`, does all of this in one transaction (a neon-http batch). `just seed` and `POST /api/ingest` both call it.
+- `search` is a weighted tsvector: the stem at weight A, options at B, explanations at C, with each `![](asset:…)` replaced by that figure's transcription where it appears. `upsertWeek` computes it in SQL from the week it is writing, since the transcriptions arrive in the same JSON. It can't be a generated column, which only sees its own row, and a trigger on `questions` would run before the batch writes the week's `assets`. It is one of the columns an ingest may change, so a new transcription or explanation refreshes it and a repeat ingest still touches nothing.
+- Search uses the `english` text-search config rather than `simple`: stemming lets `graphs` find `graph`, and stop words stay out of the index. Identifiers and numbers pass through unchanged and both sides stem alike, so code still matches. Every word of a query must match, and the last one as a prefix, so results show while it's half typed.
 - `attempts.answer` keeps exactly what the student submitted. Answer keys never change after NPTEL releases them, so attempts are graded once, when they're saved.
 
 ### Progress
@@ -247,7 +249,6 @@ Code in `web/progress/`, beside `web/auth/`.
 - **Scheduling.** A miss creates an FSRS card (`fsrs.ts`, ts-fsrs `DefaultScheduler`, no fuzz). Every later answer to that question moves the card on: Good when right, Again when wrong.
 - **Reads.** `queries.ts` caches each learner's progress with `"use cache"`, tagged `progress:<user>`. The cached functions take the user id and stay unexported. The exported readers resolve the session first, so they render inside Suspense.
 - **Study days** are counted in Indian time.
-- `search` is weighted so the stem ranks highest. It can't be a generated column as first planned, because a generated column only sees its own row and asset transcriptions live in `assets`. Decide how to fill it in step 9 (a trigger, or copying transcriptions onto the question at ingest).
 
 ## Stack and hosting
 

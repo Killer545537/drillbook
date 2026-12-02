@@ -7,8 +7,10 @@ import type { Db } from "../db/index.ts";
 import { assets } from "../db/schema/assets.ts";
 import { courseRuns } from "../db/schema/courses.ts";
 import { questions } from "../db/schema/questions.ts";
+import { TS_CONFIG } from "./search.ts";
 
-type QuestionRow = typeof questions.$inferInsert & { contentHash: string };
+// `search` is computed in SQL (searchDocument below).
+type QuestionRow = Omit<typeof questions.$inferInsert, "search"> & { contentHash: string; search: SQL };
 type AssetRow = typeof assets.$inferInsert;
 
 export const contentHash = (courseId: string, q: Question) =>
@@ -25,12 +27,33 @@ const MUTABLE = {
   explanationOfficial: "explanation_official",
   explanationGenerated: "explanation_generated",
   sourcePage: "source_page",
+  // Follows the explanations and the figures' transcriptions, which can change without the content hash changing.
+  search: "search",
 } as const;
 const columns = Object.values(MUTABLE);
 const excluded = sql.raw(`(${columns.map((c) => `excluded.${c}`).join(", ")})`);
 const current = sql.raw(`(${columns.map((c) => `questions.${c}`).join(", ")})`);
 const takeExcluded = Object.fromEntries(Object.entries(MUTABLE).map(([key, c]) => [key, sql.raw(`excluded.${c}`)]));
 const inRun = (run: string): SQL => sql`${run} = any(${questions.seenInRuns})`;
+
+const FIGURE = /!\[[^\]]*\]\(asset:([0-9a-f]{64})\)/gu;
+const config = sql.raw(`'${TS_CONFIG}'`);
+
+const weighted = (text: string, weight: "A" | "B" | "C") => sql`setweight(to_tsvector(${config}, ${text}), ${weight})`;
+
+/** A question's full-text document: each figure is replaced by its transcription, so a diagram's description and a
+ * screenshot's code are searchable where they appear. The stem ranks highest, then options, then explanations. */
+function searchDocument(q: Question, figures: Week["assets"]): SQL {
+  const text = (...mds: (string | null)[]) =>
+    mds
+      .filter((md) => typeof md === "string")
+      .map((md) => md.replaceAll(FIGURE, (_, sha: string) => ` ${figures[sha]?.text ?? ""} `))
+      .join("\n");
+  const stem = weighted(text(q.stem), "A");
+  const options = weighted(text(...(q.options ?? []).map((o) => o.md)), "B");
+  const explanations = weighted(text(q.explanation.official, q.explanation.generated), "C");
+  return sql`${stem} || ${options} || ${explanations}`;
+}
 
 /** Insert new questions; update existing ones only when something changed, so a repeat ingest touches nothing. */
 const upsertQuestions = (db: Db, run: string, rows: QuestionRow[]) =>
@@ -101,6 +124,7 @@ export async function upsertWeek(db: Db, input: unknown) {
     sourcePage: q.sourcePage,
     contentHash: contentHash(courseId, q),
     seenInRuns: [run],
+    search: searchDocument(q, week.assets),
   }));
   const assetRows = assetRowsOf(week);
 
