@@ -13,10 +13,9 @@ const NAV: { segment: string; href: Route; label: string }[] = [
 ];
 
 /** The section links, the current one marked. `segment` is the top-level route segment, or null if unknown. */
-export function NavLinksView({ segment }: { segment: string | null }) {
+export function NavLinksView({ segment, className }: { segment: string | null; className: string }) {
   return (
-    // Below md the links take their own row under the logo, search and avatar.
-    <div className="flex gap-1 text-[15px] font-medium max-md:order-last max-md:w-full">
+    <div className={`gap-1 text-[15px] font-medium ${className}`}>
       {NAV.map((n) => (
         <Link
           key={n.segment}
@@ -33,8 +32,8 @@ export function NavLinksView({ segment }: { segment: string | null }) {
 
 // The app bar lives in the (app) layout, so it reads the current section from the URL. The hook can suspend while
 // a route's params are unknown, so the app bar renders these inside Suspense with the views above as fallbacks.
-export function NavLinks() {
-  return <NavLinksView segment={useSelectedLayoutSegment()} />;
+export function NavLinks({ className }: { className: string }) {
+  return <NavLinksView segment={useSelectedLayoutSegment()} className={className} />;
 }
 
 export function CurrentAccountLink() {
