@@ -68,6 +68,21 @@ async function courseProgressFor(userId: string, courseId: string) {
 /** One course: each question's latest result, answer totals, review due dates and the best mock score. */
 export const courseProgress = (courseId: string) => signedIn((userId) => courseProgressFor(userId, courseId));
 
+async function practisedByCourseFor(userId: string) {
+  "use cache";
+  cacheFor(userId);
+  const rows = await db
+    .select({ courseId: questions.courseId, practised: countDistinct(attempts.questionId) })
+    .from(attempts)
+    .innerJoin(questions, eq(questions.id, attempts.questionId))
+    .where(and(eq(attempts.userId, userId), live))
+    .groupBy(questions.courseId);
+  return Object.fromEntries(rows.map((r) => [r.courseId, r.practised]));
+}
+
+/** How many live questions the learner has answered in each course they've started, by course id. */
+export const practisedByCourse = () => signedIn(practisedByCourseFor);
+
 async function ledgerFor(userId: string) {
   "use cache";
   cacheFor(userId);

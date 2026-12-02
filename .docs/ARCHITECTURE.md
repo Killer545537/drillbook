@@ -169,7 +169,7 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | --- | --- | --- |
 | `/` | Landing | Static |
 | `/sign-in`, `/sign-up` | Sign in, create account | BetterAuth: Google or email and password; redirect to `/courses` when already signed in |
-| `/courses` | Course library | Courses and question counts from Postgres |
+| `/courses` | Course library | Courses and question counts from Postgres; a signed-in learner's practised count per course streams into the cards, the started filter and the progress sort |
 | `/courses/[course]` | Course dashboard | Weeks and question types from Postgres; a signed-in learner's stats, per-question week progress and due count stream in (zeros for a guest) |
 | `/courses/[course]/week/[week]/practice` | Practice | Live; graded in the browser |
 | `/courses/[course]/week/[week]/mock` | Timed mock | Live; the page carries no answers or explanations |

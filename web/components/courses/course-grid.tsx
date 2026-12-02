@@ -1,9 +1,16 @@
 import Link from "next/link";
 
 import { Button, ButtonLink } from "@/components/ui/button.tsx";
+import { Progress } from "@/components/ui/progress.tsx";
 import { GITHUB } from "@/lib/links.ts";
 
-import { type LibraryCourse } from "./library.tsx";
+import { type LibraryCourse, share } from "./library.tsx";
+
+function progressLabel(c: LibraryCourse) {
+  if (c.practised === 0) return "Not started";
+  if (c.practised >= c.questions) return "All practised";
+  return `${c.practised} of ${c.questions} practised`;
+}
 
 export function CourseGrid({ courses }: { courses: LibraryCourse[] }) {
   return (
@@ -18,10 +25,8 @@ export function CourseGrid({ courses }: { courses: LibraryCourse[] }) {
             {c.weeks} weeks · {c.questions} {c.questions === 1 ? "question" : "questions"}
           </div>
           <div className="db-card-foot">
-            <div className="db-progress db-progress-success">
-              <div className="db-progress-fill w-0" />
-            </div>
-            <span className="db-card-progress-label">Not started</span>
+            <Progress value={Math.round(share(c) * 100)} tone="success" />
+            <span className="db-card-progress-label">{progressLabel(c)}</span>
           </div>
         </Link>
       ))}

@@ -8,7 +8,24 @@ import { Input } from "@/components/ui/input.tsx";
 import { CourseGrid, NoResults } from "./course-grid.tsx";
 import { Filters, SortMenu } from "./library-filters.tsx";
 
-export type LibraryCourse = { id: string; title: string; discipline: string; weeks: number; questions: number };
+/** A course card's data; `practised` is how many of its questions the learner has answered (0 for a guest). */
+export type LibraryCourse = {
+  id: string;
+  title: string;
+  discipline: string;
+  weeks: number;
+  questions: number;
+  practised: number;
+};
+
+/** Share of a course's questions answered, 0 to 1. */
+export const share = (c: LibraryCourse) => (c.questions === 0 ? 0 : c.practised / c.questions);
+
+const ORDER: Record<Sort, (a: LibraryCourse, b: LibraryCourse) => number> = {
+  az: (a, b) => a.title.localeCompare(b.title),
+  questions: (a, b) => b.questions - a.questions || a.title.localeCompare(b.title),
+  progress: (a, b) => share(b) - share(a) || a.title.localeCompare(b.title),
+};
 
 export type Sort = "az" | "questions" | "progress";
 
@@ -20,11 +37,10 @@ export function Library({ courses }: { courses: LibraryCourse[] }) {
   const [startedOnly, setStartedOnly] = useState(false);
 
   const q = query.trim().toLowerCase();
-  // ponytail: nobody has progress until attempts are stored (build step 9), so "started" matches no course yet.
   const shown = courses
     .filter((c) => (field === "All" || c.discipline === field) && (weeks === 0 || c.weeks === weeks))
-    .filter((c) => !startedOnly && (q === "" || c.title.toLowerCase().includes(q)))
-    .toSorted((a, b) => (sort === "questions" ? b.questions - a.questions : a.title.localeCompare(b.title)));
+    .filter((c) => (!startedOnly || c.practised > 0) && (q === "" || c.title.toLowerCase().includes(q)))
+    .toSorted(ORDER[sort]);
   const clear = () => {
     setField("All");
     setWeeks(0);
