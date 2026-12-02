@@ -64,7 +64,7 @@ Style is the same on both sides: 120 columns, double quotes, sorted imports.
 - Env vars: listed in `web/.env.example` and validated by t3-env in `web/env.ts`, the only file that reads `process.env`. Import `env` from there everywhere else. A new variable goes in its schema and in `runtimeEnv`. Code that runs outside Next (`drizzle.config.ts`, `web/scripts/`) gets `.env.local` from `node --env-file` in the justfile, and needs every variable set. `DATABASE_URL` points at the Neon dev branch.
 - A learner's progress lives in `web/progress/`: Server Actions that save answers, FSRS scheduling, and per-user cached reads tagged `progress:<user>`. Never write attempts, review state or mock sessions another way.
 - Auth lives in `web/auth/`: `server.ts` (the Better Auth instance and `getSession`), `client.ts` (the browser client), `session.ts` (the TanStack Query session entry the browser shares).
-- Server data is read in Server Components and cached with `"use cache"`; TanStack Query is only for state the browser fetches itself (today, the session). Forms use TanStack Form with a Zod schema.
+- Server data is read in Server Components and cached with `"use cache"`; TanStack Query is only for state the browser fetches itself (the session, and question search through `GET /api/search`). Forms use TanStack Form with a Zod schema.
 - Scripts that Node runs directly (`web/scripts/`) import with `.ts` extensions and relative paths, not `@/`.
 
 ## Schema
