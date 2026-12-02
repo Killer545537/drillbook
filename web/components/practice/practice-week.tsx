@@ -1,3 +1,4 @@
+import { CourseCredit } from "@/components/courses/course-credit.tsx";
 import { courseHref, mockHref } from "@/lib/queries.ts";
 import { gradable, requireWeek, TYPE_LABEL } from "@/lib/week.tsx";
 
@@ -25,12 +26,7 @@ export async function PracticeWeek({ course: courseId, week: weekParam }: { cour
       backHref={courseHref(course.id)}
       backLabel={course.title}
       mockHref={mockHref(course.id, week)}
-      credit={
-        <>
-          Questions from NPTEL&apos;s <a href={course.nptelUrl}>{course.title}</a>, {course.instructor},{" "}
-          {course.institute}. Drillbook is not affiliated with NPTEL.
-        </>
-      }
+      credit={<CourseCredit course={course} />}
     />
   );
 }

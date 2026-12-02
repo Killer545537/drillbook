@@ -1,6 +1,7 @@
 import { type Gradable, grade, type Response } from "@drillbook/schema/grade";
 import { type ReactNode, Suspense } from "react";
 
+import { CourseCredit } from "@/components/courses/course-credit.tsx";
 import { ButtonLink } from "@/components/ui/button.tsx";
 import { courseHref, mockHref } from "@/lib/queries.ts";
 import { responseOf } from "@/lib/responses.ts";
@@ -92,6 +93,9 @@ async function Results({ params, searchParams }: Props) {
           Back to course
         </ButtonLink>
       </div>
+      <p className="m-0 type-caption text-ink-subtle">
+        <CourseCredit course={course} />
+      </p>
     </div>
   );
 }

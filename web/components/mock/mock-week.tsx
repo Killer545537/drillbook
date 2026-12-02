@@ -1,3 +1,4 @@
+import { CourseCredit } from "@/components/courses/course-credit.tsx";
 import { courseHref, mockHref } from "@/lib/queries.ts";
 import { requireWeek } from "@/lib/week.tsx";
 
@@ -14,15 +15,20 @@ export async function MockWeek({ course: courseId, week: weekParam }: { course: 
     options: r.options?.map((o) => ({ key: o.key, md: inline(o.md) })) ?? null,
   }));
   return (
-    <Mock
-      courseId={course.id}
-      week={week}
-      questions={questions}
-      title={`Week ${week} mock test`}
-      heading={`Run week ${week} as an exam.`}
-      backHref={courseHref(course.id)}
-      backLabel={course.title}
-      resultsBase={mockHref(course.id, week)}
-    />
+    <>
+      <Mock
+        courseId={course.id}
+        week={week}
+        questions={questions}
+        title={`Week ${week} mock test`}
+        heading={`Run week ${week} as an exam.`}
+        backHref={courseHref(course.id)}
+        backLabel={course.title}
+        resultsBase={mockHref(course.id, week)}
+      />
+      <p className="m-0 mx-auto w-full max-w-[1280px] px-6 pb-12 type-caption text-ink-subtle">
+        <CourseCredit course={course} />
+      </p>
+    </>
   );
 }
