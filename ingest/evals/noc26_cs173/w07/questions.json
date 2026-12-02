@@ -1,0 +1,297 @@
+{
+  "course": "noc26_cs173",
+  "week": 7,
+  "questions": [
+    {
+      "num": 1,
+      "type": "numeric",
+      "marks": 1,
+      "stem": "Consider the graph $G$ given below.\n\n![](asset:33d0a21eba2e6ddbe94ec3c6be35c717c210a230adb530982183396d3a295e1a)\n\nThe cost of the minimum cost spanning tree for the given graph is\\_\\_.",
+      "options": null,
+      "answer": 12,
+      "explanation": {
+        "official": "Using **Kruskal’s algorithm**, select edges in increasing order of weight:\n\n| Edge | Weight | Action |\n| --- | --- | --- |\n| $a - b$ | 1 | ✓ Select |\n| $a - c$ | 2 | ✓ Select |\n| $e - f$ | 2 | ✓ Select |\n| $b - c$ | 3 | ✗ Reject — forms a cycle |\n| $d - f$ | 3 | ✓ Select |\n| $b - d$ | 4 | ✓ Select |\n\nWe now have $6 - 1 = 5$ edges, so the spanning tree is complete.\n\nMST Cost=1+2+2+3+4=12",
+        "generated": null
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 2,
+      "type": "msq",
+      "marks": 1,
+      "stem": "Which of the following statement(s) is/are true about the spanning tree of a connected graph?",
+      "options": [
+        {
+          "key": "a",
+          "md": "A spanning tree is a connected acyclic graph."
+        },
+        {
+          "key": "b",
+          "md": "A spanning tree for an `n` vertex graph has exactly `n+1` edges."
+        },
+        {
+          "key": "c",
+          "md": "Adding an edge to a spanning tree must create a cycle."
+        },
+        {
+          "key": "d",
+          "md": "In a spanning tree, every pair of nodes is connected by a unique path."
+        }
+      ],
+      "answer": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": {
+        "official": "A spanning tree is connected and acyclic. For $n$ vertices, it contains exactly $n-1$ edges, so (b) is false. Adding any edge to a spanning tree creates a cycle because there is already a unique path between its endpoints. Also, every pair of vertices in a tree is connected by exactly one unique path.",
+        "generated": null
+      },
+      "sourcePage": 3
+    },
+    {
+      "num": 3,
+      "type": "mcq",
+      "marks": 1,
+      "stem": "Let $G = (V, E)$ be an undirected graph having distinct positive edge weights. Let $V$ be partitioned into two non-empty sets $X$ and $Y$. Let $e = (s, t)$ be the minimum cost edge, with $s$ belonging to $X$ and $t$ belonging to $Y$. Which of the following statement(s) is/are true?\n\n1. The edge $e$ must belong to the shortest path from $u$ to $v$, where $u$ belonging to $X$ and $v$ belonging to $Y$.\n2. The edge $e$ must belong to the minimum cost spanning tree of $G$.",
+      "options": [
+        {
+          "key": "a",
+          "md": "Only 1"
+        },
+        {
+          "key": "b",
+          "md": "Only 2"
+        },
+        {
+          "key": "c",
+          "md": "Both 1 and 2"
+        },
+        {
+          "key": "d",
+          "md": "Neither 1 nor 2"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "Statement 1 is false because the minimum-cost edge crossing the cut does not necessarily lie on the shortest path between every $u \\in X$ and $v \\in Y$. A different path may have lower total cost.\n\nStatement 2 is true by the **Cut Property of MSTs**: the minimum-weight edge crossing any cut must belong to the minimum spanning tree. Since all edge weights are distinct, this MST is unique.",
+        "generated": null
+      },
+      "sourcePage": 4
+    },
+    {
+      "num": 4,
+      "type": "msq",
+      "marks": 1,
+      "stem": "Consider the following graph.\n\n![](asset:b5d6a7834b6e313b5ec05e969ce39835ce24edecd45ebafbd9e7d08b481f4b2a)\n\nWhich of the following can be the sequence of edges added, in that order, to create a minimum cost spanning tree using **Kruskal’s algorithm**?",
+      "options": [
+        {
+          "key": "a",
+          "md": "`(1, 2), (1, 4), (2, 3), (3, 5), (4, 6)`"
+        },
+        {
+          "key": "b",
+          "md": "`(1, 2), (1, 4), (3, 4), (3, 5), (3, 6)`"
+        },
+        {
+          "key": "c",
+          "md": "`(1, 2), (2, 3), (3, 4), (3, 5), (4, 6)`"
+        },
+        {
+          "key": "d",
+          "md": "`(1, 2), (1, 4), (1, 3), (3, 6), (3, 5)`"
+        },
+        {
+          "key": "e",
+          "md": "`(1, 2), (1, 4), (2, 3), (4, 6), (3, 5)`"
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "e"
+      ],
+      "explanation": {
+        "official": "In Kruskal’s algorithm, edges must be considered in non-decreasing order of weight, and an edge is added only if it does not form a cycle. Options (a), (b), and (e) follow this rule and produce an MST. Option (c) skips the edge $(1, 4)$ of weight 1 and includes $(3, 4)$ of weight 2, resulting in a higher-cost spanning tree. Option (d) considers the edge $(1, 3)$ of weight 3 before the available edge $(2, 3)$ of weight 2, so it cannot be a Kruskal sequence.",
+        "generated": null
+      },
+      "sourcePage": 5
+    },
+    {
+      "num": 5,
+      "type": "mcq",
+      "marks": 1,
+      "stem": "Consider the following graph\n\n![](asset:1aba50f22ab8da6afb590f5be1a56eb9992790959c721f3345228c3fed757e4f)\n\nWhich of the following is the correct sequence of edges added to the minimum spanning tree when **Prim's algorithm** is applied on this graph with `1` as the source vertex?",
+      "options": [
+        {
+          "key": "a",
+          "md": "`(1, 2), (3, 6), (2, 3), (2, 5), (3, 4)`"
+        },
+        {
+          "key": "b",
+          "md": "`(1, 2), (2, 3), (3, 6), (2, 5), (3, 4)`"
+        },
+        {
+          "key": "c",
+          "md": "`(1, 2), (3, 6), (2, 3), (3, 4), (2, 5)`"
+        },
+        {
+          "key": "d",
+          "md": "`(1, 2), (2, 3), (3, 6), (3, 4), (2, 5)`"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "Starting from vertex 1:\n\n- Select **(1, 2)** with weight 1.\n- From vertices {1, 2}, select **(2, 3)** with weight 2.\n- From {1, 2, 3}, the minimum crossing edge is **(3, 6)** with weight 1.\n- From {1, 2, 3, 6}, the minimum crossing edge is **(2, 5)** with weight 3.\n- Finally, select **(3, 4)** with weight 4.\n\nTherefore, the correct sequence is:\n\n**(1, 2), (2, 3), (3, 6), (2, 5), (3, 4)**\n\nHence, **option (b)** is correct.",
+        "generated": null
+      },
+      "sourcePage": 6
+    },
+    {
+      "num": 6,
+      "type": "mcq",
+      "marks": 1,
+      "stem": "Let *G* be a connected graph with at least 5 vertices and all edges in *G* having distinct weights. Let *T* be a minimum spanning tree of *G*.  Consider the following statements:\n\n1. If *e* is the heaviest edge in a **cycle** in *G*, then *T* must exclude *e*.\n2. If *e* is the lightest edge in  a **cycle** in *G*, then *T* must include *e*.\n3. If $e_3$ and $e_4$ are the third and fourth-smallest edges in *G*, then *T* must include at least one of them.\n\nWhich of the above statement(s) is/are **correct** regarding *G* and *T* ?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Statement 1 only"
+        },
+        {
+          "key": "b",
+          "md": "Statement 3 only"
+        },
+        {
+          "key": "c",
+          "md": "Statements 1 and 2"
+        },
+        {
+          "key": "d",
+          "md": "Statements 1 and 3"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "**Statement 1 is correct.** By the cycle property of MSTs, if an edge is the heaviest edge in a cycle, it cannot belong to the minimum spanning tree. Since all edge weights are distinct, the heaviest edge is uniquely determined.\n\n**Statement 2 is incorrect.** Being the lightest edge in a cycle does not guarantee that the edge must be included in the MST. There may be a cheaper alternative path connecting its endpoints through edges outside that cycle.\n\n**Statement 3 is correct.** Consider the third- and fourth-smallest edges. If the third-smallest edge is excluded, it must create a cycle using earlier edges. With only two edges preceding it, this can only happen when those edges form a path between its endpoints. The fourth-smallest edge then cannot also be excluded using only the preceding edges. Therefore, at least one of the third- or fourth-smallest edges must be included in the MST.\n\nHence, **(d) Statements 1 and 3**.",
+        "generated": null
+      },
+      "sourcePage": 7
+    },
+    {
+      "num": 7,
+      "type": "mcq",
+      "marks": 1,
+      "stem": "Suppose we run Prim's algorithm and Kruskal's algorithm on a graph G and these two algorithms produce minimum-cost spanning trees $T_P$ and $T_K$, respectively.\n\n(I) $T_P$ may be different from $T_K$ if some pair of edges in G have the same weight.\n\n(II) $T_P$ is always the same as $T_K$ if all edges in G have distinct weights.\n\nWhich of the following is true?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Only (I) is correct."
+        },
+        {
+          "key": "b",
+          "md": "Only (II) is correct."
+        },
+        {
+          "key": "c",
+          "md": "Both (I) and (II) are correct."
+        },
+        {
+          "key": "d",
+          "md": "Both (I) and (II) are incorrect."
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "Statement (I) is correct because when some edges have the same weight, the graph may have multiple minimum spanning trees. Prim’s and Kruskal’s algorithms can choose different edges of equal weight and therefore produce different MSTs.\n\nStatement (II) is correct because distinct edge weights guarantee a **unique minimum spanning tree**. Since both Prim’s and Kruskal’s algorithms produce an MST, they must produce the same tree.\n\nTherefore, **both (I) and (II) are correct**.",
+        "generated": null
+      },
+      "sourcePage": 8
+    },
+    {
+      "num": 8,
+      "type": "msq",
+      "marks": 1,
+      "stem": "Consider the following graph where **w1**, **w2**, **w3**, **w4**, and **w5** represent the weights on edges.\n\n![](asset:eaa0136241c28d8845e2535753ff4bc40f00df84f7f1f527c1fcbe7eea041e33)\n\nWhich of the following statement(s) is/are always **true** for the **Minimum Spanning Tree(MST)**?",
+      "options": [
+        {
+          "key": "a",
+          "md": "If all given weights are distinct, then only one unique MST is possible."
+        },
+        {
+          "key": "b",
+          "md": "If w1 and w2 are the same and largest among all weights and other weights are distinct, then only one unique MST is possible."
+        },
+        {
+          "key": "c",
+          "md": "If w1 and w3 are the same and largest among all weights and other weights are distinct, then only one unique MST is possible."
+        },
+        {
+          "key": "d",
+          "md": "If w1 and w4 are the same and smallest among all weights and other weights are distinct, then only one unique MST is possible."
+        }
+      ],
+      "answer": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": {
+        "official": "Statement (a) is correct because if all edge weights are distinct, the graph has a unique MST.\n\nStatement (b) is false. If $w_1$ and $w_2$ are equal and are the largest weights, both are not needed in the MST. The MST can be uniquely determined using the smaller edges, but this is not guaranteed in general.\n\nStatement (c) is correct. $w_1$ and $w_3$ form a cycle $A - B - C - A$. Since they are equal and are the largest weights, neither is required in the MST. The remaining edges uniquely determine the MST.\n\nStatement (d) is correct. $w_1$ and $w_4$ are the equal smallest edges, and both are required because each connects a vertex to the rest of the graph without creating a cycle. The remaining edges are distinct, so the MST is unique.",
+        "generated": null
+      },
+      "sourcePage": 9
+    },
+    {
+      "num": 9,
+      "type": "numeric",
+      "marks": 1,
+      "stem": "**Common Statement for Question 9 and 10**\n\nA new Transport minister has been elected, who always finds new and weird ways to make decisions. Recently, with the revamping of the country's road network, he has asked for a plan for digging up some roads from the network of roads. Each road is a bidirectional road between two cities.\n\nThe plan should be such that the total length of the road dug up should be as high as possible. It should also ensure that after digging up the roads, all cities are still connected with each other (any city can be visited from any other city through roads that are not dug up).\n\nCalculate the maximum length of road that can be dug up following the instruction above.\n\nYou are given an integer `n` represents the number of cities labeled from `0` to `n-1` and `roadNetwork` is a list of road connectivity, your goal is to return the maximum total length of roads that can be dug up.\n\nConsider the following input for the given problem:\n\n```\nn = 7\nroadNetwork = [(0, 1, 10), (0, 2, 18), (1, 2, 6), (1, 4, 20), (2, 3, 70), (4, 5, 10), (4, 6, 10), (5, 6, 5)]\n```\n\nEach value $(u, v, w)$ in the list `roadNetwork` represents a bidirectional road between city $u$ and city $v$ with the length $w$.\n\nThe maximum length of road that can be dug up is\\_\\_.",
+      "options": null,
+      "answer": 28,
+      "explanation": {
+        "official": "Using Kruskal’s algorithm, the MST keeps:\n\n$$(5, 6) = 5, \\quad (1, 2) = 6, \\quad (0, 1) = 10, \\quad (4, 5) = 10, \\quad (1, 4) = 20, \\quad (2, 3) = 70$$\n\nMST cost:\n\n$$5 + 6 + 10 + 10 + 20 + 70 = 121$$\n\nTotal length of all roads:\n\n$$10 + 18 + 6 + 20 + 70 + 10 + 10 + 5 = 149$$\n\nTherefore, the maximum length that can be dug up is:\n\n$$149 - 121 = \\boxed{28}$$\n\nSo the given answer **28 is correct**.",
+        "generated": null
+      },
+      "sourcePage": 11
+    },
+    {
+      "num": 10,
+      "type": "numeric",
+      "marks": 1,
+      "stem": "**Common Statement for Question 9 and 10**\n\nA new Transport minister has been elected, who always finds new and weird ways to make decisions. Recently, with the revamping of the country's road network, he has asked for a plan for digging up some roads from the network of roads. Each road is a bidirectional road between two cities.\n\nThe plan should be such that the total length of the road dug up should be as high as possible. It should also ensure that after digging up the roads, all cities are still connected with each other (any city can be visited from any other city through roads that are not dug up).\n\nCalculate the maximum length of road that can be dug up following the instruction above.\n\nYou are given an integer `n` represents the number of cities labeled from `0` to `n-1` and `roadNetwork` is a list of road connectivity, your goal is to return the maximum total length of roads that can be dug up.\n\nConsider the following input for the given problem:\n\n```\nn = 7\nroadNetwork = [(0, 1, 10), (0, 2, 18), (1, 2, 6), (1, 4, 20), (2, 3, 70), (4, 5, 10), (4, 6, 10), (5, 6, 5)]\n```\n\nEach value $(u, v, w)$ in the list `roadNetwork` represents a bidirectional road between city $u$ and city $v$ with the length $w$.\n\nIn the previous **question 9**, After digging up the maximum length of the road, the total minimum length that remains to connect all cities is\\_\\_.",
+      "options": null,
+      "answer": 121,
+      "explanation": {
+        "official": "Using Kruskal’s algorithm, the selected roads have total length:\n\n$$5 + 6 + 10 + 10 + 20 + 70 = 121$$\n\nTherefore, the total minimum length that remains to keep all cities connected is:",
+        "generated": "The roads that must remain are exactly the minimum spanning tree's: every city stays connected, and any road outside the tree can be dug up. Kruskal’s algorithm on `roadNetwork` keeps $(5, 6)$, $(1, 2)$, $(0, 1)$, $(4, 5)$, $(1, 4)$ and $(2, 3)$; the other road of weight 10, $(4, 6)$, would close the cycle $4-5-6$, and $(0, 2)$ the cycle $0-1-2$. Their total is $5 + 6 + 10 + 10 + 20 + 70 = 121$, the complement of the 28 dug up in question 9 ($149 - 28 = 121$)."
+      },
+      "sourcePage": 12
+    }
+  ],
+  "assets": {
+    "33d0a21eba2e6ddbe94ec3c6be35c717c210a230adb530982183396d3a295e1a": {
+      "kind": "diagram",
+      "text": "An undirected weighted graph on vertices a, b, c, d, e, f with edges a–b (1), a–c (2), b–c (3), b–d (4), b–e (5), c–e (4), d–e (4), d–f (3) and e–f (2).",
+      "w": 1286,
+      "h": 553
+    },
+    "b5d6a7834b6e313b5ec05e969ce39835ce24edecd45ebafbd9e7d08b481f4b2a": {
+      "kind": "diagram",
+      "text": "An undirected weighted graph on vertices 1 to 6 with edges 1–2 (1), 1–4 (1), 1–3 (3), 2–3 (2), 3–4 (2), 2–5 (5), 3–5 (4), 3–6 (4), 4–6 (4) and 5–6 (8).",
+      "w": 824,
+      "h": 427
+    },
+    "1aba50f22ab8da6afb590f5be1a56eb9992790959c721f3345228c3fed757e4f": {
+      "kind": "diagram",
+      "text": "An undirected weighted graph on vertices 1 to 6 with edges 1–2 (1), 1–4 (5), 1–3 (3), 2–3 (2), 3–4 (4), 2–5 (3), 3–5 (6), 3–6 (1), 4–6 (4) and 5–6 (5).",
+      "w": 824,
+      "h": 416
+    },
+    "eaa0136241c28d8845e2535753ff4bc40f00df84f7f1f527c1fcbe7eea041e33": {
+      "kind": "diagram",
+      "text": "An undirected graph on vertices A, B, C, D with edge weights w1 on A–B, w2 on A–C, w3 on B–C, w4 on C–D and w5 on B–D.",
+      "w": 1064,
+      "h": 987
+    }
+  }
+}

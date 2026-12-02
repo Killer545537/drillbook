@@ -6,9 +6,12 @@ import { test } from "node:test";
 import { Week } from "./questions.ts";
 
 const evals = join(import.meta.dirname, "../ingest/evals");
-const files = globSync("*/w*/questions.json", { cwd: evals }).map((f) => join(evals, f));
-const [first] = files;
-if (first === undefined) throw new Error(`no eval files under ${evals}`);
+const files = globSync("*/w*/questions.json", { cwd: evals })
+  .toSorted()
+  .map((f) => join(evals, f));
+// The broken cases below are written against this week's layout, so they use it by name, not whichever eval sorts first.
+const first = join(evals, "noc26_cs173/w01/questions.json");
+if (!files.includes(first)) throw new Error(`missing the base eval ${first}`);
 const load = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 
 for (const file of files)
@@ -17,7 +20,7 @@ for (const file of files)
     assert.ok(result.success, result.error?.message);
   });
 
-// Each case breaks one rule in a copy of the first eval week (Q1 mcq, Q3 numeric, Q7 msq).
+// Each case breaks one rule in a copy of noc26_cs173 Week 1 (Q1 mcq, Q3 numeric, Q7 msq).
 const sha = "a".repeat(64);
 const broken: [string, (w: any) => void][] = [
   [
