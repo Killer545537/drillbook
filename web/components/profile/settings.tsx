@@ -2,8 +2,10 @@
 
 import { useState, useSyncExternalStore } from "react";
 
-import { Button, ButtonLink } from "@/components/ui/button.tsx";
+import { Button } from "@/components/ui/button.tsx";
 import { noSubscribe, parseSettings, type Settings, storedSettings, writeSettings } from "@/lib/settings.ts";
+
+import { AccountSection } from "./account.tsx";
 
 const PACES: [number, string][] = [
   [60, "1:00"],
@@ -27,7 +29,7 @@ export function SettingsTab() {
   };
   return (
     <div className="swap mx-auto flex max-w-[880px] flex-col gap-5">
-      <GuestAccount />
+      <AccountSection />
       <StudyPreferences current={current} set={set} />
       <SaveBar
         dirty={draft !== undefined}
@@ -38,32 +40,6 @@ export function SettingsTab() {
         onSave={save}
       />
     </div>
-  );
-}
-
-function GuestAccount() {
-  return (
-    <section
-      aria-labelledby="s-acc"
-      className="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-line bg-surface p-6"
-    >
-      <div>
-        <h2 id="s-acc" className="m-0 type-title-m text-xl">
-          Account
-        </h2>
-        <div className="type-body-s text-ink-muted">
-          You’re browsing as a guest. Preferences are saved in this browser only.
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <ButtonLink href="/sign-in" variant="secondary" size="sm">
-          Sign in
-        </ButtonLink>
-        <ButtonLink href="/sign-up" variant="primary" size="sm">
-          Create account
-        </ButtonLink>
-      </div>
-    </section>
   );
 }
 
