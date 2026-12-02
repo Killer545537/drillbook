@@ -128,8 +128,8 @@ Build against one hand-written week first, then replace the hand-writing with th
   Built. The checks are tested, and a broken key is flagged with a stand-in solver; the real solve has not run against the API yet.
 - [ ] **8. A second course.** Pick one with a different PDF layout.
   Done when: it ingests with no code changes, only prompt tweaks.
-- [ ] **9. The rest of the site.** Auth, course library and dashboard, mistake ledger with FSRS, timed mocks, search, profile.
-  Status: auth, the library, dashboard progress, the mistake ledger with FSRS and a review session over the questions due today, saved mocks with a mock-tests index, profile stats, and question search (Postgres full-text, from the app bar or ⌘K) are built.
+- [x] **9. The rest of the site.** Auth, course library and dashboard, mistake ledger with FSRS, timed mocks, search, profile.
+  Status: auth, the library, dashboard progress, the mistake ledger with FSRS and a review session over the questions due today, saved mocks with a mock-tests index, profile stats, and question search (Postgres full-text, from the app bar or ⌘K) are built, and Google sign-in is confirmed working.
   Done when: every screen in the design works against real data.
 
 ## Later
