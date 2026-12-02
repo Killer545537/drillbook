@@ -53,7 +53,7 @@ export const attempts = pgTable(
       .notNull()
       .references(() => questions.id),
     mode: attemptMode().notNull(),
-    // Exactly what was submitted, so a corrected key can re-grade it (upsertWeek in lib/ingest.ts).
+    // Exactly what was submitted, not only whether it was right.
     answer: jsonb().$type<Response>().notNull(),
     correct: boolean().notNull(),
     mockSessionId: text().references(() => mockSessions.id, { onDelete: "cascade" }),

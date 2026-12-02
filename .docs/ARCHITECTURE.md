@@ -222,16 +222,16 @@ Built so far: `courses`, `course_runs`, `questions`, `assets`, and BetterAuth's 
 | `assets` | `sha256` (pk), `kind`, `text`, `width`, `height` | Image metadata. The bytes live in R2 at `assets/{sha256}.webp` |
 | `attempts` | `id`, `user_id`, `question_id`, `mode` (practice, review, mock), `answer` (jsonb, raw), `correct`, `mock_session_id`, `created_at` | Keeps the raw answer, not only right or wrong |
 | `review_state` | (`user_id`, `question_id`) pk, `due`, `last_review`, `state`, `reps`, `lapses`, `memory` (jsonb: the rest of the FSRS card) | FSRS-7 card per user and question, made on the first miss; only missed questions are scheduled |
-| `mock_sessions` | `id` (uuid from the action), `user_id`, `course_id`, `week`, `seconds`, `submitted_at`, `score`, `max_score` | One row per submitted mock; the score is a snapshot, not re-graded |
+| `mock_sessions` | `id` (uuid from the action), `user_id`, `course_id`, `week`, `seconds`, `submitted_at`, `score`, `max_score` | One row per submitted mock |
 
 Course requests stay as GitHub issues, so they need no table.
 
 ### Rules the schema enforces
 
-- `content_hash` is the SHA-256 of `[course_id, type, stem, options]` and is unique. Re-pushing a week is a no-op (rows are only rewritten when a column actually changes), a recycled question only appends to `seen_in_runs`, and a corrected key or explanation updates the existing row instead of adding one.
+- `content_hash` is the SHA-256 of `[course_id, type, stem, options]` and is unique. Re-pushing a week is a no-op (rows are only rewritten when a column actually changes), a recycled question only appends to `seen_in_runs`, and a changed explanation updates the existing row instead of adding one.
 - When a re-ingest no longer contains a question, its run is removed from `seen_in_runs`. A question with no runs is retired: hidden from practice but kept for its attempts.
 - One function, `upsertWeek` in `web/lib/ingest.ts`, does all of this in one transaction (a neon-http batch). `just seed` and `POST /api/ingest` both call it.
-- `attempts.answer` keeps exactly what the student submitted. When a re-ingest corrects an answer key, the same transaction re-grades the week's attempts: `grade()` in SQL, as two-way jsonb containment.
+- `attempts.answer` keeps exactly what the student submitted. Answer keys never change after NPTEL releases them, so attempts are graded once, when they're saved.
 
 ### Progress
 

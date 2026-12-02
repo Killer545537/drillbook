@@ -22,7 +22,7 @@ export const questions = pgTable(
     explanationOfficial: text(),
     explanationGenerated: text(),
     sourcePage: integer().notNull(),
-    // sha256 of [courseId, type, stem, options]: a corrected key or explanation updates the row, it doesn't add one.
+    // sha256 of [courseId, type, stem, options]: a re-ingest with a new explanation updates the row, it doesn't add one.
     contentHash: text().notNull().unique(),
     // Runs whose latest ingest of this week included the question. Empty means retired: hidden, kept for attempts.
     seenInRuns: text().array().notNull().default([]),

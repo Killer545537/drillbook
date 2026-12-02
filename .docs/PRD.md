@@ -78,7 +78,7 @@ Search across questions is available from the site.
 
 - **Practice:** feedback is instant. Solutions are public anyway, so answers can be checked in the browser.
 - **Timed mock:** answers are not revealed until submit; the server grades.
-- **Corrected keys:** when NPTEL corrects a key and the week is re-ingested, past attempts on that question are re-graded.
+- **Keys are final:** NPTEL's answer key doesn't change after release, so an attempt is graded once, when it's saved.
 
 ## Rules
 
@@ -98,7 +98,6 @@ Most risks are about the PDFs' inconsistent formatting. The verify stage and you
 | Image matched to the wrong question or option | Wrong content shown | Placeholders in reading order, and the "every image used" check |
 | Crop clips a figure's edge | Missing labels | Pad every bounding box, and check crops during review |
 | Wrong NPTEL answer key | Students learn the wrong answer | The independent-solve check flags disagreements for review |
-| NPTEL corrects a key after release | Old attempts graded wrongly | Raw answers in `attempts`, re-graded on re-ingest |
 | Same course re-runs every semester | Duplicate questions, split history | `content_hash` dedupe, `seen_in_runs` |
 | Generated explanation is wrong | Misleading study material | Labelled "Drillbook explanation", kept apart from the official one, reviewed |
 
