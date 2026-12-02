@@ -1,7 +1,7 @@
-import Link from "next/link";
-
 import { ButtonLink } from "@/components/ui/button.tsx";
 import { Logo } from "@/components/ui/logo.tsx";
+
+import { NavAccount } from "./nav-account.tsx";
 
 export function LandingNav() {
   return (
@@ -26,12 +26,7 @@ export function LandingNav() {
           </a>
         </div>
         <div className="flex items-center gap-2.5">
-          <Link
-            className="px-1.5 py-2.5 text-[15px] font-medium text-ink-muted no-underline hover:text-ink"
-            href="/sign-in"
-          >
-            Sign in
-          </Link>
+          <NavAccount />
           <ButtonLink variant="primary" size="md" className="rounded-md" href="/courses">
             Browse courses
           </ButtonLink>
