@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { Button, ButtonLink } from "@/components/ui/button.tsx";
 import { Progress } from "@/components/ui/progress.tsx";
-import { GITHUB } from "@/lib/links.ts";
+import { NEW_ISSUE } from "@/lib/links.ts";
 
 import { type LibraryCourse, share } from "./library.tsx";
 
@@ -31,7 +31,7 @@ export function CourseGrid({ courses }: { courses: LibraryCourse[] }) {
         </Link>
       ))}
       <a
-        href={GITHUB}
+        href={NEW_ISSUE}
         className="db-card min-h-[200px] justify-center border-[1.5px] border-dashed border-line-strong bg-transparent"
       >
         <span className="font-display text-[19px] font-bold">Can’t find your course?</span>
@@ -61,7 +61,7 @@ export function NoResults({ onClear }: { onClear: () => void }) {
         <Button variant="primary" size="md" className="rounded-md" onClick={onClear}>
           Clear filters
         </Button>
-        <ButtonLink variant="secondary" size="md" className="rounded-md" href={GITHUB}>
+        <ButtonLink variant="secondary" size="md" className="rounded-md" href={NEW_ISSUE}>
           Request a course
         </ButtonLink>
       </div>

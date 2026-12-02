@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { GITHUB } from "@/lib/links.ts";
+import { NEW_ISSUE } from "@/lib/links.ts";
 
 const FAQ = [
   [
@@ -24,8 +24,8 @@ export function Faq() {
           </FaqItem>
         ))}
         <FaqItem question="My course isn’t listed. Can it be added?">
-          Yes. <a href={GITHUB}>Raise an issue on GitHub</a> with the course name and its NPTEL course link, and it can
-          be added to the library.
+          Yes. <a href={NEW_ISSUE}>Raise an issue on GitHub</a> with the course name and its NPTEL course link, and it
+          can be added to the library.
         </FaqItem>
       </div>
     </section>
