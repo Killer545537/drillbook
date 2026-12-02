@@ -11,6 +11,7 @@ export function QuestionHeader({ q, position, total }: { q: PracticeQuestion; po
     <div className="flex flex-wrap items-center justify-between gap-3">
       <span className="type-mono-label text-ink-subtle">
         Question {position} of {total}
+        {q.origin !== undefined && ` · ${q.origin}`}
       </span>
       <div className="flex gap-1.5">
         <span className="db-chip db-chip-tag">{q.typeLabel.toUpperCase()}</span>
@@ -61,9 +62,9 @@ export function Options({ q, a, put }: { q: PracticeQuestion; a: Answer; put: Pu
 export function NumericAnswer({ q, a, put }: { q: PracticeQuestion; a: Answer; put: Put }) {
   const state = a.checked ? (isRight(q, a) ? "border-success bg-success-soft" : "border-danger bg-danger-soft") : "";
   return (
-    <Field id={`num-${q.num}`} label="Your answer" className="max-w-xs">
+    <Field id={`num-${q.id}`} label="Your answer" className="max-w-xs">
       <Input
-        id={`num-${q.num}`}
+        id={`num-${q.id}`}
         className={`h-control-xl border-[1.5px] font-mono text-lg ${state}`}
         type="number"
         step={1}
@@ -111,6 +112,7 @@ export function Footer(props: {
   total: number;
   onMove: (i: number) => void;
   backHref: Route;
+  finishLabel: string;
 }) {
   const { q, a, idx, total, onMove } = props;
   const canCheck = q.type === "numeric" ? a.num.trim() !== "" : a.sel.length > 0;
@@ -151,7 +153,7 @@ export function Footer(props: {
           </Button>
         ) : (
           <ButtonLink href={props.backHref} variant="primary" className="min-h-control-lg px-5.5">
-            Back to course
+            {props.finishLabel}
           </ButtonLink>
         )}
       </div>

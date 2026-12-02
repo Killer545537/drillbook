@@ -16,14 +16,17 @@ import { saveGraded } from "./save.ts";
 // Both actions take input straight from the browser, so they validate it and grade on the server. A guest's call
 // does nothing: guests practise without anything being saved.
 
-const PracticeAnswer = z.object({
+const CheckedAnswer = z.object({
   questionId: z.number().int().positive(),
   response: z.union([z.string().max(16), z.array(z.string().max(16)).max(26), z.number().int()]),
+  // Where it was checked: a week's practice, or a review session over the questions due today.
+  mode: z.enum(["practice", "review"]),
 });
 
-/** Records one checked practice answer for the signed-in learner. Ignores a question that is no longer live. */
-export async function recordPracticeAnswer(input: z.input<typeof PracticeAnswer>) {
-  const { questionId, response } = PracticeAnswer.parse(input);
+/** Records one answer checked in practice or review for the signed-in learner. Ignores a question that is no longer
+ * live. */
+export async function recordAnswer(input: z.input<typeof CheckedAnswer>) {
+  const { questionId, response, mode } = CheckedAnswer.parse(input);
   const userId = await currentUserId();
   if (userId === undefined) return;
   const [q] = await db
@@ -31,7 +34,7 @@ export async function recordPracticeAnswer(input: z.input<typeof PracticeAnswer>
     .from(questions)
     .where(and(eq(questions.id, questionId), live));
   if (q === undefined) return;
-  await saveGraded(userId, [{ questionId, response, correct: grade(gradable(q), response) }]);
+  await saveGraded(userId, [{ questionId, response, correct: grade(gradable(q), response) }], mode);
 }
 
 const MockSubmission = z.object({

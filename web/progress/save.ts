@@ -10,9 +10,12 @@ import { type Graded, reviewRows, upsertReviews } from "./reviews.ts";
 
 type Mock = { courseId: string; week: number; seconds: number; score: number; maxScore: number };
 
-/** Saves graded answers, plus the mock they belong to if any, with the review-state changes they cause, in one
- * transaction (neon-http runs a batch as one). Then refreshes the learner's cached progress. */
-export async function saveGraded(userId: string, graded: Graded[], mock?: Mock) {
+/** Saves graded answers from practice, a review session or a mock (with the mock itself), plus the review-state
+ * changes they cause, in one transaction (neon-http runs a batch as one). Then refreshes the learner's cached
+ * progress. */
+export async function saveGraded(userId: string, graded: Graded[], from: "practice" | "review" | Mock) {
+  const mock = typeof from === "string" ? undefined : from;
+  const mode = typeof from === "string" ? from : ("mock" as const);
   const now = new Date();
   const id = randomUUID();
   const mockSessionId = mock === undefined ? null : id;
@@ -25,7 +28,7 @@ export async function saveGraded(userId: string, graded: Graded[], mock?: Mock) 
             graded.map((g) => ({
               userId,
               questionId: g.questionId,
-              mode: mock === undefined ? ("practice" as const) : ("mock" as const),
+              mode,
               answer: g.response,
               correct: g.correct,
               mockSessionId,

@@ -10,7 +10,11 @@ export type PracticeQuestion = Gradable & {
   options: { key: string; md: ReactNode }[] | null;
   official: ReactNode;
   generated: ReactNode;
+  /** In a review session, where the question comes from ("Course · Week 3 · Q4") and its course's licence credit. */
+  origin?: string;
+  credit?: ReactNode;
 };
+export type Mode = "practice" | "review";
 export type Answer = { sel: string[]; num: string; checked: boolean };
 export type Put = (patch: Partial<Answer>) => void;
 

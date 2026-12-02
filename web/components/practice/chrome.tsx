@@ -4,8 +4,40 @@ import Link from "next/link";
 import { useSession } from "@/auth/session.ts";
 import { Icon } from "@/components/ui/icon.tsx";
 
-/** The focused top bar for study modes: back to the course, the week, the mode switch and week progress. */
+import type { Mode } from "./model.ts";
+
+/** The mode switch: the current mode, and links to the others. A review session spans weeks, so its Practice link
+ * goes to the course library. */
+function ModeSwitch({ mode, mockHref }: { mode: Mode; mockHref: Route }) {
+  const modes = [
+    { label: "Practice", href: mode === "practice" ? undefined : ("/courses" as const) },
+    { label: "Review", href: mode === "review" ? undefined : ("/review" as const) },
+    { label: "Timed", href: mockHref },
+  ];
+  return (
+    <nav aria-label="Mode" className="db-seg">
+      {modes.map((m) =>
+        m.href === undefined ? (
+          <span
+            key={m.label}
+            aria-current="page"
+            className="db-seg-item inline-flex items-center bg-surface text-[13px] text-ink shadow-raised"
+          >
+            {m.label}
+          </span>
+        ) : (
+          <Link key={m.label} href={m.href} className="db-seg-item inline-flex items-center text-[13px] no-underline">
+            {m.label}
+          </Link>
+        ),
+      )}
+    </nav>
+  );
+}
+
+/** The focused top bar for study modes: the way back, the title, the mode switch and progress through the set. */
 export function FocusBar(props: {
+  mode: Mode;
   title: string;
   backHref: Route;
   backLabel: string;
@@ -25,23 +57,10 @@ export function FocusBar(props: {
           <span className="min-[860px]:hidden">Back</span>
         </Link>
         <div className="min-w-[200px] flex-1 text-center type-title-s">{props.title}</div>
-        <nav aria-label="Mode" className="db-seg">
-          <span
-            aria-current="page"
-            className="db-seg-item inline-flex items-center bg-surface text-[13px] text-ink shadow-raised"
-          >
-            Practice
-          </span>
-          <Link href="/review" className="db-seg-item inline-flex items-center text-[13px] no-underline">
-            Review
-          </Link>
-          <Link href={props.mockHref} className="db-seg-item inline-flex items-center text-[13px] no-underline">
-            Timed
-          </Link>
-        </nav>
+        <ModeSwitch mode={props.mode} mockHref={props.mockHref} />
       </div>
       <progress
-        aria-label="Week progress"
+        aria-label={props.mode === "review" ? "Review progress" : "Week progress"}
         value={props.done}
         max={props.total}
         className="block h-1 w-full appearance-none bg-panel [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-panel [&::-webkit-progress-value]:bg-accent [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-300"
