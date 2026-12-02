@@ -4,6 +4,7 @@ questions.json to POST /api/ingest comes with that endpoint (build step 4)."""
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -18,6 +19,14 @@ ENV = ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
 CACHE = "public, max-age=31536000, immutable"
 
 
+def account_id(value: str) -> str:
+    """The 32-character account ID, given either it or the S3 endpoint URL that contains it (both are on the R2 page)."""
+    match = re.fullmatch(r"(?:https://)?([0-9a-f]{32})(?:\.r2\.cloudflarestorage\.com)?/?", value.strip())
+    if match is None:
+        raise SystemExit("R2_ACCOUNT_ID should be the 32-character account ID or the R2 S3 endpoint URL")
+    return match[1]
+
+
 def r2() -> tuple["S3Client", str]:
     """An S3 client for R2 and the bucket name, from the environment (ingest/.env; see .env.example)."""
     missing = [name for name in ENV if not os.environ.get(name)]
@@ -25,7 +34,7 @@ def r2() -> tuple["S3Client", str]:
         raise SystemExit(f"set {', '.join(missing)} in ingest/.env (see ingest/.env.example)")
     client = boto3.client(
         "s3",
-        endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",
+        endpoint_url=f"https://{account_id(os.environ['R2_ACCOUNT_ID'])}.r2.cloudflarestorage.com",
         aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
         aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
         region_name="auto",

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from botocore.exceptions import ClientError
 
-from drill.push import upload_assets
+from drill.push import account_id, upload_assets
 
 
 class FakeR2:
@@ -50,3 +50,11 @@ def test_refuses_an_image_whose_bytes_do_not_match_its_name(tmp_path: Path) -> N
     (tmp_path / "assets" / f"{sha}.webp").write_bytes(b"re-encoded")
     with pytest.raises(SystemExit, match="does not hash to its name"):
         upload_assets(tmp_path, FakeR2(set()), "drillbook")  # ty: ignore[invalid-argument-type]
+
+
+def test_account_id_from_the_id_or_the_endpoint_url() -> None:
+    raw = "0123456789abcdef0123456789abcdef"
+    assert account_id(raw) == raw
+    assert account_id(f"https://{raw}.r2.cloudflarestorage.com") == raw
+    with pytest.raises(SystemExit):
+        account_id("https://example.com")
