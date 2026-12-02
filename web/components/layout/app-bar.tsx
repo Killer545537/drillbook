@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { Icon } from "@/components/ui/icon.tsx";
+import { SearchButton } from "@/components/search/search-button.tsx";
 import { Logo } from "@/components/ui/logo.tsx";
 
 import { AccountLink } from "./account-link.tsx";
@@ -15,17 +15,7 @@ export function AppBar() {
         <Suspense fallback={<NavLinksView segment={null} />}>
           <NavLinks />
         </Suspense>
-        {/* ponytail: question search arrives with Postgres full-text search (build step 9). */}
-        <button
-          type="button"
-          disabled
-          aria-label="Search questions (coming soon)"
-          className="ml-auto hidden h-control-sm flex-[0_1_340px] items-center gap-2.5 rounded-md border border-line bg-surface-sunken px-3 text-sm text-ink-subtle md:flex"
-        >
-          <Icon name="search" />
-          Search questions
-          <span className="ml-auto rounded-[5px] border border-line bg-surface px-1.5 font-mono text-[11px]">⌘K</span>
-        </button>
+        <SearchButton />
         <Suspense fallback={<AccountLink current={false} />}>
           <CurrentAccountLink />
         </Suspense>

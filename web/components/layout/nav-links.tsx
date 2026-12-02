@@ -15,7 +15,8 @@ const NAV: { segment: string; href: Route; label: string }[] = [
 /** The section links, the current one marked. `segment` is the top-level route segment, or null if unknown. */
 export function NavLinksView({ segment }: { segment: string | null }) {
   return (
-    <div className="flex gap-1 text-[15px] font-medium">
+    // Below md the links take their own row under the logo, search and avatar.
+    <div className="flex gap-1 text-[15px] font-medium max-md:order-last max-md:w-full">
       {NAV.map((n) => (
         <Link
           key={n.segment}

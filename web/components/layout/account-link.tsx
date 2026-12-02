@@ -14,7 +14,7 @@ export function AccountLink({ current }: { current: boolean }) {
       href="/profile"
       aria-label={name === undefined ? "Your profile" : `Your profile (${name})`}
       aria-current={current ? "page" : undefined}
-      className="flex size-10 items-center justify-center rounded-full bg-ink font-mono text-[13px] text-surface no-underline aria-[current=page]:shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--accent)] max-md:ml-auto"
+      className="flex size-10 items-center justify-center rounded-full bg-ink font-mono text-[13px] text-surface no-underline aria-[current=page]:shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--accent)]"
     >
       {name?.at(0)?.toUpperCase() ?? "G"}
     </Link>

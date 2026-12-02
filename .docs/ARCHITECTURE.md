@@ -163,6 +163,7 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | Review session | Server Component | Server Action records each attempt and moves its review state on |
 | Timed mock | Server Component (no answers sent) | Server Action grades on submit |
 | Profile and settings | Server Component | Server Action |
+| Question search (app bar, ⌘K) | `GET /api/search`, fetched by TanStack Query in the browser | None |
 
 ### Routes
 
@@ -267,7 +268,7 @@ Every hosted piece fits a free tier at this volume.
 | Site | Next.js App Router on Vercel Hobby | Server Components, Server Actions, tag-based caching |
 | Database | Neon Postgres with Drizzle | Known stack, branching, free tier |
 | Auth | BetterAuth (`web/auth/`) with Google sign-in, plus email and password | Students already have Google accounts; email covers the rest |
-| Client state and forms | TanStack Query (the session, shared by the app bar, forms and sign-out), TanStack Form with Zod | One session cache that sign-in and sign-out update; validation from the same kind of schema as the contract |
+| Client state and forms | TanStack Query (the session, shared by the app bar, forms and sign-out; question search results), TanStack Form with Zod | One session cache that sign-in and sign-out update; validation from the same kind of schema as the contract |
 | Environment | t3-env (`web/env.ts`), with every variable mapped in `runtimeEnv` | Every variable validated once and typed; no other file reads `process.env` |
 | Math and markdown | react-markdown, remark-math, rehype-katex | Rendered on the server |
 | Search | Postgres full-text search | No separate search service |
