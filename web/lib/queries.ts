@@ -140,6 +140,8 @@ export async function searchQuestions(tsQuery: string) {
       week: questions.week,
       num: questions.num,
       headline: sql<string>`ts_headline(${config}, regexp_replace(${questions.stemMd}, ${FIGURE_REF}, '', 'g'), ${query}, ${HEADLINE})`,
+      // For a question that matches only in an option or explanation: a snippet from those instead.
+      rest: sql<string>`ts_headline(${config}, regexp_replace(concat_ws(' ', (select string_agg(o->>'md', ' ') from jsonb_array_elements(${questions.options}) o), ${questions.explanationOfficial}, ${questions.explanationGenerated}), ${FIGURE_REF}, '', 'g'), ${query}, ${HEADLINE})`,
     })
     .from(questions)
     .innerJoin(courses, eq(courses.id, questions.courseId))
@@ -156,7 +158,7 @@ export async function searchQuestions(tsQuery: string) {
     courseTitle: r.courseTitle,
     week: r.week,
     num: r.num,
-    snippet: snippetRuns(r.headline),
+    snippet: snippetRuns(!r.headline.includes(MATCH_START) && r.rest.includes(MATCH_START) ? r.rest : r.headline),
     // Opens the practice week at this question.
     href: route(`${practiceHref(r.courseId, r.week)}?q=${r.num}`),
   }));
