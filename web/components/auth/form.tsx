@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { sessionQuery } from "@/auth/session.ts";
 import { errorId } from "@/components/ui/field.tsx";
 
+import { nextPath } from "./next-path.ts";
+
 type AuthResult = { error: { message?: string } | null };
 
 /** Runs a Better Auth call; on success refreshes the cached session and goes to the library. */
@@ -19,7 +21,7 @@ export function useAuthMutation<T>(call: (values: T) => Promise<AuthResult>) {
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries(sessionQuery);
-      router.push("/courses");
+      router.push(nextPath() ?? "/courses");
       router.refresh();
     },
   });

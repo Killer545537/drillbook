@@ -170,7 +170,7 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | Route | Screen | Data today |
 | --- | --- | --- |
 | `/` | Landing | Static |
-| `/sign-in`, `/sign-up` | Sign in, create account | BetterAuth: Google or email and password; redirect to `/courses` when already signed in |
+| `/sign-in`, `/sign-up` | Sign in, create account | BetterAuth: Google or email and password. Every link to them adds `?next=<the page it was on>` and a successful sign-in goes back there (`safeNext` in `web/lib/route.ts` accepts only same-site paths), else to `/courses`. Already signed in: redirect to `/courses` |
 | `/courses` | Course library | Courses and question counts from Postgres; a signed-in learner's practised count per course streams into the cards, the started filter and the progress sort |
 | `/courses/[course]` | Course dashboard | Weeks and question types from Postgres; a signed-in learner's stats, per-question week progress and due count stream in (zeros for a guest) |
 | `/courses/[course]/week/[week]/practice` | Practice | Live; graded in the browser |

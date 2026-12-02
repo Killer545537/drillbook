@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { Divider } from "./aside.tsx";
+import { AuthLink } from "./auth-link.tsx";
 import { GoogleButton } from "./google-button.tsx";
 import { AuthPanel } from "./panel.tsx";
 import { SignInForm } from "./sign-in-form.tsx";
@@ -12,9 +11,9 @@ export function SignIn() {
       prompt={
         <>
           New to Drillbook?{" "}
-          <Link href="/sign-up" className="font-semibold">
+          <AuthLink to="/sign-up" className="font-semibold">
             Create an account
-          </Link>
+          </AuthLink>
         </>
       }
     >

@@ -2,6 +2,7 @@ import type { Route } from "next";
 import Link from "next/link";
 
 import { useAuthState } from "@/auth/session.ts";
+import { AuthLink } from "@/components/auth/auth-link.tsx";
 import { Icon } from "@/components/ui/icon.tsx";
 
 import type { Mode } from "./model.ts";
@@ -140,8 +141,8 @@ function LedgerNote() {
         </>
       ) : (
         <>
-          <Link href="/sign-in">Sign in</Link> to keep your answers: questions you get wrong then go to your mistake
-          ledger.
+          <AuthLink to="/sign-in">Sign in</AuthLink> to keep your answers: questions you get wrong then go to your
+          mistake ledger.
         </>
       )}
     </p>

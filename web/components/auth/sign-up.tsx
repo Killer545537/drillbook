@@ -1,6 +1,5 @@
-import Link from "next/link";
-
 import { Divider } from "./aside.tsx";
+import { AuthLink } from "./auth-link.tsx";
 import { GoogleButton } from "./google-button.tsx";
 import { AuthPanel } from "./panel.tsx";
 import { SignUpForm } from "./sign-up-form.tsx";
@@ -12,9 +11,9 @@ export function SignUp() {
       prompt={
         <>
           Already have one?{" "}
-          <Link href="/sign-in" className="font-semibold">
+          <AuthLink to="/sign-in" className="font-semibold">
             Sign in
-          </Link>
+          </AuthLink>
         </>
       }
     >

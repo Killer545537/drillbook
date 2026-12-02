@@ -1,8 +1,9 @@
 "use client";
 
 import { useSession } from "@/auth/session.ts";
+import { AuthLink } from "@/components/auth/auth-link.tsx";
 import { SignOutButton } from "@/components/auth/sign-out-button.tsx";
-import { buttonClass, ButtonLink } from "@/components/ui/button.tsx";
+import { buttonClass } from "@/components/ui/button.tsx";
 
 /** The settings tab's account row: who you're signed in as, or the way in for a guest. Study preferences are kept
  * in this browser either way. */
@@ -30,12 +31,12 @@ export function AccountSection() {
         <div className="flex flex-wrap gap-2">
           {user === undefined ? (
             <>
-              <ButtonLink href="/sign-in" variant="secondary" size="sm">
+              <AuthLink to="/sign-in" className={buttonClass({ variant: "secondary", size: "sm" })}>
                 Sign in
-              </ButtonLink>
-              <ButtonLink href="/sign-up" variant="primary" size="sm">
+              </AuthLink>
+              <AuthLink to="/sign-up" className={buttonClass({ variant: "primary", size: "sm" })}>
                 Create account
-              </ButtonLink>
+              </AuthLink>
             </>
           ) : (
             <SignOutButton className={buttonClass({ variant: "secondary", size: "sm" })} />

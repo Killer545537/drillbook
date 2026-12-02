@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
+import { AuthLink } from "@/components/auth/auth-link.tsx";
 import { ButtonLink } from "@/components/ui/button.tsx";
 
 import { Empty } from "./empty.tsx";
@@ -73,8 +73,8 @@ export function Ledger({ items, guest }: { items: LedgerItem[]; guest: boolean }
       </div>
       {guest ? (
         <Empty title="Sign in to keep a ledger">
-          <Link href="/sign-in">Sign in</Link> and the questions you get wrong in practice land here, then come back
-          when they are due.
+          <AuthLink to="/sign-in">Sign in</AuthLink> and the questions you get wrong in practice land here, then come
+          back when they are due.
         </Empty>
       ) : items.length === 0 ? (
         <Empty title="Your ledger is empty">

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
-import { ButtonLink } from "@/components/ui/button.tsx";
+import { AuthLink } from "@/components/auth/auth-link.tsx";
+import { buttonClass } from "@/components/ui/button.tsx";
 
 import { dueQuestions } from "./due-questions.tsx";
 import { EmptyPage } from "./empty.tsx";
@@ -13,9 +14,9 @@ async function LearnerSession() {
     <EmptyPage
       title="Sign in to review"
       action={
-        <ButtonLink href="/sign-in" variant="primary">
+        <AuthLink to="/sign-in" className={buttonClass({ variant: "primary" })}>
           Sign in
-        </ButtonLink>
+        </AuthLink>
       }
     >
       A review session runs the questions you got wrong once they are due. Sign in and your misses in practice and mocks

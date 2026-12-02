@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
 import { getSession } from "@/auth/server.ts";
+import { AuthLink } from "@/components/auth/auth-link.tsx";
 import { SignOutButton } from "@/components/auth/sign-out-button.tsx";
 
 async function SessionHeader() {
@@ -9,7 +9,7 @@ async function SessionHeader() {
   if (user === undefined) {
     return (
       <Header name="Guest" initial="G">
-        Not signed in · <Link href="/sign-in">Sign in</Link> to keep your progress
+        Not signed in · <AuthLink to="/sign-in">Sign in</AuthLink> to keep your progress
       </Header>
     );
   }

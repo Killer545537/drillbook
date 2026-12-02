@@ -11,3 +11,14 @@ export function route(path: string): Route {
   if (!isRoute(path)) throw new Error(`not an absolute path: ${path}`);
   return path;
 }
+
+/** A `next` value from a URL as a same-site path to return to, or undefined. Rejects anything that could leave the
+ * site ("//host", "/\host", a full URL) or loop back into sign-in. */
+export function safeNext(value: string | null): Route | undefined {
+  if (value === null || value.length > 512 || !isRoute(value)) return undefined;
+  if (value.startsWith("//") || value.startsWith("/\\") || /\p{Cc}/u.test(value)) {
+    return undefined;
+  }
+  if (/^\/sign-(in|up)(?:[/?#]|$)/u.test(value)) return undefined;
+  return value;
+}

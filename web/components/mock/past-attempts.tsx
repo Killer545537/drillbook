@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { type ReactNode, Suspense } from "react";
 
+import { AuthLink } from "@/components/auth/auth-link.tsx";
 import { weekMocks } from "@/progress/queries.ts";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -15,7 +15,7 @@ async function LearnerAttempts({ courseId, week }: { courseId: string; week: num
   if (mocks === null) {
     return (
       <Note>
-        <Link href="/sign-in">Sign in</Link> to keep your scores.
+        <AuthLink to="/sign-in">Sign in</AuthLink> to keep your scores.
       </Note>
     );
   }
