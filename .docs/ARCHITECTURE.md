@@ -173,7 +173,7 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 | `/sign-in`, `/sign-up` | Sign in, create account | BetterAuth: Google or email and password. Every link to them adds `?next=<the page it was on>` and a successful sign-in goes back there (`safeNext` in `web/lib/route.ts` accepts only same-site paths), else to `/courses`. Already signed in: redirect to `/courses` |
 | `/courses` | Course library | Courses and question counts from Postgres; a signed-in learner's practised count per course streams into the cards, the started filter and the progress sort |
 | `/courses/[course]` | Course dashboard | Weeks and question types from Postgres; a signed-in learner's stats, per-question week progress and due count stream in (zeros for a guest) |
-| `/courses/[course]/week/[week]/practice` | Practice | Live; graded in the browser |
+| `/courses/[course]/week/[week]/practice` | Practice | Live; graded in the browser. `?q=<number>` opens at that question (search results link there) |
 | `/courses/[course]/week/[week]/mock` | Timed mock | Live; the page carries no answers or explanations |
 | `/courses/[course]/week/[week]/mock/results` | Mock results | Answers arrive in the query string (`q<num>=…`, `t=` seconds) and are graded on the server |
 | `/mock` | Mock tests | Every week with questions, grouped by course; a signed-in learner's best score per week streams in |

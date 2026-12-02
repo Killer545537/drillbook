@@ -157,6 +157,7 @@ export async function searchQuestions(tsQuery: string) {
     week: r.week,
     num: r.num,
     snippet: snippetRuns(r.headline),
-    href: practiceHref(r.courseId, r.week),
+    // Opens the practice week at this question.
+    href: route(`${practiceHref(r.courseId, r.week)}?q=${r.num}`),
   }));
 }

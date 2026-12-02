@@ -1,9 +1,10 @@
 "use client";
 
 import type { Route } from "next";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useState, useSyncExternalStore } from "react";
 
 import { useAuthState } from "@/auth/session.ts";
+import { noSubscribe } from "@/lib/settings.ts";
 import { recordAnswer } from "@/progress/actions.ts";
 
 import { FocusBar, Sidebar } from "./chrome.tsx";
@@ -26,7 +27,21 @@ type Props = {
 
 export function Practice(props: Props) {
   const { questions, mode } = props;
-  const [idx, setIdx] = useState(0);
+  // A week's practice can open at a question: ?q=<number>, as search links. The server render (and a review, whose
+  // numbers repeat across weeks) starts at the first question.
+  const search = useSyncExternalStore(
+    noSubscribe,
+    () => window.location.search,
+    () => "",
+  );
+  const linked =
+    mode === "practice" ? questions.findIndex((qq) => String(qq.num) === new URLSearchParams(search).get("q")) : -1;
+  // A question picked in the page holds until the URL changes (a search result for another question in this week).
+  const [picked, setPicked] = useState<{ search: string; idx: number } | null>(null);
+  const idx = picked?.search === search ? picked.idx : Math.max(linked, 0);
+  const setIdx = (i: number) => {
+    setPicked({ search, idx: i });
+  };
   // Keyed by question id: a review session can hold the same question number from several weeks.
   const [answers, setAnswers] = useState<Record<number, Answer>>({});
   // Only a known guest skips saving; the server ignores a guest's answer anyway, so one checked while the session
