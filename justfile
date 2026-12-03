@@ -50,6 +50,10 @@ db-migrate:
 seed:
     cd web && node --env-file=.env.local scripts/seed.ts
 
+# Run every ingester stage on ingest/data/<course>/w<NN>/solution.pdf, on your Claude subscription (DRILL_LLM=api for an API key)
+ingest course week:
+    cd ingest && DRILL_LLM="${DRILL_LLM:-claude-code}" uv run drill ingest "data/{{course}}/w$(printf %02d {{week}})/solution.pdf" --course {{course}} --week {{week}}
+
 # Push a week: its images to R2, then its questions to the site (settings from ingest/.env)
 push course week:
     cd ingest && uv run --env-file .env drill push --course {{course}} --week {{week}}

@@ -114,7 +114,6 @@ def disagreement(q: Question, answer: list[str]) -> str | None:
 
 
 class Solution(BaseModel):
-    working: str
     answer: list[str]
 
 

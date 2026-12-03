@@ -41,7 +41,7 @@ def fake_llm(monkeypatch: pytest.MonkeyPatch, week: dict) -> list[str]:
         num = int(re.findall(r"^Question (\d+)", content[0]["text"])[0])
         if prompt == "solve":
             answer = key[num]
-            return output(working="…", answer=answer if isinstance(answer, list) else [str(answer)])
+            return output(answer=answer if isinstance(answer, list) else [str(answer)])
         return output(explanation=f"Generated for {num}.")
 
     monkeypatch.setattr(llm, "ask", ask)

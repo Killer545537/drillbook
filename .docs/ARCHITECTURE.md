@@ -148,6 +148,8 @@ A Python command-line tool that turns one PDF into a reviewed `questions.json` +
 
 `llm.py` is the only module that talks to a provider: the Anthropic SDK with structured output (`messages.stream` with a Pydantic `output_format`). The model is `claude-sonnet-5-5`, overridden by `DRILL_MODEL`; the key comes from `ANTHROPIC_API_KEY`. Requests opt into server-side fallback (`fallbacks: "default"`), so a policy decline retries on another model instead of failing the stage.
 
+`DRILL_LLM` picks the backend. `api` (the default) is the SDK call above. `claude-code` runs `claude -p` instead, on the Claude subscription you are signed in to, for when there is no API key: the prompt file replaces Claude Code's system prompt, the Pydantic model's JSON Schema goes to `--json-schema`, and the user turn goes in on stdin as stream-json so images pass unchanged. Each call runs from an empty temporary folder with `--restricted --strict-mcp-config --tools ""`, so no settings, hooks, MCP servers, tools or CLAUDE.md reach it. It has no server-side fallback: a declined call fails the stage. Calls count against the plan's usage limits.
+
 ## Site
 
 A Next.js App Router app on Vercel. Server Components read from Postgres directly, Server Actions handle writes from the UI, and route handlers are used only where an outside caller or a GET request is needed.
