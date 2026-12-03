@@ -119,10 +119,10 @@ Build against one hand-written week first, then replace the hand-writing with th
   Done when: pushing the hand-written week makes it appear on the deployed site, and pushing it again changes nothing.
 - [ ] **5. Extract and assets.** Docling layout, page renders, crops, hashing, kind and transcription.
   Done when: every figure in the week's PDF is cropped cleanly and labelled.
-  Built. Labelling runs through `claude -p` (`just ingest`) and labelled Week 7's four figures; cropping is still checked only on a test PDF and Week 7.
+  Built. `just eval extract` re-runs Weeks 1–9 from their PDFs: 21 figures across Weeks 5–9, cropped without catching nearby text and without duplicates, and labelled through `claude -p`.
 - [ ] **6. Structure.** LLM structuring with placeholders.
   Done when: the output matches your hand-written file for that week.
-  Built. Through `claude -p` on Sonnet 5.5, structuring matches 86 of the 88 eval questions in Weeks 1–9 (type, key, marks, options, figures, stem), the same on a repeat run. The two misses are a duplicated figure crop (Week 5 Q6) and Week 8 Q1, whose PDF accepts either of two keys and is stored with one.
+  Built. Through `claude -p` on Sonnet 5.5, `just eval extract` scores 88 of 88 eval questions in Weeks 1–9 (type, key, marks, options, figure count, stem). Earlier runs scored 83–86: Week 3's follow-up questions sometimes put the earlier question's setup after their own text, and Week 8 Q1's PDF accepts either of two keys.
 - [ ] **7. Verify and enrich.** Deterministic checks, the independent solve, generated explanations.
   Done when: a deliberately broken key is flagged.
   Built. The checks are tested, a broken key is flagged with a stand-in solver, and the real solve runs through `claude -p`: on Weeks 1 and 7 it flags one question (Week 1 Q7, where it disputes the official key).

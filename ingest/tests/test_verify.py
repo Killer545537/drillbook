@@ -102,3 +102,13 @@ def test_enrich_fills_only_thin_explanations_and_keeps_the_key(folder, week, fak
     assert [q.answer for q in out.questions] == [q["answer"] for q in week["questions"]]
     assert [q.explanation.official for q in out.questions] == [q["explanation"]["official"] for q in week["questions"]]
     assert fake_llm == ["explain", "explain"]
+
+
+def test_enrich_drops_figures_no_question_uses(folder, week, fake_llm):
+    used, stray = "a" * 64, "b" * 64
+    figure = {"kind": "diagram", "text": "A graph.", "w": 10, "h": 10}
+    week["assets"] = {used: figure, stray: {**figure, "text": "s 23"}}
+    week["questions"][0]["stem"] += f"\n\n![](asset:{used})"
+    (folder / "structured.json").write_text(json.dumps(week))
+    enrich(folder)
+    assert list(Week.model_validate_json((folder / "questions.json").read_text()).assets) == [used]

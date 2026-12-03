@@ -99,9 +99,9 @@ Numeric questions carry `"options": null` and `"answer": 64`. Asset keys are SHA
 A Python command-line tool that turns one PDF into a reviewed `questions.json` + `assets/` folder, then pushes it. Each stage reads the previous stage's output from disk, so any stage can be re-run alone.
 
 1. **Extract.** Docling finds page layout: text blocks, figure bounding boxes and reading order. PyMuPDF renders each page at 200 DPI. OCR runs only when a page has no text layer.
-   - Each figure is cropped from the page render using its bounding box padded by 6 pt, saved as lossless WebP and keyed by the SHA-256 of those WebP bytes, so the key is also the R2 file's hash.
+   - Each figure is cropped from the page render using its bounding box padded by 6 pt, saved as lossless WebP and keyed by the SHA-256 of those WebP bytes, so the key is also the R2 file's hash. The padding stops short of any line of text closer than that above or below the figure, so a crop never catches a sliver of the caption over it.
    - Crop from the render, never pull embedded images out of the PDF: those are often tiled, masked or CMYK.
-   - With OCR off, Docling drops an image region it finds no text in, such as a screenshot of code. So any raster image placed on the page that no Docling picture covers also becomes a figure: its position comes from the PDF, its pixels still from the render, and its placeholder goes after the last text above it.
+   - With OCR off, Docling drops an image region it finds no text in, such as a screenshot of code. So any raster image placed on the page that no Docling picture covers also becomes a figure: its position comes from the PDF, its pixels still from the render, and its placeholder goes after the last text above it. A raster that mostly contains a Docling picture (a wide screenshot around a diagram) is that picture again, so it is skipped.
 2. **Assets.** A vision model labels each figure's kind (`text`, `diagram`, `mixed`) and transcribes or describes it.
 3. **Structure.** An LLM with structured output receives the page markdown, with `[img:9f2c…]` placeholders in reading order, plus the page render. It returns JSON per question. It only places images by ID and never handles their bytes. This is also what makes a question that spans a page break work.
    - All pages go in one call. The render is the truth when the markdown loses math or symbols, which it often does.
@@ -113,7 +113,7 @@ A Python command-line tool that turns one PDF into a reviewed `questions.json` +
    - Every cropped image is used by some question. An unused image almost always means dropped or mis-assigned content.
    - Questions are numbered 1 to n with no gaps, and the count matches the course's usual count: the most common count among its other weeks in `ingest/data/` and `ingest/evals/`. A course's first week skips this.
    - Then an independent solve: a second LLM call answers each question without seeing the key. Disagreement flags the question, catching both parse errors and wrong NPTEL keys.
-5. **Enrich.** Only where the official explanation is missing or thin (under 120 characters), an LLM writes one into `explanation.generated`. The official key is never changed.
+5. **Enrich.** Only where the official explanation is missing or thin (under 120 characters), an LLM writes one into `explanation.generated`. The official key is never changed. Figures no question uses (flagged by verify) are left out of `questions.json`, so push never uploads them.
 6. **Review.** You open the week's folder and check the flagged questions in `verify.json` against the page renders and crops. At 10 to 15 questions a week this takes a few minutes. To fix one, edit `structured.json` and re-run `verify` and `enrich`.
 7. **Push.** Upload missing images to R2 first, then POST the JSON to `/api/ingest`. That order means the site never points at an image that is not there yet.
    - `ingest/src/drill/push.py` reads `ingest/.env` (template in `ingest/.env.example`: R2 credentials, `SITE_URL`, `INGEST_TOKEN`). It checks each image's bytes still hash to its name, skips keys already in the bucket and sends the rest as `image/webp` with an immutable cache header. Then it POSTs `{ week, source }`, where `source` is the extract stage's PDF hash and parser version (parser version 0 for a week transcribed by hand, with the PDF's hash if the file is in the week folder).
@@ -131,6 +131,7 @@ A Python command-line tool that turns one PDF into a reviewed `questions.json` +
 | `drill ingest <pdf> --course <id> --week <n>` | Copies the PDF into the week's folder, then runs extract through enrich |
 | `drill run --stage <name> --course <id> --week <n>` | Re-runs one stage from cached inputs |
 | `drill push --course <id> --week <n>` (`just push <course> <week>`) | Uploads images, then the JSON |
+| `drill eval [--from structure\|extract]` (`just eval [from]`) | Re-runs every week in `ingest/evals/` in a copy under `ingest/data/eval/` and scores it: type, key, marks, options, figure count and stem text per question. Figure references are masked, so a change to cropping (new hashes) still scores. `structure` reuses the cached extraction; `extract` starts from the PDF |
 
 ### The week's folder
 

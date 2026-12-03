@@ -4,7 +4,7 @@ import io
 import pytest
 from PIL import Image, ImageChops
 
-from drill.extract import DPI, PAD, crop, encode, overlap, place, with_placeholders
+from drill.extract import DPI, PAD, crop, encode, overlap, padded, place, with_placeholders
 
 SHA_A, SHA_B = "a" * 64, "b" * 64
 
@@ -63,3 +63,15 @@ def test_overlap_is_the_share_of_the_first_box_covered():
     assert overlap((0, 0, 10, 10), (0, 0, 10, 10)) == 1
     assert overlap((0, 0, 10, 10), (5, 0, 20, 10)) == 0.5
     assert overlap((0, 0, 10, 10), (20, 20, 30, 30)) == 0
+
+
+def test_padding_stops_short_of_text_just_above_or_below():
+    figure = (46.5, 102.0, 207.0, 320.2)  # Week 5's graph, whose caption line ends at 100.4
+    caption, beside, below = (46.5, 87.1, 177.7, 100.4), (300.0, 90.0, 400.0, 101.0), (60.0, 322.0, 200.0, 335.0)
+    assert padded(figure) == (40.5, 96.0, 213.0, 326.2)
+    assert padded(figure, [caption, beside, below]) == (40.5, 101.4, 213.0, 321.0)
+
+
+def test_a_raster_wrapping_a_picture_overlaps_it_from_both_sides():
+    raster, picture = (46.5, 102.0, 549.8, 363.8), (189.8, 113.4, 427.0, 354.6)  # Week 5 page 10
+    assert overlap(raster, picture) < 0.5 < overlap(picture, raster)
