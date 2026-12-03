@@ -20,7 +20,9 @@ from pydantic import BaseModel
 type Content = BetaContentBlockParam
 type MediaType = Literal["image/png", "image/webp"]
 
-MODEL = os.environ.get("DRILL_MODEL", "claude-sonnet-5-5")
+MODEL = os.environ.get("DRILL_MODEL", "claude-sonnet-5-5")  # the API backend only
+# claude -p is pinned: it draws on the subscription's usage limits, so it never runs a costlier model.
+CLAUDE_CODE_MODEL = "claude-sonnet-5-5"
 BACKEND = os.environ.get("DRILL_LLM", "api")
 PROMPTS = Path(__file__).parent / "prompts"
 MEDIA_TYPES: dict[str, MediaType] = {".png": "image/png", ".webp": "image/webp"}
@@ -47,7 +49,7 @@ def claude_code[T: BaseModel](prompt: str, content: list[Content], output: type[
     command = [
         *("claude", "-p", "--restricted", "--strict-mcp-config", "--tools", "", "--disable-slash-commands"),
         *("--no-session-persistence", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"),
-        *("--model", MODEL, "--system-prompt", (PROMPTS / f"{prompt}.md").read_text()),
+        *("--model", CLAUDE_CODE_MODEL, "--system-prompt", (PROMPTS / f"{prompt}.md").read_text()),
         *("--json-schema", json.dumps(output.model_json_schema())),
     ]
     with tempfile.TemporaryDirectory() as empty:

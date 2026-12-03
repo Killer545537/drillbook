@@ -17,6 +17,7 @@ def fake_run(stdout: str, code: int = 0):
         turn = json.loads(kwargs["input"])
         assert turn["message"]["content"] == [llm.text("Q1")]
         assert command[command.index("--json-schema") + 1] == json.dumps(Answer.model_json_schema())
+        assert command[command.index("--model") + 1] == "claude-sonnet-5-5"
         return subprocess.CompletedProcess(command, code, stdout, "")
 
     return run
@@ -27,6 +28,7 @@ def events(*items: dict[str, Any]) -> str:
 
 
 def test_claude_code_returns_the_structured_output(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(llm, "MODEL", "claude-opus-5-5")  # DRILL_MODEL must not reach claude -p
     out = events({"type": "system", "subtype": "init"}, {"type": "result", "structured_output": {"key": "B"}})
     monkeypatch.setattr(subprocess, "run", fake_run(out))
     assert llm.claude_code("solve", [llm.text("Q1")], Answer) == Answer(key="B")

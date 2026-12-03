@@ -25,6 +25,7 @@ This Next.js version has breaking changes: APIs, conventions and file structure 
 ## Agents
 
 - Never run more than 2 subagents at the same time. Batch larger work (one agent per week, say) two at a time, starting the next only when one finishes.
+- Subagents run on Sonnet 5.5: `.claude/settings.json` sets `CLAUDE_CODE_SUBAGENT_MODEL` with `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, which overrides any model passed per spawn or set in an agent definition. The ingester's `claude -p` calls are pinned to Sonnet 5.5 in `ingest/src/drill/llm.py` too.
 
 ## Commands
 
