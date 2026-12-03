@@ -199,13 +199,15 @@ A Next.js App Router app on Vercel. Server Components read from Postgres directl
 
 ### Caching
 
-Cache Components is on (`cacheComponents` in `web/next.config.ts`), with the React Compiler and typed routes.
+Cache Components and Partial Prefetching are on (`cacheComponents` and `partialPrefetching` in `web/next.config.ts`), with the React Compiler and typed routes. A `<Link>` prefetches its route's App Shell: the static and cached content that doesn't depend on the URL, shared by every link to that route, with session data resolved into it.
 
 - Every course read in `web/lib/queries.ts` is a `"use cache"` function tagged `courses` (anything listing every course) or `course:<id>` (one course), with `cacheLife("days")`. Asset rows are cached for good: their key is the hash of the bytes.
 - Course, practice and mock pages list their params in `generateStaticParams`, so known weeks prerender at build and new ones render on first visit. With an empty database the build fails: Cache Components needs at least one param.
 - Search results are cached the same way: `searchQuestions` in `web/lib/queries.ts` is keyed by the normalized tsquery (so `Graph ` and `graph` share an entry) and tagged `courses`. The route handler itself reads the query string, so it runs per request.
 - After a successful ingest, the route handler calls `revalidateTag` for `courses` and `course:<id>`, so the next page load shows the new week and search finds it. `just seed` runs outside Next and can't revalidate: restart `just dev`, or wait out the day.
-- Request data streams behind `<Suspense>` while the rest of the page stays in the static shell: the session on sign-in, sign-up and profile, and `searchParams` on mock results.
+- Request data streams behind `<Suspense>` while the rest of the page stays in the static shell: the session on sign-in, sign-up and profile, `params` on the course, practice and mock pages (so one App Shell serves every course and week), and `searchParams` on mock results.
+- Components read the signed-in user through `getViewer()` in `web/auth/server.ts`, a `"use cache: private"` function: Partial Prefetching renders session data into the App Shell and cuts off uncached work there, which Better Auth's lookup (a database query, an expiry check against the clock) is. Server Actions call `getSession()` instead, uncached, since they decide what a request may do.
+- Anything that reads the clock to render (what is due today, the study-day grid) calls `await connection()` first, so it runs per request rather than in the prefetched shell.
 - Built hrefs go through `route()` in `web/lib/route.ts`, which types them as `Route` without an unchecked cast.
 
 No websockets are needed.

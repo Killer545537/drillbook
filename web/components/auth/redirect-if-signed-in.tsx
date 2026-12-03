@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { getSession } from "@/auth/server.ts";
+import { getViewer } from "@/auth/server.ts";
 import { safeNext } from "@/lib/route.ts";
 
 type Params = PageProps<"/sign-in">["searchParams"];
 
 async function Redirect({ searchParams }: { searchParams: Params }) {
-  const [session, { next }] = await Promise.all([getSession(), searchParams]);
-  if (session) redirect(safeNext(typeof next === "string" ? next : null) ?? "/courses");
+  const [viewer, { next }] = await Promise.all([getViewer(), searchParams]);
+  if (viewer !== null) redirect(safeNext(typeof next === "string" ? next : null) ?? "/courses");
   return null;
 }
 

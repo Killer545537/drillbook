@@ -10,6 +10,6 @@ export async function generateMetadata({ params }: Props) {
   return weekMetadata("mock", await params);
 }
 
-export default async function MockPage({ params }: Props) {
-  return <MockWeek {...await params} />;
+export default function MockPage({ params }: Props) {
+  return <MockWeek params={params} />;
 }

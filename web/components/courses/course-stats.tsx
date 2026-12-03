@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { Progress } from "@/components/ui/progress.tsx";
@@ -44,6 +45,8 @@ function StatsView(props: {
 
 async function LearnerStats({ course }: { course: CourseDetail }) {
   const progress = await courseProgress(course.id);
+  // The clock is request-time: keep the due count out of the prefetched App Shell.
+  await connection();
   const now = Date.now();
   return (
     <StatsView

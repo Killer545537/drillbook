@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { Progress } from "@/components/ui/progress.tsx";
@@ -149,6 +150,8 @@ function OverviewView({
 async function LearnerOverview() {
   const [stats, courses] = await Promise.all([profileStats(), listCourses()]);
   const totals = new Map(courses.map((c) => [c.id, c.questions]));
+  // Study days count back from the request's today.
+  await connection();
   return <OverviewView stats={stats ?? EMPTY} guest={stats === null} today={Date.now()} totals={totals} />;
 }
 

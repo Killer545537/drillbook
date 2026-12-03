@@ -1,5 +1,6 @@
 import type { Route } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { type ReactNode, Suspense } from "react";
 
 import { Icon, type IconName } from "@/components/ui/icon.tsx";
@@ -40,6 +41,8 @@ function DueBadge({ due }: { due: number }) {
 
 async function LearnerDueBadge({ courseId }: { courseId: string }) {
   const progress = await courseProgress(courseId);
+  // The clock is request-time: keep the due count out of the prefetched App Shell.
+  await connection();
   const now = Date.now();
   return <DueBadge due={progress?.reviews.filter((r) => r.due.getTime() <= now).length ?? 0} />;
 }

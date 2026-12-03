@@ -1,7 +1,7 @@
 import { and, count, countDistinct, desc, eq, max, sql } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
-import { getSession } from "@/auth/server.ts";
+import { getSession, getViewer } from "@/auth/server.ts";
 import { db } from "@/db/index.ts";
 import { courses } from "@/db/schema/courses.ts";
 import { attempts, mockSessions, reviewState } from "@/db/schema/progress.ts";
@@ -20,14 +20,14 @@ function cacheFor(userId: string) {
   cacheTag(progressTag(userId));
 }
 
-/** The signed-in learner's id, or undefined for a guest. */
+/** The signed-in learner's id, or undefined for a guest, read fresh: for the Server Actions that save answers. */
 export async function currentUserId() {
   return (await getSession())?.user.id;
 }
 
 async function signedIn<T>(read: (userId: string) => Promise<T>) {
-  const userId = await currentUserId();
-  return userId === undefined ? null : read(userId);
+  const viewer = await getViewer();
+  return viewer === null ? null : read(viewer.id);
 }
 
 // Study days are counted in Indian time, where NPTEL's learners are.

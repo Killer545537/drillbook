@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { CourseCredit } from "@/components/courses/course-credit.tsx";
 import { courseHref, mockHref } from "@/lib/queries.ts";
 import { requireWeek } from "@/lib/week.tsx";
@@ -6,7 +8,20 @@ import { Mock } from "./mock.tsx";
 import { PastAttempts } from "./past-attempts.tsx";
 
 /** One week as a timed mock test. */
-export async function MockWeek({ course: courseId, week: weekParam }: { course: string; week: string }) {
+type Params = Pick<PageProps<"/courses/[course]/week/[week]/mock">, "params">;
+
+/** The week from the URL. Its params differ per link, so the page streams in behind Suspense and the route's App
+ * Shell stays shareable across every week. */
+export function MockWeek({ params }: Params) {
+  return (
+    <Suspense>
+      <Week params={params} />
+    </Suspense>
+  );
+}
+
+async function Week({ params }: Params) {
+  const { course: courseId, week: weekParam } = await params;
   const { course, rows, md, inline, week } = await requireWeek(courseId, weekParam);
   // Only what's needed to answer: no answers, no explanations, so nothing leaks before submit.
   const questions = rows.map((r) => ({

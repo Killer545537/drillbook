@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { CourseCredit } from "@/components/courses/course-credit.tsx";
 import { courseHref, mockHref, type QuestionRow } from "@/lib/queries.ts";
 import { gradable, type markdownFor, requireWeek, TYPE_LABEL } from "@/lib/week.tsx";
@@ -22,7 +24,20 @@ export function toPracticeQuestion(
 }
 
 /** One week as a practice session: questions rendered on the server, graded in the browser. */
-export async function PracticeWeek({ course: courseId, week: weekParam }: { course: string; week: string }) {
+type Params = Pick<PageProps<"/courses/[course]/week/[week]/practice">, "params">;
+
+/** The week from the URL. Its params differ per link, so the page streams in behind Suspense and the route's App
+ * Shell stays shareable across every week. */
+export function PracticeWeek({ params }: Params) {
+  return (
+    <Suspense>
+      <Week params={params} />
+    </Suspense>
+  );
+}
+
+async function Week({ params }: Params) {
+  const { course: courseId, week: weekParam } = await params;
   const { course, rows, md, inline, week } = await requireWeek(courseId, weekParam);
   return (
     <Practice

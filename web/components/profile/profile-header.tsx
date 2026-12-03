@@ -1,12 +1,12 @@
 import { type ReactNode, Suspense } from "react";
 
-import { getSession } from "@/auth/server.ts";
+import { getViewer } from "@/auth/server.ts";
 import { AuthLink } from "@/components/auth/auth-link.tsx";
 import { SignOutButton } from "@/components/auth/sign-out-button.tsx";
 
 async function SessionHeader() {
-  const user = (await getSession())?.user;
-  if (user === undefined) {
+  const user = await getViewer();
+  if (user === null) {
     return (
       <Header name="Guest" initial="G">
         Not signed in · <AuthLink to="/sign-in">Sign in</AuthLink> to keep your progress

@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+
 import { CourseCredit } from "@/components/courses/course-credit.tsx";
 import { toPracticeQuestion } from "@/components/practice/practice-week.tsx";
 import type { PracticeQuestion } from "@/components/practice/practice.tsx";
@@ -14,6 +16,8 @@ const weekKey = (r: { courseId: string; week: number }) => `${r.courseId}/${r.we
 export async function dueQuestions(): Promise<PracticeQuestion[] | null> {
   const rows = await ledger();
   if (rows === null) return null;
+  // What is due today depends on the request's clock, not the prefetched App Shell's.
+  await connection();
   const now = Date.now();
   const due = rows.filter((r) => isDueToday(r.due, now));
   // Each week once, through the cached week reads practice uses, for the full questions and the course credit.

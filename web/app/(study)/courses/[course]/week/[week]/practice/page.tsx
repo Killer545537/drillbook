@@ -10,6 +10,6 @@ export async function generateMetadata({ params }: Props) {
   return weekMetadata("practice", await params);
 }
 
-export default async function PracticePage({ params }: Props) {
-  return <PracticeWeek {...await params} />;
+export default function PracticePage({ params }: Props) {
+  return <PracticeWeek params={params} />;
 }

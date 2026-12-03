@@ -1,4 +1,5 @@
 import type { Route } from "next";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 
 import { practiceHref } from "@/lib/queries.ts";
@@ -50,6 +51,8 @@ export async function ledgerItems() {
   const rows = await ledger();
   if (rows === null) return { guest: true, items: [] as LedgerItem[] };
   const { inline } = await markdownFor(rows.map((r) => r.stemMd));
+  // Due dates are measured against the request's clock, not the prefetched App Shell's.
+  await connection();
   const now = Date.now();
   const items: LedgerItem[] = rows.map((r) => ({
     id: r.questionId,

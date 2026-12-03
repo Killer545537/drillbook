@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   // Data is cached with "use cache" (lib/queries.ts); request data (session, searchParams) streams behind Suspense.
   cacheComponents: true,
+  partialPrefetching: true,
   logging: {
     browserToTerminal: true,
   },
