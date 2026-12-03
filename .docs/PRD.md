@@ -108,7 +108,7 @@ Build against one hand-written week first, then replace the hand-writing with th
 
 - [ ] **1. Hand-write one week.** One course week's `questions.json` + `assets/`, including an image-only question and an option that is an image.
   Done when: the file covers MCQ, MSQ and numeric, and becomes your first eval case.
-  Status: Week 1 covers MCQ, MSQ and numeric; Week 7 (`ingest/evals/noc26_cs173/w07/`, transcribed from the solution PDF) adds four figures, all in question stems. An image-only question and an option that is an image are still missing.
+  Status: Weeks 1–9 of `noc26_cs173` are evals (Weeks 1 and 7 hand-written, the rest ingested and then reviewed against the PDF), 88 questions covering MCQ, MSQ, numeric and figures in stems and explanations. An image-only question and an option that is an image are still missing.
 - [x] **2. Schema.** The Zod schema in `schema/`, exported as JSON Schema, with Pydantic generated from it.
   Done when: the hand-written file validates on both sides.
 - [x] **3. Database and Practice page.** Drizzle tables, a seed from the hand-written file, the Practice screen reading it.
@@ -122,7 +122,7 @@ Build against one hand-written week first, then replace the hand-writing with th
   Built. Labelling runs through `claude -p` (`just ingest`) and labelled Week 7's four figures; cropping is still checked only on a test PDF and Week 7.
 - [ ] **6. Structure.** LLM structuring with placeholders.
   Done when: the output matches your hand-written file for that week.
-  Built. Through `claude -p` on Sonnet 5.5, Weeks 1 and 7 of `noc26_cs173` match their evals question for question (type, key, marks, options, figures, stem).
+  Built. Through `claude -p` on Sonnet 5.5, structuring matches 86 of the 88 eval questions in Weeks 1–9 (type, key, marks, options, figures, stem), the same on a repeat run. The two misses are a duplicated figure crop (Week 5 Q6) and Week 8 Q1, whose PDF accepts either of two keys and is stored with one.
 - [ ] **7. Verify and enrich.** Deterministic checks, the independent solve, generated explanations.
   Done when: a deliberately broken key is flagged.
   Built. The checks are tested, a broken key is flagged with a stand-in solver, and the real solve runs through `claude -p`: on Weeks 1 and 7 it flags one question (Week 1 Q7, where it disputes the official key).
