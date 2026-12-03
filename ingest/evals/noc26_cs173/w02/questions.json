@@ -1,0 +1,314 @@
+{
+  "course": "noc26_cs173",
+  "week": 2,
+  "questions": [
+    {
+      "num": 1,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "**Common Statement for Question 1 & 2**\n\nConsider the following `TroubleSort` algorithm.\n\n```\nTroubleSort(L): // L is a 0-indexed list of integers\n    let done = false\n    while not done:\n        done = true\n        for i = 0; i < len(L) - 2; i++:\n            if L[i] > L[i+2]:\n                done = false\n                swap(L[i], L[i+2])\n    return L\n```\n\nConsider the input list `[7, 8, 5, 6, 3, 4, 1, 2]` for `Troublesort` algorithm. How many times will the swap operation be performed between `L[i]` and `L[i+2]`?",
+      "options": null,
+      "answer": 12,
+      "explanation": {
+        "official": "In `TroubleSort`, elements are compared only with the element **two positions ahead**, so the algorithm effectively sorts the **even-indexed** and **odd-indexed** elements separately.\n\nFor the input:\n\n```\n[7, 8, 5, 6, 3, 4, 1, 2]\n```\n\n- Even-indexed elements: `[7, 5, 3, 1]` → sorted to `[1, 3, 5, 7]`\n- Odd-indexed elements: `[8, 6, 4, 2]` → sorted to `[2, 4, 6, 8]`\n\nThe swaps required are:\n\n- Even-indexed sequence: 3+2+1=6 swaps\n- Odd-indexed sequence: 3+2+1=6 swaps\n\nTherefore, the total number of swap operations is:\n\n$6+6=12$",
+        "generated": null
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 2,
+      "type": "msq",
+      "marks": 1.0,
+      "stem": "**Common Statement for Question 1 & 2**\n\nConsider the following `TroubleSort` algorithm.\n\n```\nTroubleSort(L): // L is a 0-indexed list of integers\n    let done = false\n    while not done:\n        done = true\n        for i = 0; i < len(L) - 2; i++:\n            if L[i] > L[i+2]:\n                done = false\n                swap(L[i], L[i+2])\n    return L\n```\n\nFor which of the following input lists, the `TroubleSort` algorithm will return a sorted list?",
+      "options": [
+        {
+          "key": "a",
+          "md": "[5, 2, 1, 6, 3, 4, 7, 8]"
+        },
+        {
+          "key": "b",
+          "md": "[9, 7, 6, 5, 4, 3, 2, 1]"
+        },
+        {
+          "key": "c",
+          "md": "[3, 2, 1, 6, 5, 4, 7, 8]"
+        },
+        {
+          "key": "d",
+          "md": "[3, 6, 1, 2, 7, 4, 5, 8]"
+        },
+        {
+          "key": "e",
+          "md": "[5, 2, 1, 7, 3, 4, 8, 6]"
+        }
+      ],
+      "answer": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": {
+        "official": "`TroubleSort` compares elements that are **two positions apart**. Therefore, it effectively sorts the elements at **even indices** and **odd indices** separately. The final list is sorted only if these two sorted sequences are correctly interleaved.\n\n- **(a)** Even indices: `[5, 1, 3, 7]` → `[1, 3, 5, 7]`\n  Odd indices: `[2, 6, 4, 8]` → `[2, 4, 6, 8]`\n  Final list: `[1, 2, 3, 4, 5, 6, 7, 8]` → **Sorted**\n- **(b)** Even indices: `[9, 6, 4, 2]` → `[2, 4, 6, 9]`\n  Odd indices: `[7, 5, 3, 1]` → `[1, 3, 5, 7]`\n  Final list starts with `[2, 1, ...]` → **Not sorted**\n- **(c)** Even indices: `[3, 1, 5, 7]` → `[1, 3, 5, 7]`\n  Odd indices: `[2, 6, 4, 8]` → `[2, 4, 6, 8]`\n  Final list: `[1, 2, 3, 4, 5, 6, 7, 8]` → **Sorted**\n- **(d)** Even indices: `[3, 1, 7, 5]` → `[1, 3, 5, 7]`\n  Odd indices: `[6, 2, 4, 8]` → `[2, 4, 6, 8]`\n  Final list: `[1, 2, 3, 4, 5, 6, 7, 8]` → **Sorted**\n- **(e)** Even indices: `[5, 1, 3, 8]` → `[1, 3, 5, 8]`\n  Odd indices: `[2, 7, 4, 6]` → `[2, 4, 6, 7]`\n  Final list: `[1, 2, 3, 4, 5, 6, 8, 7]` → **Not sorted**\n\nTherefore, the correct answers are:\n\n**(a), (c), (d)**.",
+        "generated": null
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 3,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following algorithm to sort the input array:\n\n```\nSort(array)\n    n = length(array)\n    for i = 0 to n-1\n        minIndex = i\n        for j = i+1 to n\n            if array[j] < array[minIndex]\n                minIndex = j\n            end if\n        end for\n        if i != minIndex\n            swap(array[i], array[minIndex]) //Swap operation\n    end for\n```\n\nTo sort the input array `array = [6, 5, 4, 3, 2, 1]` , how many times will the swap operation be performed by the given algorithm?",
+      "options": [
+        {
+          "key": "a",
+          "md": "3"
+        },
+        {
+          "key": "b",
+          "md": "4"
+        },
+        {
+          "key": "c",
+          "md": "5"
+        },
+        {
+          "key": "d",
+          "md": "6"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "The algorithm is a form of **Selection Sort**. In each iteration, it finds the smallest element in the unsorted portion and swaps it with the element at the current position.\n\nFor `[6, 5, 4, 3, 2, 1]`:\n\n- First iteration: swap `6` and `1` → `[1, 5, 4, 3, 2, 6]` → 1 swap\n- Second iteration: swap `5` and `2` → `[1, 2, 4, 3, 5, 6]` → 2 swaps\n- Third iteration: swap `4` and `3` → `[1, 2, 3, 4, 5, 6]` → 3 swaps\n- Remaining elements are already in their correct positions, so no more swaps are needed.\n\nTherefore, the swap operation is performed **3 times**.",
+        "generated": null
+      },
+      "sourcePage": 4
+    },
+    {
+      "num": 4,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "**Common Statement for Question 4 & 5**\n\nConsider the following algorithm to sort the input array:\n\n```\nSort(array)\n    for i = 1 to length(array) - 1\n        key = array[i]\n        j = i - 1\n        while (j >= 0 and array[j] > key)\n            array[j + 1] = array[j]\n            j = j - 1\n        end while\n        array[j + 1] = key\n    end for\n```\n\nTo sort the input array `array  = [6, 3, 4, 1, 2, 5]`, How many times will the `while` condition evaluate to **true** in the given algorithm?",
+      "options": [
+        {
+          "key": "a",
+          "md": "4"
+        },
+        {
+          "key": "b",
+          "md": "6"
+        },
+        {
+          "key": "c",
+          "md": "9"
+        },
+        {
+          "key": "d",
+          "md": "10"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "The given algorithm is **Insertion Sort**. The `while` condition is true whenever an element in the sorted portion is greater than the current `key`.\n\nFor `array = [6, 3, 4, 1, 2, 5]`:\n\n- Insert `3`: `6 > 3` → **1 true**\n- Insert `4`: `6 > 4` → **1 true**\n- Insert `1`: `6 > 1`, `4 > 1`, `3 > 1` → **3 true**\n- Insert `2`: `6 > 2`, `4 > 2`, `3 > 2` → **3 true**\n- Insert `5`: `6 > 5` → **1 true**\n\nTotal:\n\n**1 + 1 + 3 + 3 + 1 = 9**\n\nTherefore, the `while` condition evaluates to **true 9 times**.",
+        "generated": null
+      },
+      "sourcePage": 5
+    },
+    {
+      "num": 5,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "**Common Statement for Question 4 & 5**\n\nConsider the following algorithm to sort the input array:\n\n```\nSort(array)\n    for i = 1 to length(array) - 1\n        key = array[i]\n        j = i - 1\n        while (j >= 0 and array[j] > key)\n            array[j + 1] = array[j]\n            j = j - 1\n        end while\n        array[j + 1] = key\n    end for\n```\n\nFor an input array of size `n`, what are the possible minimum and maximum number of occurrences when the `while` condition evaluates to **true** in the given algorithm to sort the array?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Minimum: $0$,  Maximum: $n(n+1)/2$"
+        },
+        {
+          "key": "b",
+          "md": "Minimum: $n-1$,  Maximum: $n(n+1)/2$"
+        },
+        {
+          "key": "c",
+          "md": "Minimum: $0$,  Maximum: $n(n-1)/2$"
+        },
+        {
+          "key": "d",
+          "md": "Minimum: $n-1$,  Maximum: $n(n-1)/2$"
+        },
+        {
+          "key": "e",
+          "md": "Minimum: $0$,  Maximum: $n^2$"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "The given algorithm is **Insertion Sort**. The `while` condition becomes true whenever an element in the already-sorted portion is greater than the current `key`.\n\n- **Minimum:** If the array is already sorted, the condition is never true. Therefore, the minimum number of true evaluations is **0**.\n- **Maximum:** If the array is in reverse order, the `key` at position i must be compared with and moved past all i previous elements. Thus, the number of true evaluations is:\n\n  `1 + 2 + 3 + ... + (n-1)`\n\n  This equals **n(n-1)/2**.\n\nTherefore:\n\n**Minimum = 0**\n**Maximum = n(n-1)/2**",
+        "generated": null
+      },
+      "sourcePage": 6
+    },
+    {
+      "num": 6,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "Consider the following algorithm for search:\n\n```\nSearch(array, target)\n    left = 0\n    right = length(array) - 1\n\n    while (left <= right)\n        mid = (left + right)/2  // returns integer part\n\n        if array[mid] == target\n            return mid  // Target found at index mid\n        else if array[mid] < target\n            left = mid + 1\n        else\n            right = mid - 1\n\n    return -1  // Target not found in the array\n```\n\nGiven the following sorted array:\n\n[16, 53, 59, 81, 94, 99, 121, 150, 162, 170]\n\nIf we use given algorithm to search for element `105` in the given array, then how many times will the `while` condition evaluate to **true** in the given algorithm?",
+      "options": null,
+      "answer": 4,
+      "explanation": {
+        "official": "The algorithm is **Binary Search**. We count how many times the `while (left <= right)` condition is **true**, including the final iteration where the search range becomes empty afterward.\n\nFor target `105`:\n\n1. `left = 0`, `right = 9`, `mid = 4` → `array[4] = 94`\n   `94 < 105` → search right half.\n2. `left = 5`, `right = 9`, `mid = 7` → `array[7] = 150`\n   `150 > 105` → search left half.\n3. `left = 5`, `right = 6`, `mid = 5` → `array[5] = 99`\n   `99 < 105` → search right half.\n4. `left = 6`, `right = 6`, `mid = 6` → `array[6] = 121`\n   `121 > 105` → `right = 5`.\n\nNow `left = 6` and `right = 5`, so the condition `left <= right` becomes false and the loop terminates.\n\nTherefore, the `while` condition evaluates to **true 4 times**.",
+        "generated": null
+      },
+      "sourcePage": 7
+    },
+    {
+      "num": 7,
+      "type": "msq",
+      "marks": 1.0,
+      "stem": "**Unimodal Array:** An Array `A[0 . . . n-1]` of distinct elements is *unimodal* if it consists of a decreasing sequence followed by an increasing sequence. More precisely, there is an index `m ∈ 1, 2, . . . , n-2` such that:\n\n- `A[i] > A[i + 1]` for all `0 <= i < m`, and\n- `A[i] < A[i + 1]` for all `m <= i < n-1`.\n\nSuppose the middle element of an unimodal array is `x`, and the elements to the left and right of `x` are `p` and `q`, respectively. Which of the following facts must be used to find the minimum element in $O(log\\ n)$ time?",
+      "options": [
+        {
+          "key": "a",
+          "md": "If `p > x < q`, then `x` is the minimum in the array."
+        },
+        {
+          "key": "b",
+          "md": "If `p < x < q`, then the minimum element is in the left half of the array."
+        },
+        {
+          "key": "c",
+          "md": "If `p < x < q`, then the minimum element is in the right half of the array."
+        },
+        {
+          "key": "d",
+          "md": "If `p > x > q`, then the minimum element is in the left half of the array."
+        },
+        {
+          "key": "e",
+          "md": "If `p > x > q`, then the minimum element is in the right half of the array."
+        }
+      ],
+      "answer": [
+        "a",
+        "b",
+        "e"
+      ],
+      "explanation": {
+        "official": "To find the minimum element of a unimodal array in O(log n), we compare the middle element `x` with its neighbors `p` and `q`. These comparisons tell us whether the middle lies on the decreasing or increasing side of the array.\n\n- **(a)** `p > x < q` — **Correct:**\n  `x` is smaller than both neighbors. Since the array decreases before the minimum and increases after it, `x` must be the **minimum element**.\n- **(b)** `p < x < q` — **Correct:**\n  Both sides are increasing around `x`. Therefore, `x` lies on the increasing part, so the minimum must be **to the left** of `x`.\n- **(c)** `p < x < q` — **Incorrect:**\n  This is the same condition as (b), and the minimum is not guaranteed to be on the right.\n- **(d)** `p > x > q` — **Incorrect:**\n  Here, the sequence is decreasing from `p` through `x` toward `q`, so the minimum is **not guaranteed to be in the left half**.\n- **(e)** `p > x > q` — **Correct:**\n  Since the sequence is still decreasing from `p` to `q`, the minimum lies **to the right**.",
+        "generated": null
+      },
+      "sourcePage": 9
+    },
+    {
+      "num": 8,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider a list `L` of `n` sorted numbers that are circularly shifted `k` positions to the right.\n\nFor example, `[-1,0,3,4,9,12]` is a sorted list.\n\n`[9,12,-1,0,3,4]` : circularly shifted `2` positions to the right.\n\n`[3,4,9,12,-1,0]` : circularly shifted `4` positions to the right.\n\nWhat will be the complexity of the **most efficient algorithm** to search for the smallest element in `L` for the two cases listed below?\n\nI. Value of `k` is not known.\n\nII. Value of `k` is known.",
+      "options": [
+        {
+          "key": "a",
+          "md": "I. $O(n)$, II. $O(1)$"
+        },
+        {
+          "key": "b",
+          "md": "I. $O(\\log n)$, II. $O(\\log n)$"
+        },
+        {
+          "key": "c",
+          "md": "I. $O(n)$, II. $O(\\log n)$"
+        },
+        {
+          "key": "d",
+          "md": "I. $O(\\log n)$, II. $O(1)$"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "A circularly shifted sorted array has its smallest element at the **shift point**.\n\n- **Case I: `k` is unknown — O(log n)**\n  Since the original array is sorted, we can use a **binary-search-based approach** to locate the point where the order breaks. This finds the smallest element in O(log n) time.\n- **Case II: `k` is known — O(1)**\n  If `k` is known, we can directly calculate the index of the smallest element. For a right shift by `k` positions, the smallest element moves to index `k` (for `k > 0`). Therefore, no searching is required.\n\nHence:\n\n**Correct Answer: (d) I. O(log n), II. O(1)**.",
+        "generated": null
+      },
+      "sourcePage": 10
+    },
+    {
+      "num": 9,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Let `M` be an `n × m` integer matrix in which the entries of each row are sorted in increasing order (from left to right) and the entries in each column are also sorted in increasing order (from top to bottom) and the first element of each row is greater than the last element of the previous row. What will the asymptotic complexity of an efficient algorithm (based on the binary search) be to find if any integer `x` is present in the matrix `M` or not?",
+      "options": [
+        {
+          "key": "a",
+          "md": "$O(m + n)$"
+        },
+        {
+          "key": "b",
+          "md": "$O(log\\ m * log\\ n)$"
+        },
+        {
+          "key": "c",
+          "md": "$O(log\\ m + log\\ n)$"
+        },
+        {
+          "key": "d",
+          "md": "$O(n\\ log\\ m + m\\ log\\ n)$"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "Since every row and every column is sorted, and the **first element of each row is greater than the last element of the previous row**, the matrix can be searched efficiently using binary search.\n\n- First, use binary search to identify the possible row containing `x`. This takes **O(log n)** time.\n- Then, use binary search within that row to determine whether `x` is present. This takes **O(log m)** time.\n\nTherefore, the total complexity is:\n\n**O(log n + log m)**",
+        "generated": null
+      },
+      "sourcePage": 11
+    },
+    {
+      "num": 10,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "You have a deck of shuffled cards with positive integer values. There are 2 sub-ordinate below you and two sub-ordinate below them, and it goes on.\n\n- The job of the sub-ordinate is to split the deck of cards that they received and give it to two sub-ordinate of them. If they receive a deck of cards from their subordinates, they merge it in ascending order and give it their higher level.\n- If a subordinate received only two cards, then he/she himself/herself arranges them in ascending order and gives them back to the superior.\n- If a subordinate received only one card, then he/she will give back that to the superior.\n\nIf the deck of card's values are `[10, 33, 45, 67, 92, 100, 5, 99, 105]` then how many people (including you) are required to sort these cards?",
+      "options": null,
+      "answer": 9,
+      "explanation": {
+        "official": "This process forms a **binary tree**, where each person splits the received deck into two smaller parts. The cards are divided until each subordinate receives either one or two cards.\n\nThere are **9 cards**, so we can split them as follows:\n\n- You receive all **9 cards**.\n- You divide them into two groups, for example **4 and 5** → 2 subordinates.\n- The group of 4 requires **2 more people**, and the group of 5 requires **3 more people**.\n- The process continues until every group contains at most 2 cards.\n\nThe resulting binary splitting structure requires:\n\n- **1 person (you)**\n- **8 subordinates**\n\nTherefore, the total number of people required is:\n\n**1 + 8 = 9**",
+        "generated": null
+      },
+      "sourcePage": 12
+    },
+    {
+      "num": 11,
+      "type": "msq",
+      "marks": 1.0,
+      "stem": "Consider the `Magic Ship` problem discussed in Video Lecture.\n\nWhich of the following weather forecast string s, the ship will reach at the point (x2, y2) = (3, 2)  from the start point (x1, y1) = (0, 0)?",
+      "options": [
+        {
+          "key": "a",
+          "md": "`ULUULUL`"
+        },
+        {
+          "key": "b",
+          "md": "`RDRRDDR`"
+        },
+        {
+          "key": "c",
+          "md": "`RLUDDDR`"
+        },
+        {
+          "key": "d",
+          "md": "`DUUUUUL`"
+        },
+        {
+          "key": "e",
+          "md": "`DLLLDDD`"
+        }
+      ],
+      "answer": [
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": {
+        "official": "In the **Magic Ship** problem, the ship is affected by the weather forecast and can additionally move **one unit per day** in any direction. Therefore, after all forecasted moves, we check whether the remaining Manhattan distance to the target is at most the number of days available.\n\nThe forecast has **7 days**, and the target is `(3, 2)`.\n\n- **(a)** `ULUULUL` → Weather displacement is `(-2, 5)`.\n  Distance to `(3, 2)` is `|3 - (-2)| + |2 - 5| = 5 + 3 = 8`.\n  Since `8 > 7`, the ship cannot reach the target. ❌\n- **(b)** `RDRRDDR` → Weather displacement is `(4, -3)`.\n  Distance is `|3 - 4| + |2 - (-3)| = 1 + 5 = 6`.\n  Since `6 <= 7`, the ship can reach the target. ✅\n- **(c)** `RLUDDDR` → Weather displacement is `(1, -2)`.\n  Distance is `|3 - 1| + |2 - (-2)| = 2 + 4 = 6`.\n  Since `6 <= 7`, the ship can reach the target. ✅\n- **(d)** `DUUUUUL` → Weather displacement is `(-1, 5)`.\n  Distance is `|3 - (-1)| + |2 - 5| = 4 + 3 = 7`.\n  Since `7 <= 7`, the ship can reach the target. ✅\n- **(e)** `DLLLDDD` → Weather displacement is `(-3, -5)`.\n  Distance is `|3 - (-3)| + |2 - (-5)| = 6 + 7 = 13`.\n  Since `13 > 7`, the ship cannot reach the target. ❌\n\nTherefore, the weather forecasts for which the ship can reach `(3, 2)` are:\n\n**Correct Answer: (b), (c), (d)**.",
+        "generated": null
+      },
+      "sourcePage": 13
+    }
+  ],
+  "assets": {}
+}

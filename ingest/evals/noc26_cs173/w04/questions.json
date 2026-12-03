@@ -1,0 +1,243 @@
+{
+  "course": "noc26_cs173",
+  "week": 4,
+  "questions": [
+    {
+      "num": 1,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "In the DSU algorithm, what does the `union` operation do?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Merges two disjoint sets into one"
+        },
+        {
+          "key": "b",
+          "md": "Finds the representative element of a set"
+        },
+        {
+          "key": "c",
+          "md": "Checks if two elements belong to the same set"
+        },
+        {
+          "key": "d",
+          "md": "Breaks a set into individual elements"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "**Union Operation:** In a Disjoint Set Union (DSU / Union-Find) data structure, the `union(x, y)` operation combines or merges the two separate sets containing elements $x$ and $y$ into a single set (typically by linking the root of one set's tree to the root of the other).\n\n**Why other options correspond to different operations:**\n\n- **(b)** Finding the representative element (or root) of a set is performed by the `find(x)` operation.\n- **(c)** Checking if two elements belong to the same set is done by comparing their representatives: `find(x) == find(y)`.\n- **(d)** DSU does not support breaking a set back into individual components (it is an incremental connectivity structure).",
+        "generated": null
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 2,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "What is the purpose of the `find` operation in the DSU algorithm?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Checks if an element is present in the set"
+        },
+        {
+          "key": "b",
+          "md": "Retrieves the representative element of a set"
+        },
+        {
+          "key": "c",
+          "md": "Adds a new element to the set"
+        },
+        {
+          "key": "d",
+          "md": "Removes an element from the set"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "**Find Operation:** In Disjoint Set Union (DSU / Union-Find), the primary purpose of `find(x)` is to trace up the parent pointers to return the canonical representative (or root element) of the disjoint set containing element $x$. This representative serves as the unique identifier for the set, allowing the algorithm to verify whether two elements belong to the same component by checking if `find(a) == find(b)`.\n\n**Why other options are incorrect:**\n\n- **(a)** Checking if an element exists in a set is typical of a hash set (`lookup`/`contains`), whereas in classic DSU, all elements are already partitioned across the sets from initialization.\n- **(c)** Introducing a new element into its own isolated set is handled by the `makeSet(x)` initialization operation.\n- **(d)** Standard DSU is strictly an incremental connectivity data structure and does not support removing or deleting individual elements from a set.",
+        "generated": null
+      },
+      "sourcePage": 3
+    },
+    {
+      "num": 3,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "In a social network, people are connected by friendships. Given a list of friendships, determine the number of friend circles in the network. A friend circle is a group of people who are directly or indirectly connected by friendships.\n\nConsider the 13 people labeled from `0` to `12` and the following list of friendships, where each pair (u, v) represents that u and v are friends on social network.\n\n`[(0,4),(1,2),(1,6),(3,11),(3,12),(2,6),(7,10),(5,9),(8,9),(9,5),(4,7)]`\n\nHow many friend circles are there in the network?",
+      "options": null,
+      "answer": 4,
+      "explanation": {
+        "official": "**Given Data**\n\n- **Total people (nodes):** $V = \\{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12\\}$ (13 nodes in total)\n- **Friendship pairs (edges):**\n\n$(0, 4), (1, 2), (1, 6), (3, 11), (3, 12), (2, 6), (7, 10), (5, 9), (8, 9), (9, 5), (4, 7)$\n\n**Tracing Connected Components (Friend Circles)**\n\n1. **Component containing node 0:**\n   - $(0, 4) \\implies \\{0, 4\\}$\n   - $(4, 7) \\implies \\{0, 4, 7\\}$\n   - $(7, 10) \\implies \\{0, 4, 7, 10\\}$\n   - **Circle 1:** $\\{0, 4, 7, 10\\}$\n2. **Component containing node 1:**\n   - $(1, 2) \\implies \\{1, 2\\}$\n   - $(1, 6) \\implies \\{1, 2, 6\\}$\n   - $(2, 6)$ is an edge within the same component.\n   - **Circle 2:** $\\{1, 2, 6\\}$\n3. **Component containing node 3:**\n   - $(3, 11) \\implies \\{3, 11\\}$\n   - $(3, 12) \\implies \\{3, 11, 12\\}$\n   - **Circle 3:** $\\{3, 11, 12\\}$\n4. **Component containing node 5:**\n   - $(5, 9) \\implies \\{5, 9\\}$\n   - $(8, 9) \\implies \\{5, 8, 9\\}$\n   - $(9, 5)$ is a duplicate edge.\n   - **Circle 4:** $\\{5, 8, 9\\}$\n\n**Verification of All Nodes**\n\nLet's check the union of all nodes across the identified circles:\n\n$\\{0, 4, 7, 10\\} \\cup \\{1, 2, 6\\} \\cup \\{3, 11, 12\\} \\cup \\{5, 8, 9\\} = \\{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12\\}$\n\n- Size: $4 + 3 + 3 + 3 = 13$ nodes.\n- Every node belongs to exactly one disjoint set, and there are no isolated nodes left unassigned.\n\nThe total number of friend circles is **4**. The answer is correct.",
+        "generated": null
+      },
+      "sourcePage": 4
+    },
+    {
+      "num": 4,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following pseudocode for `findSet` and `unionSet` operation for Disjoint Set Union data structure:\n\n```\nparent[n]  // A array of size n such that parent[i] = i\nfindSet(u):\n    if(parent[u] == u):\n        return u\n    return findSet(parent[u])\n\nunionSet(u, v):\n    u = findSet(u)\n    v = findSet(v)\n    if(u != v):\n        parent[v] = u\n```\n\nYou are given an array `parent = [0, 1, 2, 3, 4, 5]` representing the initial parent array of a Disjoint Set Union (DSU) data structure for 6 vertices labelled from 0 to 5. After performing the following operations in given order:\n\n```\nunionSet(1, 2)\nunionSet(3, 4)\nunionSet(2, 4)\nunionSet(1, 4)\n```\n\nWhat will be the result of the operation `findSet(4)` ?",
+      "options": [
+        {
+          "key": "a",
+          "md": "0"
+        },
+        {
+          "key": "b",
+          "md": "1"
+        },
+        {
+          "key": "c",
+          "md": "2"
+        },
+        {
+          "key": "d",
+          "md": "3"
+        },
+        {
+          "key": "e",
+          "md": "4"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "To find the result of `findSet(4)`, trace the `parent` array step-by-step according to the given pseudocode:\n\n- Initial state:\n\n  `parent = [0, 1, 2, 3, 4, 5]`\n\n**Step-by-Step Execution**\n\n1. `unionSet(1, 2)`:\n   - `u = findSet(1) = 1`\n   - `v = findSet(2) = 2`\n   - `u != v` $(1 \\neq 2) \\implies \\text{parent}[2] = 1$\n   - `parent = [0, 1, 1, 3, 4, 5]`\n2. `unionSet(3, 4)`:\n   - `u = findSet(3) = 3`\n   - `v = findSet(4) = 4`\n   - `u != v` $(3 \\neq 4) \\implies \\text{parent}[4] = 3$\n   - `parent = [0, 1, 1, 3, 3, 5]`\n3. `unionSet(2, 4)`:\n   - `u = findSet(2)`:\n     - $\\text{parent}[2] = 1 \\neq 2 \\implies \\text{findSet}(1) = 1$\n     - So `u = 1`\n   - `v = findSet(4)`:\n     - $\\text{parent}[4] = 3 \\neq 4 \\implies \\text{findSet}(3) = 3$\n     - So `v = 3`\n   - `u != v` $(1 \\neq 3) \\implies \\text{parent}[3] = 1$\n   - `parent = [0, 1, 1, 1, 3, 5]`\n4. `unionSet(1, 4)`:\n   - `u = findSet(1) = 1`\n   - `v = findSet(4)`:\n     - $\\text{parent}[4] = 3 \\to \\text{parent}[3] = 1 \\to \\text{findSet}(1) = 1$\n     - So `v = 1`\n   - `u == v` $(1 == 1) \\implies$ No change.\n   - `parent = [0, 1, 1, 1, 3, 5]`\n\n**Evaluating `findSet(4)`**\n\nTracing `findSet(4)` on the final array:\n\n- $\\text{parent}[4] = 3 \\neq 4 \\implies \\text{calls findSet}(3)$\n- $\\text{parent}[3] = 1 \\neq 3 \\implies \\text{calls findSet}(1)$\n- $\\text{parent}[1] = 1 \\implies \\text{returns } 1$\n\nThe value returned is **1**.",
+        "generated": null
+      },
+      "sourcePage": 6
+    },
+    {
+      "num": 5,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following pseudocode for `findSet` and `unionSet` operation for Disjoint Set Union data structure:\n\n```\nparent[n]  // A array of size n such that parent[i] = i\nfindSet(u):\n    if(parent[u] == u):\n        return u\n    return findSet(parent[u])\n\nunionSet(u, v):\n    u = findSet(u)\n    v = findSet(v)\n    if(u != v):\n        parent[v] = u\n```\n\nWhat would be the worst-case time complexity for given `findSet()` operation?",
+      "options": [
+        {
+          "key": "a",
+          "md": "$O(n^2)$"
+        },
+        {
+          "key": "b",
+          "md": "$O(log\\ n)$"
+        },
+        {
+          "key": "c",
+          "md": "$O(n)$"
+        },
+        {
+          "key": "d",
+          "md": "$O(1)$"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "**Why it is $O(n)$:**\n\n- The provided implementation of `findSet()` does **not** include **path compression**; it merely follows parent pointers recursively up to the root.\n- Similarly, the `unionSet()` implementation does **not** use **union by rank** or **union by size**—it arbitrarily sets `parent[v] = u`.\n- Without balancing heuristics or path compression, a sequence of union operations such as `unionSet(1, 2)`, `unionSet(2, 3)`, ..., `unionSet(n-1, n)` can degenerate the tree into a single linear chain of length $n$ (a linked list).\n- In this degenerate worst-case tree, calling `findSet()` on the leaf element traverses all $n$ nodes to reach the root, resulting in a time complexity of $O(n)$.\n- **Why other options are incorrect:**\n  - **(a) $O(n^2)$:** The tree can have at most $n$ nodes, so traversing the path from any node to the root can never exceed $n$ steps.\n  - **(b) $O(\\log n)$:** Achievable only if the tree's height is bounded by maintaining balanced mergers using **union by rank/size**.\n  - **(d) $O(1)$:** Amortized near-$O(1)$ (specifically $O(\\alpha(n))$) is only achievable when **path compression** is combined with **union by rank/size**.",
+        "generated": null
+      },
+      "sourcePage": 8
+    },
+    {
+      "num": 6,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following updated pseudocode for `findSet` with path compression.\n\n```\nparent[n]  // A array of size n such that parent[i]=i\nfindSet(u):\n    if(parent[u] == u):\n        return u\n    parent[u] = findSet(parent[u])\n    return parent[u]\n\nunionSet(u, v):\n    u = findSet(u)\n    v = findSet(v)\n    if(u != v):\n        parent[v] = u\n```\n\nSuppose, for an instance, parent array `parent` looks like as following for 8 vertices labelled from 0 to 7:-\n\n| v         |   0 |   1 |   2 |   3 |   4 |   5 |   6 |   7 |\n|-----------|-----|-----|-----|-----|-----|-----|-----|-----|\n| parent[v] |   0 |   0 |   0 |   1 |   3 |   3 |   3 |   6 |\n\nAfter performing the following operations in given order:\n\n```\nfindSet(7)\nfindSet(3)\n```\n\nWhat will be the value of `parent[6]` ?",
+      "options": [
+        {
+          "key": "a",
+          "md": "0"
+        },
+        {
+          "key": "b",
+          "md": "1"
+        },
+        {
+          "key": "c",
+          "md": "3"
+        },
+        {
+          "key": "d",
+          "md": "6"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "To determine the value of `parent[6]` after the operations, we trace the execution of `findSet(7)` followed by `findSet(3)` using the path compression pseudocode:\n\n```\nfindSet(u):\n    if (parent[u] == u):\n        return u\n    parent[u] = findSet(parent[u])\n    return parent[u]\n```\n\n**Initial State**\n\n| v   |   0 |   1 |   2 |   3 |   4 |   5 |   6 |   7 |\n|-----|-----|-----|-----|-----|-----|-----|-----|-----|\n| $\\text{parent}[v]$ |   0 |   0 |   0 |   1 |   3 |   3 |   3 |   6 |\n\n**Step-by-Step Execution**\n\n**1. Operation: `findSet(7)`**\n\n- Tracing up to the root:\n  - $\\text{parent}[7] = 6$\n  - $\\text{parent}[6] = 3$\n  - $\\text{parent}[3] = 1$\n  - $\\text{parent}[1] = 0$\n  - $\\text{parent}[0] = 0$ (Root reached, returns `0`)\n- As the recursive calls unwind, **path compression** updates the parent pointers of all nodes along the search path directly to the root (`0`):\n  - `parent[1] = findSet(0) = 0`\n  - `parent[3] = findSet(1) = 0`\n  - `parent[6] = findSet(3) = 0`\n  - `parent[7] = findSet(6) = 0`\n\nAfter `findSet(7)` completes, the array state is:\n\n| v   |   0 |   1 |   2 |   3 |   4 |   5 |   6 |   7 |\n|-----|-----|-----|-----|-----|-----|-----|-----|-----|\n| $\\text{parent}[v]$ |   0 |   0 |   0 | **0** |   3 |   3 | **0** | **0** |\n\n**2. Operation: `findSet(3)`**\n\n- $\\text{parent}[3] = 0 \\implies \\text{calls findSet}(0)$\n- $\\text{parent}[0] = 0 \\implies \\text{returns } 0$\n- `parent[3] = 0` (No changes to `parent[6]`)\n\n**Conclusion**\n\nAt the end of both operations, $\\text{parent}[6] = 0$.\n\nTherefore, the option **(a)** is correct.",
+        "generated": null
+      },
+      "sourcePage": 9
+    },
+    {
+      "num": 7,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following updated pseudocode for `findSet` with path compression.\n\n```\nparent[n]  // A array of size n such that parent[i]=i\nfindSet(u):\n    if(parent[u] == u):\n        return u\n    parent[u] = findSet(parent[u])\n    return parent[u]\n\nunionSet(u, v):\n    u = findSet(u)\n    v = findSet(v)\n    if(u != v):\n        parent[v] = u\n```\n\nYou are given an array `parent = [0, 1, 2, 3, 4, 5]` representing the initial parent array of a Disjoint Set Union (DSU) data structure for 6 vertices labelled from 0 to 5. After performing the following operations in given order:\n\n```\nunionSet(0, 2)\nunionSet(3, 4)\nunionSet(2, 4)\nunionSet(5, 4)\n```\n\nWhat will be the resulting `parent` array using the provided pseudocode?",
+      "options": [
+        {
+          "key": "a",
+          "md": "[0, 1, 0, 0, 0, 5]"
+        },
+        {
+          "key": "b",
+          "md": "[0, 1, 0, 1, 0, 5]"
+        },
+        {
+          "key": "c",
+          "md": "[5, 1, 1, 1, 0, 5]"
+        },
+        {
+          "key": "d",
+          "md": "[5, 1, 0, 0, 0, 5]"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "To find the resulting `parent` array, let's trace the pseudocode step-by-step:\n\n```\nfindSet(u):\n    if (parent[u] == u):\n        return u\n    parent[u] = findSet(parent[u])\n    return parent[u]\n\nunionSet(u, v):\n    u = findSet(u)\n    v = findSet(v)\n    if (u != v):\n        parent[v] = u\n```\n\n**Step-by-Step Execution**\n\n- **Initial state:**\n\n  `parent = [0, 1, 2, 3, 4, 5]`\n\n1. `unionSet(0, 2)`:\n   - `u = findSet(0) = 0`\n   - `v = findSet(2) = 2`\n   - `u != v` $(0 \\neq 2) \\implies \\text{parent}[2] = 0$\n   - `parent = [0, 1, 0, 3, 4, 5]`\n2. `unionSet(3, 4)`:\n   - `u = findSet(3) = 3`\n   - `v = findSet(4) = 4`\n   - `u != v` $(3 \\neq 4) \\implies \\text{parent}[4] = 3$\n   - `parent = [0, 1, 0, 3, 3, 5]`\n3. `unionSet(2, 4)`:\n   - `u = findSet(2)`:\n     - $\\text{parent}[2] = 0 \\to \\text{parent}[0] = 0 \\implies \\text{returns } 0$ (and updates $\\text{parent}[2] = 0$)\n     - `u = 0`\n   - `v = findSet(4)`:\n     - $\\text{parent}[4] = 3 \\to \\text{parent}[3] = 3 \\implies \\text{returns } 3$\n     - Path compression sets: $\\text{parent}[4] = 3$\n     - `v = 3`\n   - `u != v` $(0 \\neq 3) \\implies \\text{parent}[3] = 0$\n   - `parent = [0, 1, 0, 0, 3, 5]`\n4. `unionSet(5, 4)`:\n   - `u = findSet(5) = 5`\n   - `v = findSet(4)`:\n     - $\\text{parent}[4] = 3$\n     - Calls `findSet(3)`: $\\text{parent}[3] = 0$\n     - Calls `findSet(0)`: $\\text{parent}[0] = 0 \\implies \\text{returns } 0$\n     - Unwinding with path compression:\n       - $\\text{parent}[3] = 0$\n       - $\\text{parent}[4] = 0$\n     - `v = 0`\n   - `u != v` $(5 \\neq 0) \\implies \\text{parent}[0] = 5$\n   - `parent = [5, 1, 0, 0, 0, 5]`",
+        "generated": null
+      },
+      "sourcePage": 11
+    },
+    {
+      "num": 8,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "Recall Destroying Array problem discussed in class, following is the modified version of the same problem:\n\nYou are given an array consisting of `n` non-negative integers $a_1, a_2, ..., a_n$. You are going to destroy integers in the array one by one. Thus, you are given the permutation of integers from `1` to `n` defining the order elements of the array are destroyed. After each element is destroyed, you have to find out the segment of the array, such that it contains no destroyed elements and the sum of its elements is **minimum** possible. The sum of elements in the empty segment is considered to be 0.\n\nConsider the following input:-\n\n```\nn = 10  #size of array\nA = 3 4 7 6 2 7 0 6 15 1  #elements of array\nP = 5 9 3 4 7 10 1 6 8 2  #permutation for destroyed array\n```\n\nFind the sum of all of the expected outputs.",
+      "options": null,
+      "answer": 42,
+      "explanation": {
+        "official": "At each step, find the minimum sum among all remaining maximal contiguous segments:\n\n| Step | Destroyed Index (Value) | Remaining Segments (Sums) | Min Sum |\n|------|-------------------------|---------------------------|---------|\n| 1 | 5 (2) | $[1..4]$ (20), $[6..10]$ (29) | **20** |\n| 2 | 9 (15) | $[1..4]$ (20), $[6..8]$ (13), $[10..10]$ (1) | **1** |\n| 3 | 3 (7) | $[1..2]$ (7), $[4..4]$ (6), $[6..8]$ (13), $[10..10]$ (1) | **1** |\n| 4 | 4 (6) | $[1..2]$ (7), $[6..8]$ (13), $[10..10]$ (1) | **1** |\n| 5 | 7 (0) | $[1..2]$ (7), $[6..6]$ (7), $[8..8]$ (6), $[10..10]$ (1) | **1** |\n| 6 | 10 (1) | $[1..2]$ (7), $[6..6]$ (7), $[8..8]$ (6) | **6** |\n| 7 | 1 (3) | $[2..2]$ (4), $[6..6]$ (7), $[8..8]$ (6) | **4** |\n| 8 | 6 (7) | $[2..2]$ (4), $[8..8]$ (6) | **4** |\n| 9 | 8 (6) | $[2..2]$ (4) | **4** |\n| 10 | 2 (4) | Empty segment | **0** |\n\n$\\text{Total Sum} = 20 + 1 + 1 + 1 + 1 + 6 + 4 + 4 + 4 + 0 = \\mathbf{42}$\n\nThe answer is **42**.",
+        "generated": null
+      },
+      "sourcePage": 13
+    },
+    {
+      "num": 9,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "As part of the new Digital India initiative, the government has decided to connect all capital cities via optical fiber cables to improve the network speed. The cost of this higher quality low latency cable is quite high, and hence the aim of this project is to plan the network in a way such that it minimizes the total length of the cable required to make all the capital cities connected.\n\nSuppose you are given the distance between each pair of capital cities. Consider that we are using Disjoint Set Union in an algorithm where the function `findSet(i)` returns the highest hierarchical parent (the leader vertex of the component to which vertex `i` belongs) and `unionSet(u,v)` assigns `parent[u] = findSet(v)`\n\nTo returns the minimum length of cable required to connect all the capital cities, which of the following algorithm is correct?",
+      "options": [
+        {
+          "key": "a",
+          "md": "```\nE = G[E] #extract all the edges in array [(u,v,d),...] where d is distance between cities u and v\ndef find_min_length(E):\n    total_length = 0\n    for each edge(u,v,d) in E:\n        if findSet(u) != findSet(v):\n            total_length += d\n            unionSet(u,v)\n    return total_length\n```"
+        },
+        {
+          "key": "b",
+          "md": "```\nE = G[E] #extract all the edges in array [(u,v,d),...] where d is distance between cities u and v\ndef find_min_length(E):\n    sort(E)# sort the edges according to their weights in ascending order\n    total_length = 0\n    for each edge(u,v,d) in E:\n        if findSet(u) != findSet(v):\n            total_length += d\n            unionSet(u,v)\n    return total_length\n```"
+        },
+        {
+          "key": "c",
+          "md": "```\nE = G[E] #extract all the edges in array [(u,v,d),...] where d is distance between cities u and v\ndef find_min_length(E):\n    sort(E)# sort the edges according to their weights in ascending order\n    total_length = 0\n    for each edge(u,v,d) in E:\n        if findSet(u) != findSet(v):\n            unionSet(u,v)\n        else:\n            total_length += d\n    return total_length\n```"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "**Problem Identification:** The problem asks to connect all cities while minimizing total cable length, which is the definition of the **Minimum Spanning Tree (MST)** problem.\n\n**Algorithm Mechanism (Kruskal's Algorithm):**\n\n1. **Sorting (`sort(E)`):** Edges must be sorted in non-decreasing order of weight (distance) so the algorithm can greedily consider the shortest available connections first.\n2. **Cycle Detection (`findSet(u) != findSet(v)`):** Using DSU, the algorithm checks whether cities $u$ and $v$ already belong to the same connected component. If they do not, adding this edge will not form a cycle.\n3. **Adding to MST (`total_length += d` & `unionSet(u, v)`):** The weight is accumulated into the total cost and the two components are merged.\n\n**Why other options fail:**\n\n- **(a)** Lacks the edge-sorting step; processing edges in arbitrary order produces an arbitrary spanning tree rather than a *minimum* spanning tree.\n- **(c)** Adds edge weights in the `else` block (i.e., when edges create cycles) instead of adding the weights of the edges included in the tree.",
+        "generated": null
+      },
+      "sourcePage": 14
+    }
+  ],
+  "assets": {}
+}

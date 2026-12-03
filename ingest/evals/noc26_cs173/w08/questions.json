@@ -1,0 +1,224 @@
+{
+  "course": "noc26_cs173",
+  "week": 8,
+  "questions": [
+    {
+      "num": 1,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "To calculate the maximum flow in the given network, Ford-Fulkerson algorithm uses the idea of ___ .",
+      "options": [
+        {
+          "key": "a",
+          "md": "Depth-first search"
+        },
+        {
+          "key": "b",
+          "md": "Breadth-first search"
+        },
+        {
+          "key": "c",
+          "md": "Prim's algorithm"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "The basic **Ford-Fulkerson algorithm** can use **Depth-First Search (DFS)** to find an augmenting path in the residual graph. DFS repeatedly searches for a path from the source to the sink and augments the flow along that path.\n\nWhen **BFS** is specifically used to find augmenting paths, the algorithm is known as **Edmonds-Karp**. Therefore, BFS is not exclusive to Ford-Fulkerson, but it is a valid approach for implementing it.\n\nOption **(c) Prim's algorithm** is unrelated to maximum flow; Prim's algorithm is used to find a minimum spanning tree.",
+        "generated": "The official key accepts either (a) depth-first search or (b) breadth-first search: Ford-Fulkerson can find each augmenting path with either one (with BFS it is the Edmonds-Karp algorithm). Drillbook can store only one answer for a single-choice question, so it marks (a); (b) is just as correct."
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 2,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Imagine a network with water pipes, where each pipe has the same diameter and thus the same flow capacity. There are several different paths for water to flow from the source (a reservoir) to the sink (a city). Which statement is true about the maximum amount of water that can be delivered to the city (the maximum flow)?",
+      "options": [
+        {
+          "key": "a",
+          "md": "The maximum flow is the same as the flow capacity of any single pipe."
+        },
+        {
+          "key": "b",
+          "md": "The maximum flow is equal to the total capacity of all the pipes combined."
+        },
+        {
+          "key": "c",
+          "md": "The maximum flow depends on which specific water pipes (combination of paths) are used to carry the water."
+        },
+        {
+          "key": "d",
+          "md": "The maximum flow is always the same, regardless of which pipes are used."
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "The maximum flow depends on the **combination of pipes and paths** used to send water from the source to the sink. Even if every pipe has the same capacity, the overall maximum flow is determined by the network structure and the available paths.\n\nIt is not necessarily equal to the capacity of one pipe or the sum of all pipe capacities, because some pipes may become bottlenecks or may not lie on useful source-to-sink paths.",
+        "generated": null
+      },
+      "sourcePage": 3
+    },
+    {
+      "num": 3,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "Consider the network given below with source $S$ and sink $T$, with the numbers on the edges denoting maximum capacity across a particular edge\n\n![](asset:4e98c29e75c2d61540ddb193182863c89ec7f037effa13748fafdc68288818d7)\n\nThe value of the maximum flow in the given network is __",
+      "options": null,
+      "answer": 11,
+      "explanation": {
+        "official": "One possible flow is:\n\n- $S \\to A \\to C \\to T = 4$\n- $S \\to A \\to D \\to T = 2$\n- $S \\to B \\to C \\to T = 2$\n- $S \\to B \\to D \\to T = 3$\n\nTotal flow:\n\n![](asset:c902b84c6676a31fba55eeadf00c79eca9207e56cff4f049cc7f17edb876080e)\n\nThe source-side capacities are $7 + 6 = 13$, but the capacities of the intermediate paths and edges restrict the amount that can reach $T$. Thus, the maximum possible flow is **11**.",
+        "generated": null
+      },
+      "sourcePage": 4
+    },
+    {
+      "num": 4,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "Consider the network given below with source $0$ and sink $5$, with the numbers on the edges denoting maximum capacity across a particular edge\n\n![](asset:eb0da63f2119105fb77450970483eb54b4aca417818350290b01923f75eff5e4)\n\nThe value of the maximum flow in the given network is __",
+      "options": null,
+      "answer": 15,
+      "explanation": {
+        "official": "One possible flow is:\n\n- $0 \\to 1 \\to 3 \\to 5 = 3$\n- $0 \\to 1 \\to 3 \\to 4 \\to 5 = 2$\n- $0 \\to 2 \\to 4 \\to 5 = 8$\n- $0 \\to 1 \\to 2 \\to 4 \\to 5 = 2$\n\nThus, the total flow reaching the sink is:\n\n$3 + 2 + 8 + 2 = \\boxed{15}$\n\nHence, the given answer **15 is correct**.",
+        "generated": null
+      },
+      "sourcePage": 5
+    },
+    {
+      "num": 5,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Given a flow network $(G, s, t, c)$ and a flow $f$. Consider the following statement.\n\n1. If the residual graph does not have any augmenting paths then $f$ is a maximum flow.\n2. If the value of the flow $f$ is not the sum of the capacities of the edges coming into the sink $t$ then $f$ is not a maximum flow.\n\nWhich of the following option is correct?",
+      "options": [
+        {
+          "key": "a",
+          "md": "only statement 1 is true."
+        },
+        {
+          "key": "b",
+          "md": "only statement 2 is true."
+        },
+        {
+          "key": "c",
+          "md": "both statements are true."
+        },
+        {
+          "key": "d",
+          "md": "both statements are false."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "Statement 1 is true. By the **Max-Flow Min-Cut Theorem**, if there is no augmenting path from $s$ to $t$ in the residual graph, the current flow is a maximum flow.\n\nStatement 2 is false. A maximum flow does not have to equal the sum of the capacities of all edges entering $t$. Some of those edges may not be fully utilized, while the flow can still be maximum due to a bottleneck elsewhere in the network.\n\nTherefore, **only statement 1 is true**, so the correct answer is **(a)**.",
+        "generated": null
+      },
+      "sourcePage": 6
+    },
+    {
+      "num": 6,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider a scenario where there are $n$ employees and $2n$ projects. Each employee must be assigned exactly two projects. The preferences of employees for projects are modeled as a directed graph G, where there is an edge from an employee node $E_i$ to a project node $P_j$ if $E_i$ prefers working on $P_j$. How can this problem be modeled as a network flow problem?",
+      "options": [
+        {
+          "key": "a",
+          "md": "It can be modeled as a network flow problem, where the source node is connected to every employee node in $G$ with a capacity of $n$, and every project node in $G$ is connected to the sink node with a capacity of $2n$."
+        },
+        {
+          "key": "b",
+          "md": "It can be modeled as a network flow problem, where the source node is connected to every employee node in $G$, and every project node in $G$ is connected to the sink node. All edges in the network flow graph have equal capacity."
+        },
+        {
+          "key": "c",
+          "md": "It can be modeled as a network flow problem, where the source node is connected to every employee node in $G$ with a capacity of $1$, and every project node in $G$ is connected to the sink node with a capacity of $2$."
+        },
+        {
+          "key": "d",
+          "md": "It can be modeled as a network flow problem, where the source node is connected to every employee node in $G$ with a capacity of $2$, and every project node in G is connected to the sink node with a capacity of $1$."
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "Each employee must be assigned exactly **2 projects**, so the edge from the source to each employee should have capacity **2**.\n\nEach project can be assigned to at most **1 employee**, so the edge from each project to the sink should have capacity **1**.\n\nThe employee-to-project edges represent the employees' preferences and can have capacity 1.\n\nTherefore, the correct network flow model is **(d)**.",
+        "generated": null
+      },
+      "sourcePage": 7
+    },
+    {
+      "num": 7,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "What is the time complexity of the Ford-Fulkerson algorithm and finding an augmented path in the algorithm? $|V|$ and $|E|$ is the number of vertices and edges respectively. [MCQ]",
+      "options": [
+        {
+          "key": "a",
+          "md": "$O(max flow * |E|)$, $O(|E|log|V|)$"
+        },
+        {
+          "key": "b",
+          "md": "$O(max flow * |E|)$, $O(|E|)$"
+        },
+        {
+          "key": "c",
+          "md": "$O(|E|^2)$, $O(|V| * |E|)$"
+        },
+        {
+          "key": "d",
+          "md": "$O(|E|^2 log|V|)$, $O(|E|^2)$"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "In the basic Ford-Fulkerson algorithm, each augmenting path can be found by traversing the residual graph, which takes $O(|E|)$ time.\n\nThe algorithm may perform at most **maxflow** augmentations when capacities are integral. Therefore, the overall time complexity is:\n\n$O(\\text{maxflow} \\times |E|)$\n\nThus, the correct answer is **(b)**.",
+        "generated": null
+      },
+      "sourcePage": 8
+    },
+    {
+      "num": 8,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Two friends, Alice and Bob, plan to visit different attractions in a theme park. The park is represented as a directed acyclic graph (DAG) where each node is an attraction, and edges represent possible routes. To avoid taking the same route, they need to verify if they can visit their respective attractions without overlapping paths. Which algorithmic technique can help them determine if both friends can explore the park without sharing any route?",
+      "options": [
+        {
+          "key": "a",
+          "md": "If maxFlow through the graph = 1, then both friends can explore the park without sharing any route."
+        },
+        {
+          "key": "b",
+          "md": "Run Ford-Fulkerson algorithm on the given graph with edge capacities = 1. If maxFlow comes out to be ≥ 2, then both friends can explore the park without sharing any route."
+        },
+        {
+          "key": "c",
+          "md": "If count ≥ 2, where count is the number of times each attraction is encountered in a single run of some modified DFS with the starting point at the entrance of the park."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "Assign a capacity of **1** to every edge and run the **Ford-Fulkerson algorithm**. If the maximum flow is at least **2**, it means that two units of flow can travel from the source to the destination using **edge-disjoint paths**.\n\nTherefore, the two friends can explore the park without sharing any route.\n\nHence, **(b)** is correct.",
+        "generated": null
+      },
+      "sourcePage": 9
+    }
+  ],
+  "assets": {
+    "4e98c29e75c2d61540ddb193182863c89ec7f037effa13748fafdc68288818d7": {
+      "kind": "diagram",
+      "text": "A directed weighted graph (flow network) with six nodes drawn in circles: S (source, far left), A (top, second column), B (bottom, second column), C (top, third column), D (bottom, third column), and T (sink, far right).\n\nDirected edges with weights:\n- S → A: 7\n- S → B: 6\n- A → C: 4\n- A → D: 2 (diagonal edge from A down to D, crossing the B → C edge)\n- B → C: 2 (diagonal edge from B up to C)\n- B → D: 3\n- C → T: 9\n- D → T: 5",
+      "w": 1249,
+      "h": 464
+    },
+    "c902b84c6676a31fba55eeadf00c79eca9207e56cff4f049cc7f17edb876080e": {
+      "kind": "text",
+      "text": "$4 + 2 + 2 + 3 = \\boxed{11}$",
+      "w": 310,
+      "h": 76
+    },
+    "eb0da63f2119105fb77450970483eb54b4aca417818350290b01923f75eff5e4": {
+      "kind": "diagram",
+      "text": "A directed weighted graph with 6 nodes (0 to 5), drawn as circles. Node 0 is at the far left, nodes 1 and 2 are top-middle-left and bottom-middle-left, nodes 3 and 4 are top-middle-right and bottom-middle-right, and node 5 is at the far right.\n\nDirected edges with weights:\n- 0 → 1, weight 10\n- 0 → 2, weight 8\n- 1 → 3, weight 5\n- 1 → 2, weight 5\n- 2 → 1, weight 4\n- 3 → 2, weight 7 (diagonal edge)\n- 3 → 5, weight 3\n- 3 → 4, weight 6\n- 4 → 3, weight 10\n- 2 → 4, weight 10\n- 4 → 5, weight 14",
+      "w": 1371,
+      "h": 792
+    }
+  }
+}

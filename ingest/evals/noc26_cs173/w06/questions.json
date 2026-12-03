@@ -1,0 +1,312 @@
+{
+  "course": "noc26_cs173",
+  "week": 6,
+  "questions": [
+    {
+      "num": 1,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following graph.\n\n![](asset:9afac5deb66ca36acfef86d783eb1113b71a96921f12670566181fa8fca0041c)\n\nIf we try to find the shortest path from node P to all other nodes using **Dijkstra's algorithm**, Which of the following is **5th** visited mark vertex? Consider that **P** is **1st** visited marked vertex.",
+      "options": [
+        {
+          "key": "a",
+          "md": "T"
+        },
+        {
+          "key": "b",
+          "md": "R"
+        },
+        {
+          "key": "c",
+          "md": "U"
+        },
+        {
+          "key": "d",
+          "md": "S"
+        },
+        {
+          "key": "e",
+          "md": "Q"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "To find the 5th marked (settled) vertex using Dijkstra's algorithm starting at node P, we trace the extraction from the priority queue and relaxation step-by-step:\n\n**Graph Structure & Directed Edges**\n\n- From **P**: $\\to Q$ (1), $\\to S$ (6), $\\to T$ (7)\n- From **Q**: $\\to R$ (1), $\\to S$ (4)\n- From **R**: $\\to U$ (1), $\\to S$ (2)\n- From **S**: $\\to U$ (2), $\\to T$ (3)\n- From **T**: $\\to U$ (2)\n- From **U**: No outgoing edges\n\n**Step-by-Step Dijkstra Trace**\n\n- **Initialization:** $\\text{dist}[P] = 0$, all other distances = $\\infty$.\n\n1. **1st Visited Vertex:** $P$ ($\\text{dist} = 0$)\n    - Relax $P \\to Q$: $\\text{dist}[Q] = 0+1 = 1$\n    - Relax $P \\to S$: $\\text{dist}[S] = 0+6 = 6$\n    - Relax $P \\to T$: $\\text{dist}[T] = 0+7 = 7$\n    - *Current distances:* $Q:1, S:6, T:7, R:\\infty, U:\\infty$\n2. **2nd Visited Vertex:** $Q$ ($\\text{dist} = 1$)\n    - Relax $Q \\to R$: $\\text{dist}[R] = \\min(\\infty, 1+1) = 2$\n    - Relax $Q \\to S$: $\\text{dist}[S] = \\min(6, 1+4) = 5$\n    - *Current distances:* $R:2, S:5, T:7, U:\\infty$\n3. **3rd Visited Vertex:** $R$ ($\\text{dist} = 2$)\n    - Relax $R \\to U$: $\\text{dist}[U] = \\min(\\infty, 2+1) = 3$\n    - Relax $R \\to S$: $\\text{dist}[S] = \\min(5, 2+2) = 4$\n    - *Current distances:* $U:3, S:4, T:7$\n4. **4th Visited Vertex:** $U$ ($\\text{dist} = 3$)\n    - Vertex $U$ has no outgoing edges.\n    - *Current distances:* $S:4, T:7$\n5. **5th Visited Vertex:** $S$ ($\\text{dist} = 4$)\n    - Relax $S \\to T$: $\\text{dist}[T] = \\min(7, 4+3) = 7$\n    - Relax $S \\to U$: $4+2 = 6 > 3$ (no change)\n\n**Order of Visited Vertices**\n\n1. **P** ($\\text{dist} = 0$)\n2. **Q** ($\\text{dist} = 1$)\n3. **R** ($\\text{dist} = 2$)\n4. **U** ($\\text{dist} = 3$)\n5. **S** ($\\text{dist} = 4$)\n6. **T** ($\\text{dist} = 7$)\n\nThe 5th visited marked vertex is **S**.\n\nTherefore, the option **(d)** is correct.",
+        "generated": null
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 2,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following graph\n\n![](asset:b57e5b83145c33310c47b853d365789765f14e8e1b2f49b403e5aea3bc1bb8ab)\n\nIf Dijkstra algorithm is used with **A** as the source vertex then what is the order in which all other vertices are visited?",
+      "options": [
+        {
+          "key": "a",
+          "md": "A, B, E, D, F, C"
+        },
+        {
+          "key": "b",
+          "md": "A, B, D, E, C, F"
+        },
+        {
+          "key": "c",
+          "md": "A, B, E, D, C, F"
+        },
+        {
+          "key": "d",
+          "md": "A, B, D, E, F, C"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "To determine the order in which the vertices are visited (extracted and settled) by Dijkstra's algorithm starting at source vertex **A**, we trace the priority queue and relaxation steps:\n\n**Step-by-Step Dijkstra Trace**\n\n- **Initialization:** $\\text{dist}[A] = 0$, and all other vertices have $\\text{dist} = \\infty$.\n\n1. **Extract min $A$ ($\\text{dist} = 0$):**\n    - Relax $A \\to B$: $\\text{dist}[B] = 0+2 = 2$\n    - Relax $A \\to E$: $\\text{dist}[E] = 0+5 = 5$\n    - Relax $A \\to D$: $\\text{dist}[D] = 0+6 = 6$\n    - Relax $A \\to F$: $\\text{dist}[F] = 0+10 = 10$\n    - *Visited:* `[A]`\n    - *Unsettled:* $\\{B:2, E:5, D:6, F:10, C:\\infty\\}$\n2. **Extract min $B$ ($\\text{dist} = 2$):**\n    - Relax $B \\to C$: $\\text{dist}[C] = \\min(\\infty, 2+10) = 12$\n    - *Visited:* `[A, B]`\n    - *Unsettled:* $\\{E:5, D:6, F:10, C:12\\}$\n3. **Extract min $E$ ($\\text{dist} = 5$):**\n    - Vertex $E$ has no outgoing edges.\n    - *Visited:* `[A, B, E]`\n    - *Unsettled:* $\\{D:6, F:10, C:12\\}$\n4. **Extract min $D$ ($\\text{dist} = 6$):**\n    - Relax $D \\to C$: $\\text{dist}[C] = \\min(12, 6+3) = 9$\n    - Relax $D \\to E$: $6+5 = 11 > 5$ (no change)\n    - *Visited:* `[A, B, E, D]`\n    - *Unsettled:* $\\{C:9, F:10\\}$\n5. **Extract min $C$ ($\\text{dist} = 9$):**\n    - Relax $C \\to E$: $9+2 = 11 > 5$ (no change)\n    - *Visited:* `[A, B, E, D, C]`\n    - *Unsettled:* $\\{F:10\\}$\n6. **Extract min $F$ ($\\text{dist} = 10$):**\n    - Relax $F \\to E$: $10+9 = 19 > 5$ (no change)\n    - *Visited:* `[A, B, E, D, C, F]`\n\n**Conclusion**\n\nThe vertices are visited in the order:\n\n**A, B, E, D, C, F**\n\nTherefore, the option **(c)** is correct.",
+        "generated": null
+      },
+      "sourcePage": 5
+    },
+    {
+      "num": 3,
+      "type": "msq",
+      "marks": 1.0,
+      "stem": "Consider the following graph:\n\n![](asset:376818e05518b36a2c45862cff74fa322a2d1b5209fcd68fa9f3b58a5dc74f77)\n\nSuppose we want to find the shortest path from vertex `S` to other nodes. Which of the following option(s) is/are correct?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Dijkstra's algorithm will return the correct shortest distance from vertex S to all other vertices in the given graph."
+        },
+        {
+          "key": "b",
+          "md": "Dijkstra's algorithm will return the incorrect shortest distance from vertex S to at least one vertex in the given graph because the graph contains negative weights."
+        },
+        {
+          "key": "c",
+          "md": "Bellman-Ford algorithm will return the correct shortest distance from vertex S to all other vertices in the given graph."
+        },
+        {
+          "key": "d",
+          "md": "Bellman-Ford algorithm will return the incorrect shortest distance from vertex S to at least one vertex in the given graph because the graph contains negative weights."
+        }
+      ],
+      "answer": [
+        "a",
+        "c"
+      ],
+      "explanation": {
+        "official": "To verify which statements are correct, let's analyze both algorithms on the given graph starting from vertex **S**.\n\n**Step 1: True Shortest Distances from S**\n\nLet's compute the true shortest path from $S$ to each vertex:\n\n- **To S:** $0$\n- **To D:** Only path is $S \\to D$, length $= -6$.\n- **To B:**\n    - Path $S \\to B = -4$\n    - Path $S \\to A \\to C \\to B = -2+5+4 = 7$\n    - Shortest distance $= -4$.\n- **To A:**\n    - Path $S \\to A = -2$\n    - Path $S \\to B \\to A = -4+3 = -1$\n    - Shortest distance $= -2$.\n- **To C:**\n    - Path $S \\to A \\to C = -2+5 = 3$.\n- **To F:**\n    - Path $S \\to D \\to F = -6+7 = 1$\n    - Path $S \\to B \\to F = -4+3 = -1$.\n- **To E:**\n    - Path through $F$: $-1+3 = 2$\n    - Path through $C$: $3+4 = 7$\n    - Shortest distance $= 2$.\n\n**Step 2: Trace of Dijkstra's Algorithm**\n\nWhile Dijkstra's algorithm is not guaranteed to work on graphs with negative edge weights in the general case, it **can still produce correct results** on specific graphs if no already-settled node needs to be updated by a later negative edge.\n\nLet's trace standard Dijkstra from $S$:\n\n1. **Initialize:** $\\text{dist}[S] = 0$, all others $\\infty$.\n2. **Extract $S$ ($\\text{dist} = 0$):**\n    - Relaxes $D \\to -6$, $B \\to -4$, $A \\to -2$.\n3. **Extract $D$ ($\\text{dist} = -6$):**\n    - Relaxes $F \\to -6+7 = 1$.\n4. **Extract $B$ ($\\text{dist} = -4$):**\n    - Checks $A$: $-4+3 = -1 > -2$ (no change to $A$).\n    - Relaxes $F$: $\\min(1, -4+3) = -1$.\n5. **Extract $A$ ($\\text{dist} = -2$):**\n    - Relaxes $C$: $-2+5 = 3$.\n6. **Extract $F$ ($\\text{dist} = -1$):**\n    - Relaxes $E$: $-1+3 = 2$.\n7. **Extract $E$ ($\\text{dist} = 2$):** No outgoing edges.\n8. **Extract $C$ ($\\text{dist} = 3$):**\n    - Checks $B$: $3+4 = 7 > -4$.\n    - Checks $E$: $3+4 = 7 > 2$.\n\nDijkstra's final distances:\n\n$\\{S:0, D:-6, B:-4, A:-2, F:-1, C:3, E:2\\}$\n\nEvery computed distance matches the true shortest path distance. Thus, **statement (a) is correct** and **(b) is incorrect**.\n\n**Step 3: Analysis of Bellman-Ford Algorithm**\n\n- The graph contains a cycle: $B \\to A \\to C \\to B$ with total weight $3+5+4 = +12 > 0$.\n- Since there are **no negative weight cycles** in the graph, the Bellman-Ford algorithm is mathematically guaranteed to terminate with the exact shortest distances to all reachable vertices.\n- Thus, **statement (c) is correct** and **(d) is incorrect**.",
+        "generated": null
+      },
+      "sourcePage": 7
+    },
+    {
+      "num": 4,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "You are given a modified version of Dijkstra's algorithm to compute the shortest path between nodes $s$ and $t$ in the graph $G$. For every node $i$, this modified algorithm stores a special value $p[i]$, along with the shortest path to $i$ from $s$. $p[i]$ is defined as the parent node or previous node of $i$ where from, you are coming to `i` in the path with the shortest distance. Also, if you encounter a new path with the same shortest distance, then the previous value of p[i] will be retained.\n\nConsider the following graph.\n\n![](asset:a4e238e92755096f9bb08e6966daf6c974e24951dbfeb9ffc03eb4ace3655028)\n\nIf the modified algorithm starts from $A$, then what is the value of $p[G]$ in the following graph after the algorithm terminates?",
+      "options": [
+        {
+          "key": "a",
+          "md": "B"
+        },
+        {
+          "key": "b",
+          "md": "C"
+        },
+        {
+          "key": "c",
+          "md": "F"
+        },
+        {
+          "key": "d",
+          "md": "E"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "To determine $p[G]$, let's trace Dijkstra's algorithm from source vertex A step-by-step.\n\n**Step-by-Step Dijkstra Trace**\n\n- **Tie-breaking rule:** If a path with an equal shortest distance is found, retain the existing $p[v]$ (i.e., only update if strictly smaller: `dist[u] + w < dist[v]` ).\n\n1. **Start at A ($\\text{dist} = 0$):**\n    - Relax $B$: $\\text{dist}[B]=1, p[B]=A$\n    - Relax $D$: $\\text{dist}[D]=2, p[D]=A$\n    - Relax $C$: $\\text{dist}[C]=3, p[C]=A$\n2. **Extract B ($\\text{dist} = 1$):**\n    - Check $D$: $1+3=4 > 2$ (no change)\n    - Relax $E$: $\\text{dist}[E]=1+5=6, p[E]=B$\n    - Relax $G$: $\\text{dist}[G]=1+6=7, p[G]=B$\n3. **Extract D ($\\text{dist} = 2$):**\n    - Relax $E$: $2+2=4 < 6 \\implies \\text{dist}[E]=4, p[E]=D$\n    - Relax $H$: $\\text{dist}[H]=2+4=6, p[H]=D$\n4. **Extract C ($\\text{dist} = 3$):**\n    - Relax $F$: $\\text{dist}[F]=3+4=7, p[F]=C$\n    - Check $E$: $3+7=10 > 4$ (no change)\n5. **Extract E ($\\text{dist} = 4$):**\n    - Relax $G$: $4+2=6 < 7 \\implies \\text{dist}[G]=6, p[G]=E$\n    - Relax $H$: $4+1=5 < 6 \\implies \\text{dist}[H]=5, p[H]=E$\n6. **Extract H ($\\text{dist} = 5$):**\n    - No neighbors can be relaxed.\n7. **Extract G ($\\text{dist} = 6$):**\n    - Shortest path to $G$ is confirmed with length $6$ and parent $p[G]=E$.\n    - Check $F$: $6+2=8 > 7$ (no change)\n\nThe parent of $G$ in the shortest path tree is **E** (via path $A \\to D \\to E \\to G$ with total length $2+2+2=6$).\n\nThe option **(d)** is correct.",
+        "generated": null
+      },
+      "sourcePage": 10
+    },
+    {
+      "num": 5,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "You are given a modified version of Dijkstra's algorithm to compute the shortest path between nodes $s$ and $t$ in the graph $G$. For every node $i$, this modified algorithm stores a special value $p[i]$, along with the shortest path to $i$ from $s$. $p[i]$ is defined as the parent node or previous node of $i$ where from, you are coming to `i` in the path with the shortest distance. Also, if you encounter a new path with the same shortest distance, then the previous value of p[i] will be retained.\n\nConsider the following graph.\n\n![](asset:a4e238e92755096f9bb08e6966daf6c974e24951dbfeb9ffc03eb4ace3655028)\n\nIn previous **question 4**, If modified algorithm starts from $A$, then the shortest path distance from $A$ to $H$ is __.",
+      "options": null,
+      "answer": 5,
+      "explanation": {
+        "official": "To find the shortest path distance from vertex **A** to vertex **H**, consider all paths reaching $H$:\n\n- **Direct path via $D$:**\n\n    $A \\longrightarrow D \\longrightarrow H = 2+4 = 6$\n- **Path via $D$ and $E$:**\n\n    $A \\longrightarrow D \\longrightarrow E \\longrightarrow H = 2+2+1 = 5$\n- **Path via $B$ and $E$:**\n\n    $A \\longrightarrow B \\longrightarrow E \\longrightarrow H = 1+5+1 = 7$\n- **Path via $C$ and $E$:**\n\n    $A \\longrightarrow C \\longrightarrow E \\longrightarrow H = 3+7+1 = 11$\n\nThe minimum among all paths is $2+2+1 = 5$ along the route $A \\to D \\to E \\to H$.",
+        "generated": null
+      },
+      "sourcePage": 12
+    },
+    {
+      "num": 6,
+      "type": "msq",
+      "marks": 1.0,
+      "stem": "Which of the following statement(s) is/are **true**?",
+      "options": [
+        {
+          "key": "a",
+          "md": "The shortest path returned by Dijkstra's algorithm always passes through the least number of vertices."
+        },
+        {
+          "key": "b",
+          "md": "Given a graph where all edges have positive weights, the shortest path produced by Dijkstra's and Bellman Ford algorithm may be different but path weight would be same."
+        },
+        {
+          "key": "c",
+          "md": "The shortest path between two vertices $u$ and $v$ in a graph $G$ always remains unaltered when all the edges of $G$ are incremented by an equal amount."
+        },
+        {
+          "key": "d",
+          "md": "The shortest path between two vertices $u$ and $v$ in a graph $G$ always remains unaltered when all the edges of $G$ are multiplied by a positive integer."
+        },
+        {
+          "key": "e",
+          "md": "Given a weighted graph where weights of all edges are unique, there is always a unique shortest path from a source to destination in such a graph."
+        }
+      ],
+      "answer": [
+        "b",
+        "d"
+      ],
+      "explanation": {
+        "official": "The options **(b), (d)** are correct.\n\n- **(a) False:** Dijkstra's algorithm minimizes total edge weight, not edge count (hop count). A path with 10 edges of weight 1 (total cost 10) is chosen over a direct 1-edge path of weight 50.\n- **(b) True:** When multiple paths share the exact same minimum cost, the specific path returned depends on the edge relaxation order and tie-breaking rules, which can differ between Dijkstra and Bellman-Ford. However, both algorithms guarantee finding the exact optimal path weight.\n- **(c) False:** Adding a constant $c > 0$ to each edge penalizes paths with more edges ($+k \\cdot c$ for $k$ edges). A 3-edge path of total cost 6 becomes $6+3c$, whereas a 1-edge path of total cost 7 becomes $7+c$. For $c \\geq 1$, the 1-edge path becomes strictly shorter, altering the shortest path.\n- **(d) True:** Multiplying all edge weights by a positive integer $k > 0$ scales every path length uniformly by $k$. Because $w(P_1) \\leq w(P_2) \\iff k \\cdot w(P_1) \\leq k \\cdot w(P_2)$, the relative order of all path costs is preserved.\n- **(e) False:** Unique edge weights do not imply unique path sums. For example, a path with edges $\\{1, 4\\}$ and another with edges $\\{2, 3\\}$ have distinct edge weights across the entire graph, but both sum to 5.",
+        "generated": null
+      },
+      "sourcePage": 13
+    },
+    {
+      "num": 7,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "If all edges have the same weight in an undirected graph, which algorithm will find the shortest path between two nodes more efficiently?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Dijkstra's algorithm using priority queues"
+        },
+        {
+          "key": "b",
+          "md": "Bellman-Ford algorithm"
+        },
+        {
+          "key": "c",
+          "md": "Depth first search"
+        },
+        {
+          "key": "d",
+          "md": "Breadth first search"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "**Why Breadth-First Search (BFS) is the most efficient:**\n\n- When all edges have identical weights (say, $w$), the shortest path in terms of total weight corresponds strictly to the path with the minimum number of edges (hops).\n- **BFS** explores the graph level-by-level using a standard FIFO queue and runs in linear time: $O(V+E)$.\n\n**Comparison with other options:**\n\n- **(a) Dijkstra's algorithm:** With a min-heap / priority queue, Dijkstra takes $O((V+E)\\log V)$ time. While it produces the correct answer, the heap operations introduce unnecessary logarithmic overhead.\n- **(b) Bellman-Ford algorithm:** Bellman-Ford runs in $O(V \\cdot E)$ time, which is drastically slower and unnecessary for graphs with uniform positive weights.\n- **(c) Depth-First Search (DFS):** DFS does not explore nodes in order of path length or hop count and is not suitable for finding shortest paths.",
+        "generated": null
+      },
+      "sourcePage": 14
+    },
+    {
+      "num": 8,
+      "type": "msq",
+      "marks": 1.0,
+      "stem": "Which of the following is/are always **true** about the Floyd-Warshall algorithm?",
+      "options": [
+        {
+          "key": "a",
+          "md": "It can detect negative weight cycles in the graph."
+        },
+        {
+          "key": "b",
+          "md": "The time complexity of Floyd-Warshall is $O(V^2)$, where V is the number of vertices in the graph."
+        },
+        {
+          "key": "c",
+          "md": "It works correctly if the graph has negative edge weights but does not have negative weight cycles."
+        },
+        {
+          "key": "d",
+          "md": "The time complexity of Floyd-Warshall is $O(V^3)$, where V is the number of vertices in the graph."
+        }
+      ],
+      "answer": [
+        "a",
+        "c",
+        "d"
+      ],
+      "explanation": {
+        "official": "The options **(a), (c), (d)** are correct.\n\n- **(a) True:** Floyd-Warshall initializes diagonal elements $\\text{dist}[i][i] = 0$. If any diagonal value becomes negative ($\\text{dist}[i][i] < 0$) after execution, it indicates a negative-weight cycle passing through vertex $i$.\n- **(b) False / (d) True:** The algorithm uses three nested loops over the set of vertices $V$ (iterating over intermediate node $k$, source $i$, and destination $j$), resulting in a deterministic time complexity of $O(V^3)$, not $O(V^2)$.\n- **(c) True:** Floyd-Warshall is a dynamic programming algorithm designed for all-pairs shortest paths; it naturally handles negative edge weights provided there are no reachable negative-weight cycles.",
+        "generated": null
+      },
+      "sourcePage": 15
+    },
+    {
+      "num": 9,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "A taxi driver of an online cab service provider wants to go back to his home after dropping off a customer. He wants to reduce the total cost (required for fuel, toll tax, etc.) to reach home by picking up some customers. He checks the routes online. So, there are some routes available from his current location to his home location where he can earn money by picking some customers.\n\nYou are given a weighted adjacency list `route_map` for a directed and connected graph with `n` vertices (labeled from 0 to n-1) in the following format:-\n\n```python\nroute_map = {\n    source_index : [(destination_index,cost),(destination_index,cost),..],\n    ..\n    ..\n    source_index : [(destination_index,cost),(destination_index,cost),..]\n}\n```\n\n**Note-** `cost` between two stops represents `Expenditure (on fuel, toll tax, etc) between two stops - Earning between two stops` so it may be negative. Assume that no negative weight cycle exists in the graph.\n\nYou are also given `source` represents the current location of the taxi driver and `destination` represents the home location of the taxi driver.\n\nYour goal is to return the minimum cost from `source` to `destination`.\n\nWhich of the following algorithms is the best suitable for the given problem scenario?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Breadth First Search(BFS)"
+        },
+        {
+          "key": "b",
+          "md": "Dijkstra's Algorithm"
+        },
+        {
+          "key": "c",
+          "md": "Bellman-Ford Algorithm"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "**Negative Edge Weights Present:** The cost represents $\\text{Expenditure} - \\text{Earning}$, which explicitly can be negative whenever customer earnings exceed fuel/toll expenses.\n\n**No Negative Cycles:** The problem states that no negative weight cycles exist, making the single-source shortest path well-defined.\n\n**Why Bellman-Ford is best suited:**\n\n- **Bellman-Ford Algorithm (c):** Specifically designed to handle directed graphs with negative edge weights and correctly computes the shortest path when there are no negative weight cycles in $O(V \\cdot E)$ time.\n- **Breadth-First Search (a):** Only works on unweighted graphs or graphs with uniform edge costs.\n- **Dijkstra's Algorithm (b):** Relies on a greedy property that assumes edge weights are non-negative ($w \\geq 0$). With negative edge weights, a settled vertex can have its shortest path reduced later, which breaks Dijkstra's correctness guarantee.",
+        "generated": null
+      },
+      "sourcePage": 16
+    },
+    {
+      "num": 10,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "A taxi driver of an online cab service provider wants to go back to his home after dropping off a customer. He wants to reduce the total cost (required for fuel, toll tax, etc.) to reach home by picking up some customers. He checks the routes online. So, there are some routes available from his current location to his home location where he can earn money by picking some customers.\n\nYou are given a weighted adjacency list `route_map` for a directed and connected graph with `n` vertices (labeled from 0 to n-1) in the following format:-\n\n```python\nroute_map = {\n    source_index : [(destination_index,cost),(destination_index,cost),..],\n    ..\n    ..\n    source_index : [(destination_index,cost),(destination_index,cost),..]\n}\n```\n\n**Note-** `cost` between two stops represents `Expenditure (on fuel, toll tax, etc) between two stops - Earning between two stops` so it may be negative. Assume that no negative weight cycle exists in the graph.\n\nYou are also given `source` represents the current location of the taxi driver and `destination` represents the home location of the taxi driver.\n\nYour goal is to return the minimum cost from `source` to `destination`.\n\nConsider the following input for the given problem:\n\n```python\nn = 8\nroute_map = {\n    0 : [(1,1000), (7,800)],\n    1 : [(5,200)],\n    2 : [(1,100), (3,100), (4,-200)],\n    3 : [(4,300)],\n    4 : [(5,500)],\n    5 : [(2,-200)],\n    6 : [(1,400), (5,100)],\n    7 : [(6,100)]\n}\nsource = 0\ndestination = 1\n```\n\nWhat will be the minimum cost from the given `source` *to* the `destination`?",
+      "options": null,
+      "answer": 900,
+      "explanation": {
+        "official": "To determine the minimum cost from source node **0** to destination node **1**, evaluate the possible simple paths through the network:\n\n**Path Evaluation**\n\n- **Direct path:**\n\n    $0 \\longrightarrow 1 = 1000$\n- **Path via Node 7 and Node 6 (direct to 1):**\n\n    $0 \\xrightarrow{800} 7 \\xrightarrow{100} 6 \\xrightarrow{400} 1 = 800+100+400 = 1300$\n- **Path via Node 7, 6, 5, and 2:**\n\n    $0 \\xrightarrow{800} 7 \\xrightarrow{100} 6 \\xrightarrow{100} 5 \\xrightarrow{-200} 2 \\xrightarrow{100} 1$\n\n    $\\text{Cost} = 800+100+100-200+100 = \\mathbf{900}$\n- **Checking paths through Node 4:**\n    - From node $2$, diverting through $2 \\xrightarrow{-200} 4 \\xrightarrow{500} 5$ creates a net cycle cost of $-200+500-200 = +100$, which increases the total cost.\n\n**Feedback**\n\nThe minimum cost route is $0 \\to 7 \\to 6 \\to 5 \\to 2 \\to 1$ with a total cost of **900**.",
+        "generated": null
+      },
+      "sourcePage": 17
+    }
+  ],
+  "assets": {
+    "9afac5deb66ca36acfef86d783eb1113b71a96921f12670566181fa8fca0041c": {
+      "kind": "diagram",
+      "text": "A directed weighted graph with six nodes drawn as ellipses: S (top left), U (top right), R (middle left), T (middle right), Q (bottom left), P (bottom right).\n\nDirected edges (from → to, weight):\n- S → U, weight 2\n- S → T, weight 3\n- R → S, weight 2\n- R → U, weight 1\n- Q → R, weight 1\n- Q → S, weight 4\n- P → S, weight 6\n- P → T, weight 7\n- P → Q, weight 1\n- T → U, weight 2",
+      "w": 1086,
+      "h": 911
+    },
+    "b57e5b83145c33310c47b853d365789765f14e8e1b2f49b403e5aea3bc1bb8ab": {
+      "kind": "diagram",
+      "text": "A directed weighted graph with six nodes: A, B, C, D, E, F. Nodes are circles. A is at left-middle, F at top, E at right-middle, D at center-lower, B at bottom-left, C at bottom-right.\n\nDirected edges (with weights):\n- A → F: 10\n- A → E: 5\n- A → D: 6\n- A → B: 2\n- F → E: 9\n- D → E: 5\n- D → C: 3\n- B → C: 10\n- C → E: 2",
+      "w": 584,
+      "h": 832
+    },
+    "376818e05518b36a2c45862cff74fa322a2d1b5209fcd68fa9f3b58a5dc74f77": {
+      "kind": "diagram",
+      "text": "Directed weighted graph with 7 nodes: S, A, B, C, D, E, F. Edges (from → to, weight):\n\n- S → D, weight -6\n- S → B, weight -4\n- S → A, weight -2\n- B → A, weight 3\n- A → C, weight 5\n- C → B, weight 4\n- C → E, weight 4\n- B → F, weight 3\n- D → F, weight 7\n- F → E, weight 3\n\nLayout: E at top, F at upper right, C at left-upper, D at right, B at left-lower, A at bottom, S at bottom right.",
+      "w": 1136,
+      "h": 1093
+    },
+    "a4e238e92755096f9bb08e6966daf6c974e24951dbfeb9ffc03eb4ace3655028": {
+      "kind": "diagram",
+      "text": "An undirected weighted graph with 8 nodes drawn as ellipses: A, D, B, H, C, E, F, G. Layout from top to bottom: A at top; D below A; B (left), H (middle), C (right) in the next row; E and F below; G at the bottom.\n\nEdges with weights:\n- A–B: 1\n- A–D: 2\n- A–C: 3\n- D–B: 3\n- D–H: 4\n- D–E: 2\n- B–E: 5\n- B–G: 6\n- H–E: 1\n- C–E: 7\n- C–F: 4\n- E–G: 2\n- F–G: 2",
+      "w": 838,
+      "h": 1325
+    }
+  }
+}

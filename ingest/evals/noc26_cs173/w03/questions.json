@@ -1,0 +1,276 @@
+{
+  "course": "noc26_cs173",
+  "week": 3,
+  "questions": [
+    {
+      "num": 1,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Select the statement which is **not true** about Greedy algorithms.",
+      "options": [
+        {
+          "key": "a",
+          "md": "It will never go back and change the previous decisions"
+        },
+        {
+          "key": "b",
+          "md": "It will always eventually reach the global optimum"
+        },
+        {
+          "key": "c",
+          "md": "It is space conservative"
+        },
+        {
+          "key": "d",
+          "md": "Next decision is made from the current criterion"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "**Why (b) is not true:** A greedy algorithm makes the locally optimal choice at each step with the hope that these choices lead to a globally optimal solution. However, it does not guarantee a global optimum unless the problem exhibits both the **greedy-choice property** and **optimal substructure** (e.g., Fractional Knapsack, Prim's, or Kruskal's). For many problems (such as the 0/1 Knapsack problem or the Traveling Salesperson Problem), greedy heuristics often get stuck in a local optimum.\n\n**Why other options are true:**\n\n- **(a)** Once a decision is made, greedy algorithms never backtrack to reconsider it.\n- **(c)** Because they make immediate decisions without maintaining a large search tree or state table (unlike Dynamic Programming or Backtracking), they generally require minimal auxiliary space.\n- **(d)** Each choice is strictly guided by the current local evaluation criterion.",
+        "generated": null
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 2,
+      "type": "msq",
+      "marks": 1.0,
+      "stem": "Consider the **Pancake flipping** problem discussed in the lecture video. Let the size of oversized flipper is 4.\n\n**Note:-** `1` : happy side, `0` blank side\n\nWhich of the following initial state of cookies are **possible** to be flipped into all happy side(1) up?",
+      "options": [
+        {
+          "key": "a",
+          "md": "`0 0 0 1 0 0 1 1 0`"
+        },
+        {
+          "key": "b",
+          "md": "`1 1 1 0 0 1 1 0 1 1 1 1`"
+        },
+        {
+          "key": "c",
+          "md": "`1 1 1 1 0 0 1 1 0 0 1 1`"
+        },
+        {
+          "key": "d",
+          "md": "`0 1 0 1 0 1 0 1 0 1 0 1`"
+        },
+        {
+          "key": "e",
+          "md": "`1 1 0 0 0 0 1 1 1 0 0 0 0`"
+        }
+      ],
+      "answer": [
+        "c",
+        "e"
+      ],
+      "explanation": {
+        "official": "To determine if a state can be flipped into all 1s with a flipper of size $K = 4$, process each bit from left to right. Whenever a `0` is encountered at index $i$, a flip of length 4 covering indices $[i, i+3]$ is forced. If any `0` remains within the last $K-1 = 3$ indices where a size-4 flip is impossible, that state cannot be transformed into all 1s.\n\n**Step-by-Step Simulation**\n\n- **(a)** `0 0 0 1 0 0 1 1 0` **(Length: 9)**\n  - $i=0$: bit is `0` → Flip $[0..3]$: `1 1 1 0 0 0 1 1 0`\n  - $i=1,2$: already `1`\n  - $i=3$: bit is `0` → Flip $[3..6]$: `1 1 1 1 1 1 0 1 0`\n  - $i=4,5$: already `1`\n  - $i=6$: bit is `0`, but only 3 pancakes remain ($[6..8]$), so a size-4 flip cannot be performed.\n  - **Result: Not possible**.\n- **(b)** `1 1 1 0 0 1 1 0 1 1 1 1` **(Length: 12)**\n  - $i=0,1,2$: already `1`\n  - $i=3$: bit is `0` → Flip $[3..6]$: `1 1 1 1 1 0 0 0 1 1 1 1`\n  - $i=4$: already `1`\n  - $i=5$: bit is `0` → Flip $[5..8]$: `1 1 1 1 1 1 1 1 0 1 1 1`\n  - $i=6,7$: already `1`\n  - $i=8$: bit is `0`, but only 4 pancakes remain ($[8..11]$) → Flip $[8..11]$: `1 1 1 1 1 1 1 1 1 0 0 0`\n  - $i=9$: bit is `0`, but only 3 elements remain.\n  - **Result: Not possible**.\n- **(c)** `1 1 1 1 0 0 1 1 0 0 1 1` **(Length: 12)**\n  - $i=0,1,2,3$: already `1`\n  - $i=4$: bit is `0` → Flip $[4..7]$: `1 1 1 1 1 1 0 0 0 0 1 1`\n  - $i=5$: already `1`\n  - $i=6$: bit is `0` → Flip $[6..9]$: `1 1 1 1 1 1 1 1 1 1 1 1`\n  - All bits are now `1`.\n  - **Result: Possible**.\n- **(d)** `0 1 0 1 0 1 0 1 0 1 0 1` **(Length: 12)**\n  - $i=0$: bit is `0` → Flip $[0..3]$: `1 0 1 0 0 1 0 1 0 1 0 1`\n  - $i=1$: bit is `0` → Flip $[1..4]$: `1 1 0 1 1 1 0 1 0 1 0 1`\n  - $i=2$: bit is `0` → Flip $[2..5]$: `1 1 1 0 0 0 0 1 0 1 0 1`\n  - $i=3$: bit is `0` → Flip $[3..6]$: `1 1 1 1 1 1 1 1 0 1 0 1`\n  - $i=4,5,6,7$: already `1`\n  - $i=8$: bit is `0` → Flip $[8..11]$: `1 1 1 1 1 1 1 1 1 0 1 0`\n  - $i=9$: bit is `0`, but only 3 elements remain.\n  - **Result: Not possible**.\n- **(e)** `1 1 0 0 0 0 1 1 1 0 0 0 0` **(Length: 13)**\n  - $i=0,1$: already `1`\n  - $i=2$: bit is `0` → Flip $[2..5]$: `1 1 1 1 1 1 1 1 1 0 0 0 0`\n  - $i=3$ through $8$: already `1`\n  - $i=9$: bit is `0` → Flip $[9..12]$: `1 1 1 1 1 1 1 1 1 1 1 1 1`\n  - All bits are now `1`.\n  - **Result: Possible**.\n\nThe given answer **(c), (e)** is correct.",
+        "generated": null
+      },
+      "sourcePage": 3
+    },
+    {
+      "num": 3,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "You are given a list of `7` activities to be conducted in a single available room, each activity $i$ represented by **(start time($S_i$), finish time($F_i$))**. If any activity finishes at time `T`, then another activity can be started at time `T` or afterwards.\n\n**Activities:** `[(1, 4), (3, 5), (0, 2), (2, 3), (5, 8), (8, 9), (5, 7)]`\n\nHow many activities can be scheduled at most by following the timing constraints given above?",
+      "options": null,
+      "answer": 5,
+      "explanation": {
+        "official": "To determine the maximum number of mutually compatible activities that can be scheduled in a single room, we apply the standard **Greedy Activity Selection Algorithm**:\n\n1. Sort the activities in non-decreasing order of their finish times ($F_i$).\n2. Always pick the first activity (which finishes earliest).\n3. For each subsequent activity, select it if its start time ($S_i$) is greater than or equal to the finish time of the most recently selected activity.\n\n**Step-by-Step Selection**\n\n**1. Sort activities by finish time:**\n\n| Activity | Start (Si) | Finish (Fi) |\n|---|---|---|\n| $A_1$ | 0 | 2 |\n| $A_2$ | 2 | 3 |\n| $A_3$ | 1 | 4 |\n| $A_4$ | 3 | 5 |\n| $A_5$ | 5 | 7 |\n| $A_6$ | 5 | 8 |\n| $A_7$ | 8 | 9 |\n\n**2. Select activities iteratively:**\n\n- **Select $A_1$ `(0, 2)`:** Room is busy until $T=2$.\n- **Evaluate $A_2$ `(2, 3)`:** $S_2 = 2 \\ge 2 \\to$ **Select $A_2$**. Room is busy until $T=3$.\n- **Evaluate $A_3$ `(1, 4)`:** $S_3 = 1 < 3 \\to$ Reject (overlaps).\n- **Evaluate $A_4$ `(3, 5)`:** $S_4 = 3 \\ge 3 \\to$ **Select $A_4$**. Room is busy until $T=5$.\n- **Evaluate $A_5$ `(5, 7)`:** $S_5 = 5 \\ge 5 \\to$ **Select $A_5$**. Room is busy until $T=7$.\n- **Evaluate $A_6$ `(5, 8)`:** $S_6 = 5 < 7 \\to$ Reject (overlaps).\n- **Evaluate $A_7$ `(8, 9)`:** $S_7 = 8 \\ge 7 \\to$ **Select $A_7$**. Room is busy until $T=9$.\n\n**Conclusion**\n\nThe maximum set of compatible activities is $\\{(0, 2), (2, 3), (3, 5), (5, 7), (8, 9)\\}$.\n\nThe maximum number of activities that can be scheduled is **5**. The answer is correct.",
+        "generated": null
+      },
+      "sourcePage": 5
+    },
+    {
+      "num": 4,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "You are given a list of `7` activities to be conducted in a single available room, each activity $i$ represented by **(start time($S_i$), finish time($F_i$))**. If any activity finishes at time `T`, then another activity can be started at time `T` or afterwards.\n\n**Activities:** `[(1, 4), (3, 5), (0, 2), (2, 3), (5, 8), (8, 9), (5, 7)]`\n\nIn the previous **question-3**, each activity `i` has a start time $S_i$ and a finish time $F_i$ where $S_i < F_i$. Two or more activities can not perform simultaneously. Activity `i` and `j` are said to be non-conflicting if ___.",
+      "options": [
+        {
+          "key": "a",
+          "md": "$S_i \\le F_j$"
+        },
+        {
+          "key": "b",
+          "md": "$S_j \\le F_i$"
+        },
+        {
+          "key": "c",
+          "md": "$S_i \\ge F_j \\ or \\ S_j \\ge F_i$"
+        },
+        {
+          "key": "d",
+          "md": "$S_i \\le S_j \\ and \\ F_i \\le F_j$"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "**Definition of Compatibility:** Two activities $i$ and $j$ are non-conflicting (mutually compatible) if their operational intervals $[S_i, F_i)$ and $[S_j, F_j)$ do not overlap.\n\n**Condition:** This means either activity $j$ finishes before or at the moment activity $i$ starts ($S_i \\ge F_j$), or activity $i$ finishes before or at the moment activity $j$ starts ($S_j \\ge F_i$). Therefore, the formal non-conflicting condition is:\n\n$S_i \\ge F_j \\quad \\text{or} \\quad S_j \\ge F_i$\n\n**Why other options are incorrect:**\n\n- **(a)** $S_i \\le F_j$ does not prevent overlap; for example, if activity $i$ is $[1, 5)$ and activity $j$ is $[2, 4)$, $S_i \\le F_j$ holds ($1 \\le 4$), but they conflict.\n- **(b)** Similarly, $S_j \\le F_i$ allows substantial overlap between the two intervals.\n- **(d)** This describes a relative ordering of start and finish points, not mutual exclusion. For instance, if $i = [1, 5)$ and $j = [2, 6)$, both $S_i \\le S_j$ and $F_i \\le F_j$ are satisfied, yet they heavily overlap.",
+        "generated": null
+      },
+      "sourcePage": 7
+    },
+    {
+      "num": 5,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "You are given a list of `7` activities to be conducted in a single available room, each activity $i$ represented by **(start time($S_i$), finish time($F_i$))**. If any activity finishes at time `T`, then another activity can be started at time `T` or afterwards.\n\n**Activities:** `[(1, 4), (3, 5), (0, 2), (2, 3), (5, 8), (8, 9), (5, 7)]`\n\nWhich of the following greedy strategy would always work correctly for the problem scenario given in the previous **question-3** ?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Always choose the activity whose `start_time` is the earliest."
+        },
+        {
+          "key": "b",
+          "md": "Always choose the activity whose `finish_time` is the earliest."
+        },
+        {
+          "key": "c",
+          "md": "Always chose the activity that overlaps the minimum number of other activities."
+        },
+        {
+          "key": "d",
+          "md": "Always choose the activity spanning the shortest interval."
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "**Why (b) is optimal:** Choosing the activity with the **earliest finish time** leaves the maximum possible remaining time for subsequent activities. By freeing up the resource as early as possible, it guarantees the greedy-choice property and an optimal substructure, provably yielding a maximum-size set of mutually compatible activities.\n\n**Counterexamples for other heuristics:**\n\n- **(a) Earliest start time:** Fails when an early-starting activity spans an excessively long duration.\n  - *Counterexample:* $[0, 10)$, $[1, 2)$, $[2, 3)$, $[3, 4)$.\n  - Selecting earliest start picks $[0, 10)$ (total: 1), whereas the optimal schedule is $\\{[1, 2), [2, 3), [3, 4)\\}$ (total: 3).\n- **(c) Minimum overlapping activities:** Fails in certain clustered configurations where choosing the activity with fewer overlaps blocks multiple optimal chains.\n  - *Counterexample:* Consider 11 activities:\n    - Center row: 4 disjoint activities: $[0, 3)$, $[3, 6)$, $[6, 9)$, $[9, 12)$ (optimal total: 4).\n    - An activity $X = [2, 7)$ overlapping only the first 3 activities.\n    - Add multiple overlapping pairs around the ends to make the degree of overlap for the 4-activity set higher than $X$. Picking $X$ first because it has fewer local overlaps breaks the chain and achieves suboptimal results.\n- **(d) Shortest interval (duration):** Fails when a short activity sits in the middle of two longer, non-conflicting activities.\n  - *Counterexample:* $[0, 5)$, $[4, 6)$, $[5, 10)$.\n  - Shortest duration is $[4, 6)$ (length 2). Picking it conflicts with both $[0, 5)$ and $[5, 10)$, yielding only 1 activity instead of the optimal 2: $\\{[0, 5), [5, 10)\\}$.",
+        "generated": null
+      },
+      "sourcePage": 8
+    },
+    {
+      "num": 6,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "You are given the following list of **8** meeting requests with start time, and end time.\n\n| Meeting Id | Start Time | End Time |\n|---|---|---|\n| 1 | 1 | 4 |\n| 2 | 1 | 2 |\n| 3 | 5 | 8 |\n| 4 | 7 | 10 |\n| 5 | 6 | 8 |\n| 6 | 11 | 16 |\n| 7 | 15 | 20 |\n| 8 | 14 | 17 |\n\nEach meeting requires its own conference room. Your goal is to schedule all meetings in the minimum number of conference rooms. Assume that if any meeting ends at time `t`  then another meeting can start at time `t` or afterwards in the same room.\n\nThe minimum number of conference rooms required to schedule all meetings is ___.",
+      "options": null,
+      "answer": 3,
+      "explanation": {
+        "official": "The problem asks for the minimum number of conference rooms required to schedule all meetings, which corresponds to finding the **maximum number of overlapping meetings at any point in time**.\n\n**Meeting Intervals**\n\nThe 8 given meetings are:\n\n- $M_1 : [1, 4)$\n- $M_2 : [1, 2)$\n- $M_3 : [5, 8)$\n- $M_4 : [7, 10)$\n- $M_5 : [6, 8)$\n- $M_6 : [11, 16)$\n- $M_7 : [15, 20)$\n- $M_8 : [14, 17)$\n\n**Chronological Event Point Analysis**\n\nSince a meeting ending at time $t$ frees the room so that another meeting can start at time $t$, **end events take precedence over start events at the same timestamp**.\n\nSorting all start (+1) and end (-1) times chronologically:\n\n| Time | Event Type | Meeting | Active Meetings Count |\n|---|---|---|---|\n| 1 | Start | $M_1$ | 1 |\n| 1 | Start | $M_2$ | **2** |\n| 2 | End | $M_2$ | 1 |\n| 4 | End | $M_1$ | 0 |\n| 5 | Start | $M_3$ | 1 |\n| 6 | Start | $M_5$ | 2 |\n| 7 | Start | $M_4$ | **3** |\n| 8 | End | $M_3, M_5$ | 1 |\n| 10 | End | $M_4$ | 0 |\n| 11 | Start | $M_6$ | 1 |\n| 14 | Start | $M_8$ | 2 |\n| 15 | Start | $M_7$ | **3** |\n| 16 | End | $M_6$ | 2 |\n| 17 | End | $M_8$ | 1 |\n| 20 | End | $M_7$ | 0 |\n\n**Room Allocation Verification**\n\nThe peak concurrent overlap occurs at:\n\n- Time interval $[7, 8)$: $M_3, M_5, M_4$ are active simultaneously (3 rooms).\n- Time interval $[15, 16)$: $M_6, M_8, M_7$ are active simultaneously (3 rooms).\n\nA valid 3-room schedule:\n\n- **Room 1:** $M_1[1, 4) \\to M_3[5, 8) \\to M_6[11, 16)$\n- **Room 2:** $M_2[1, 2) \\to M_5[6, 8) \\to M_8[14, 17)$\n- **Room 3:** $M_4[7, 10) \\to M_7[15, 20)$\n\nThe minimum number of conference rooms required is **3**. The answer is correct.",
+        "generated": null
+      },
+      "sourcePage": 9
+    },
+    {
+      "num": 7,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "Consider the following tasks  T1, T2, .. T9.\n\n| Task | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | T9 |\n|---|---|---|---|---|---|---|---|---|---|\n| Profit | 25 | 30 | 50 | 28 | 28 | 20 | 33 | 26 | 35 |\n| Deadline | 7 | 2 | 5 | 3 | 4 | 5 | 2 | 7 | 3 |\n\nThe execution of each task requires one unit of time. We can execute one task at a time. Each task $T_i$ has profit $P_i$ and a deadline $D_i$. Profit $P_i$ is earned if completion time of $Ti$ <= deadline $Di$.\n\nWhat is the maximum profit that can be made considering the above data ? Consider that start time of the first selected job is 0.",
+      "options": null,
+      "answer": 227,
+      "explanation": {
+        "official": "To determine the maximum profit, we apply the standard **Greedy Job Sequencing with Deadlines** algorithm:\n\n1. **Sort all tasks in descending order of profit.**\n2. For each task, allocate it to the **latest possible free time slot** $\\le$ its deadline (i.e., in the interval $[t-1, t]$ where $t \\le \\text{deadline}$).\n3. If no such slot is available, discard the task.\n\n**Task Details & Sorting**\n\nFrom the input table:\n\n- $T_1 : (P=25, D=7)$\n- $T_2 : (P=30, D=2)$\n- $T_3 : (P=50, D=5)$\n- $T_4 : (P=28, D=3)$\n- $T_5 : (P=28, D=4)$\n- $T_6 : (P=20, D=5)$\n- $T_7 : (P=33, D=2)$\n- $T_8 : (P=26, D=7)$\n- $T_9 : (P=35, D=3)$\n\nThe maximum deadline is $D_{\\max} = 7$, meaning there are 7 unit slots:\n\nSlot 1: $[0, 1]$, Slot 2: $[1, 2]$, Slot 3: $[2, 3]$, Slot 4: $[3, 4]$, Slot 5: $[4, 5]$, Slot 6: $[5, 6]$, Slot 7: $[6, 7]$.\n\n**Sorted in descending order of profit:**\n\n| Task | Profit | Deadline |\n|---|---|---|\n| $T_3$ | 50 | 5 |\n| $T_9$ | 35 | 3 |\n| $T_7$ | 33 | 2 |\n| $T_2$ | 30 | 2 |\n| $T_4$ | 28 | 3 |\n| $T_5$ | 28 | 4 |\n| $T_8$ | 26 | 7 |\n| $T_1$ | 25 | 7 |\n| $T_6$ | 20 | 5 |\n\n**Step-by-Step Slot Allocation**\n\n- **$T_3$ ($P=50, D=5$):** Slot 5 $[4, 5]$ is free $\\to$ **Assign $T_3$ to Slot 5**.\n- **$T_9$ ($P=35, D=3$):** Slot 3 $[2, 3]$ is free $\\to$ **Assign $T_9$ to Slot 3**.\n- **$T_7$ ($P=33, D=2$):** Slot 2 $[1, 2]$ is free $\\to$ **Assign $T_7$ to Slot 2**.\n- **$T_2$ ($P=30, D=2$):** Slots 2 and 1: Slot 2 is filled, but Slot 1 $[0, 1]$ is free $\\to$ **Assign $T_2$ to Slot 1**.\n- **$T_4$ ($P=28, D=3$):** Slots $\\le 3$ (Slots 1, 2, 3) are all occupied $\\to$ **Discard $T_4$**.\n- **$T_5$ ($P=28, D=4$):** Slot 4 $[3, 4]$ is free $\\to$ **Assign $T_5$ to Slot 4**.\n- **$T_8$ ($P=26, D=7$):** Slot 7 $[6, 7]$ is free $\\to$ **Assign $T_8$ to Slot 7**.\n- **$T_1$ ($P=25, D=7$):** Slot 7 is filled, but Slot 6 $[5, 6]$ is free $\\to$ **Assign $T_1$ to Slot 6**.\n- **$T_6$ ($P=20, D=5$):** Slots $\\le 5$ (Slots 1 to 5) are all occupied $\\to$ **Discard $T_6$**.\n\n**Schedule & Profit Calculation**\n\n| Time Slot | Scheduled Task | Profit Earned |\n|---|---|---|\n| $[0, 1]$ | $T_2$ | 30 |\n| $[1, 2]$ | $T_7$ | 33 |\n| $[2, 3]$ | $T_9$ | 35 |\n| $[3, 4]$ | $T_5$ | 28 |\n| $[4, 5]$ | $T_3$ | 50 |\n| $[5, 6]$ | $T_1$ | 25 |\n| $[6, 7]$ | $T_8$ | 26 |\n\n$\\text{Total Maximum Profit} = 30 + 33 + 35 + 28 + 50 + 25 + 26 = \\mathbf{227}$\n\nThe answer is **227**.",
+        "generated": null
+      },
+      "sourcePage": 11
+    },
+    {
+      "num": 8,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following tasks  T1, T2, .. T9.\n\n| Task | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | T9 |\n|---|---|---|---|---|---|---|---|---|---|\n| Profit | 25 | 30 | 50 | 28 | 28 | 20 | 33 | 26 | 35 |\n| Deadline | 7 | 2 | 5 | 3 | 4 | 5 | 2 | 7 | 3 |\n\nThe execution of each task requires one unit of time. We can execute one task at a time. Each task $T_i$ has profit $P_i$ and a deadline $D_i$. Profit $P_i$ is earned if completion time of $Ti$ <= deadline $Di$.\n\nWhich of the following greedy strategy would always work correctly for the given problem scenario in previous **question-7**?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Always choose the task which has the maximum profit."
+        },
+        {
+          "key": "b",
+          "md": "Always choose the task which has the latest deadline."
+        },
+        {
+          "key": "c",
+          "md": "Repeatedly select the remaining task with the highest profit and assign it to the latest available time slot not exceeding its deadline."
+        },
+        {
+          "key": "d",
+          "md": "Always choose that task which has the earliest deadline and least profit."
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "**Why (c) is optimal:** This is the complete and formal definition of the greedy algorithm for **Job Sequencing with Deadlines**.\n\n1. Processing tasks in descending order of profit ensures that higher-reward jobs are prioritized.\n2. Placing each accepted job in the **latest possible free slot before or at its deadline** leaves earlier time slots open for other high-profit jobs that might have tighter, earlier deadlines.\n\n**Why other options are incorrect/incomplete:**\n\n- **(a)** Selecting solely based on maximum profit without specifying the slot assignment strategy is incomplete. If high-profit tasks are scheduled arbitrarily at earlier slots (e.g., placing a job with deadline 5 at slot 1 instead of slot 5), they can unnecessarily block jobs that strictly require slot 1.\n- **(b)** Choosing by latest deadline ignores profits entirely and can prioritize low-value tasks over high-value ones.\n- **(d)** Picking tasks with the least profit is completely counterproductive to maximizing total profit.",
+        "generated": null
+      },
+      "sourcePage": 14
+    },
+    {
+      "num": 9,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "Let you have a single positive integer `x`, which is initially equal to1. You are given a positive integer `n` where `n > x`.\n\nIn each step, you can either increment `x` by 1 or double `x`. Your goal is to produce a target value `n` in minimum number of steps.\n\nFor example, you can produce the integer n = 10 in four steps as follows:\n\n$1(+1) \\to 2(*2) \\to 4(+1) \\to 5(*2) \\to 10$\n\nWhat is the minimum number of steps required if n = 664 ?",
+      "options": null,
+      "answer": 12,
+      "explanation": {
+        "official": "To find the minimum number of steps to reach $n = 664$ starting from $x = 1$, work backwards from $n$ to $1$:\n\n- If the current number is **even**, divide by 2 (corresponding to doubling).\n- If the current number is **odd**, subtract 1 (corresponding to incrementing).\n\nWorking backwards greedily minimizes the operations because dividing by 2 halves the value in a single step whenever possible.\n\n**Step-by-Step Backtracking from 664 to 1**\n\n1. $664 \\div 2 = 332$ (Step 1)\n2. $332 \\div 2 = 166$ (Step 2)\n3. $166 \\div 2 = 83$ (Step 3)\n4. $83 - 1 = 82$ (Step 4)\n5. $82 \\div 2 = 41$ (Step 5)\n6. $41 - 1 = 40$ (Step 6)\n7. $40 \\div 2 = 20$ (Step 7)\n8. $20 \\div 2 = 10$ (Step 8)\n9. $10 \\div 2 = 5$ (Step 9)\n10. $5 - 1 = 4$ (Step 10)\n11. $4 \\div 2 = 2$ (Step 11)\n12. $2 \\div 2 = 1$ (Step 12)\n\n**Verification (Forward Order)**\n\n$1 \\xrightarrow{\\times 2} 2 \\xrightarrow{\\times 2} 4 \\xrightarrow{+1} 5 \\xrightarrow{\\times 2} 10 \\xrightarrow{\\times 2} 20 \\xrightarrow{\\times 2} 40 \\xrightarrow{+1} 41 \\xrightarrow{\\times 2} 82 \\xrightarrow{+1} 83 \\xrightarrow{\\times 2} 166 \\xrightarrow{\\times 2} 332 \\xrightarrow{\\times 2} 664$\n\nTotal steps taken: **12**.\n\nAlternatively, using the binary representation of $664$:\n\n- $664 = 512 + 128 + 16 + 8 = (1010011000)_2$\n- Length of binary string $L = 10$ (which requires $L-1 = 9$ doublings).\n- Number of set bits $= 4$. Starting from the most significant bit (which represents the starting 1), there are $4 - 1 = 3$ additions of 1.\n- Total steps = $9 \\text{ (doublings)} + 3 \\text{ (increments)} = 12$.\n\nThe answer is **12**.",
+        "generated": null
+      },
+      "sourcePage": 15
+    },
+    {
+      "num": 10,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "**Common Statement for Question 10 & 11**\n\nLet `coins` be a list of `k` coin denominations (positive integers) that are available in as much quantity as you want. You want to pay a sum of Rupees `x` using as few coins as possible from the coin denominations given in the list `coins`.\n\nConsider the following function **minimumCoins(coins, x)** to calculate the minimum number of coins that can be used to pay the amount `x`.\n\n```python\ndef minimumCoins(coins, x):\n  numCoins = 0\n  coins.sort()\n  while (x > 0):\n    large = findLargestCoinLessThan_k(coins, x)\n    if (large == None):\n      return None\n    else:\n      x = x - large\n      numCoins += 1\n  return numCoins\n\ndef findLargestCoinLessThan_k(coins, k):\n  i = len(coins) - 1\n  while (i >= 0):\n    if (coins[i] <= k):\n      return coins[i]\n    i -= 1\n  return None\n```\n\nThe function **minimumCoins(coins, x)** is an example of a greedy technique.",
+      "options": [
+        {
+          "key": "a",
+          "md": "True"
+        },
+        {
+          "key": "b",
+          "md": "False"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "**Greedy Nature:** At every single iteration of the `while (x > 0)` loop, the function calls `findLargestCoinLessThan_k(coins, x)` to pick the **largest possible coin denomination** that does not exceed the remaining target amount `x`.\n\n**No Backtracking:** Once a coin is chosen and subtracted from `x`, that choice is permanent. It never explores other combinations or reconsiders previous choices if the picked denomination later leads to a suboptimal total or fails to make change.\n\nMaking the locally optimal choice (the largest coin right now) in hopes of arriving at the global optimum (minimum total coins) is the classic hallmark of a **Greedy Algorithm**.",
+        "generated": null
+      },
+      "sourcePage": 17
+    },
+    {
+      "num": 11,
+      "type": "msq",
+      "marks": 1.0,
+      "stem": "**Common Statement for Question 10 & 11**\n\nLet `coins` be a list of `k` coin denominations (positive integers) that are available in as much quantity as you want. You want to pay a sum of Rupees `x` using as few coins as possible from the coin denominations given in the list `coins`.\n\nConsider the following function **minimumCoins(coins, x)** to calculate the minimum number of coins that can be used to pay the amount `x`.\n\n```python\ndef minimumCoins(coins, x):\n  numCoins = 0\n  coins.sort()\n  while (x > 0):\n    large = findLargestCoinLessThan_k(coins, x)\n    if (large == None):\n      return None\n    else:\n      x = x - large\n      numCoins += 1\n  return numCoins\n\ndef findLargestCoinLessThan_k(coins, k):\n  i = len(coins) - 1\n  while (i >= 0):\n    if (coins[i] <= k):\n      return coins[i]\n    i -= 1\n  return None\n```\n\nChoose the counter-example to prove that, strategy in given function is not optimum.",
+      "options": [
+        {
+          "key": "a",
+          "md": "coins = [1, 6, 10, 15] and x = 24"
+        },
+        {
+          "key": "b",
+          "md": "coins = [20, 10, 1, 5] and x = 25"
+        },
+        {
+          "key": "c",
+          "md": "coins = [1, 2, 8, 9, 5, 10] and x = 17"
+        },
+        {
+          "key": "d",
+          "md": "coins = [1, 2, 5, 10, 25] and x = 40"
+        },
+        {
+          "key": "e",
+          "md": "coins = [1, 3, 4, 5, 6] and x = 20"
+        }
+      ],
+      "answer": [
+        "a",
+        "c",
+        "e"
+      ],
+      "explanation": {
+        "official": "A test case serves as a valid **counter-example** if the greedy strategy (`minimumCoins`) produces a total number of coins that is strictly greater than the true global minimum (or fails to make change entirely).\n\n**Step-by-Step Evaluation**\n\n**(a)** `coins = [1, 6, 10, 15]`, `x = 24`\n\n- **Greedy approach:**\n  - Largest coin $\\le 24$ is `15`: remaining $24 - 15 = 9$ (1 coin)\n  - Largest coin $\\le 9$ is `6`: remaining $9 - 6 = 3$ (2 coins)\n  - Largest coin $\\le 3$ is `1`: takes three `1` coins (5 coins total: $15 + 6 + 1 + 1 + 1$)\n  - **Greedy count = 5**\n- **Optimal approach:**\n  - Two `10` coins and four `1`s gives 6 coins, but four `6` coins gives: $6 + 6 + 6 + 6 = 24$ (**4 coins**).\n  - Or $10 + 10 + ...$ no, $6 \\times 4 = 24$ uses **4 coins**.\n- Since $5 > 4$, the greedy choice is suboptimal.\n\n  **Result: Counter-example**\n\n**(b)** `coins = [20, 10, 1, 5]`, `x = 25`\n\n- **Greedy approach:**\n  - Sorted: `[1, 5, 10, 20]`\n  - Largest $\\le 25$ is `20`: remaining $5$\n  - Largest $\\le 5$ is `5`: remaining $0$\n  - Coins used: $20 + 5$ (**2 coins**)\n- **Optimal count:** No single coin equals 25, so the theoretical minimum is 2 coins.\n- Greedy achieves the optimum.\n\n  **Result: Not a counter-example**\n\n**(c)** `coins = [1, 2, 8, 9, 5, 10]`, `x = 17`\n\n- **Greedy approach:**\n  - Sorted: `[1, 2, 5, 8, 9, 10]`\n  - Largest $\\le 17$ is `10`: remaining $17 - 10 = 7$ (1 coin)\n  - Largest $\\le 7$ is `5`: remaining $7 - 5 = 2$ (2 coins)\n  - Largest $\\le 2$ is `2`: remaining $2 - 2 = 0$ (3 coins)\n  - Coins used: $10 + 5 + 2$ (**3 coins**)\n- **Optimal approach:**\n  - $9 + 8 = 17$ uses only **2 coins**.\n- Since $3 > 2$, greedy fails to find the minimal set.\n\n  **Result: Counter-example**\n\n**(d)** `coins = [1, 2, 5, 10, 25]`, `x = 40`\n\n- **Greedy approach:**\n  - Sorted: `[1, 2, 5, 10, 25]`\n  - Largest $\\le 40$ is `25`: remaining $40 - 25 = 15$ (1 coin)\n  - Largest $\\le 15$ is `10`: remaining $15 - 10 = 5$ (2 coins)\n  - Largest $\\le 5$ is `5`: remaining $5 - 5 = 0$ (3 coins)\n  - Coins used: $25 + 10 + 5 = 40$ (**3 coins**)\n- **Optimal approach:**\n  - Can we make 40 with 2 coins? The max sum of 2 coins is $25 + 25 = 50$, $25 + 10 = 35 < 40$. Thus, 2 coins are impossible. The minimum possible is 3 coins (e.g., $25 + 10 + 5$ or $10 + 10 + 10$ is 4).\n- Greedy achieves the optimal answer of 3.\n\n  **Result: Not a counter-example**\n\n**(e)** `coins = [1, 3, 4, 5, 6]`, `x = 20`\n\n- **Greedy approach:**\n  - Sorted: `[1, 3, 4, 5, 6]`\n  - Largest $\\le 20$ is `6`: $20 - 6 = 14$ (1 coin)\n  - Largest $\\le 14$ is `6`: $14 - 6 = 8$ (2 coins)\n  - Largest $\\le 8$ is `6`: $8 - 6 = 2$ (3 coins)\n  - Largest $\\le 2$ is `1`: $2 - 1 = 1$ (4 coins)\n  - Largest $\\le 1$ is `1`: $1 - 1 = 0$ (5 coins)\n  - Coins used: $6 + 6 + 6 + 1 + 1$ (**5 coins**)\n- **Optimal approach:**\n  - Four `5` coins: $5 + 5 + 5 + 5 = 20$ (**4 coins**).\n- Since $5 > 4$, greedy is suboptimal.\n\n  **Result: Counter-example**\n\nThe correct counter-examples are **(a), (c), and (e)**.",
+        "generated": null
+      },
+      "sourcePage": 18
+    }
+  ],
+  "assets": {}
+}

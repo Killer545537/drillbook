@@ -1,0 +1,262 @@
+{
+  "course": "noc26_cs173",
+  "week": 9,
+  "questions": [
+    {
+      "num": 1,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "How does the minimum cut relate to the maximum flow in a flow network?",
+      "options": [
+        {
+          "key": "a",
+          "md": "The minimum cut equals the maximum flow"
+        },
+        {
+          "key": "b",
+          "md": "The minimum cut is always greater than the maximum flow"
+        },
+        {
+          "key": "c",
+          "md": "The minimum cut is always smaller than the maximum flow"
+        },
+        {
+          "key": "d",
+          "md": "The minimum cut is unrelated to the maximum flow"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "By the **Max-Flow Min-Cut Theorem**, the value of the maximum flow from the source $s$ to the sink $t$ is exactly equal to the capacity of the minimum cut separating $s$ and $t$.\n\nTherefore,\n\n$$\\boxed{\\text{Maximum Flow} = \\text{Minimum Cut}}$$\n\nHence, **(a)** is correct.",
+        "generated": null
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 2,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the network given below with source $s$ and sink $t$, with the numbers on the edges denoting maximum capacity across a particular edge.\n\n![](asset:b79b347a41db7d4e1e452554df65cc7fc2f1163120b23bb3f5cd98fc40777414)\n\nWhich of the following edges form a **valid min cut** in the given network?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Edges $\\{AC, AD, DT\\}$"
+        },
+        {
+          "key": "b",
+          "md": "Edges $\\{SB, BC, BD\\}$"
+        },
+        {
+          "key": "c",
+          "md": "Edges $\\{SA, SB\\}$"
+        },
+        {
+          "key": "d",
+          "md": "Edges $\\{AC, AD, BC, BD\\}$"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "A **cut** separates the source $S$ and sink $T$ into two sets. The edges crossing from the source side to the sink side form the cut.\n\nFor option (d), consider:\n\n$$\\{S, A, B\\} \\quad \\text{and} \\quad \\{C, D, T\\}$$\n\nThe edges crossing this cut are:\n\n$$AC,\\ AD,\\ BC,\\ BD$$\n\nTheir total capacity is:\n\n$$4+2+2+3=11$$\n\nThis is the minimum cut capacity. Therefore, **(d)** is the correct answer.",
+        "generated": null
+      },
+      "sourcePage": 3
+    },
+    {
+      "num": 3,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "You need to remove some of the edges from the below given graph $G$ to make the vertices $s$ and $t$ disconnected. The cost of removing edges is equal to the sum of capacities of those edges.\n\n![](asset:d3196b563904b99a3a2220ce6068a9e09e68c35531e023741a70e54f347c604f)\n\nWhat will be the minimum cost to make $s$ and $t$ disconnected?",
+      "options": null,
+      "answer": 23,
+      "explanation": {
+        "official": "Consider the cut with:\n\n$$\\{s, a, c, d\\}$$\n\non one side and\n\n$$\\{b, t\\}$$\n\non the other side.\n\nThe edges crossing from the first set to the second set are:\n\n$$a \\to b = 12 \\qquad d \\to b = 7 \\qquad d \\to t = 4$$\n\nTherefore, the cut cost is:\n\n$$12 + 7 + 4 = \\boxed{23}$$\n\nRemoving these three edges disconnects $s$ from $t$.\n\nHence, the **minimum cost to make $s$ and $t$ disconnected is** $\\boxed{23}$.",
+        "generated": null
+      },
+      "sourcePage": 4
+    },
+    {
+      "num": 4,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "You need to remove some of the edges from the below given graph $G$ to make the vertices $s$ and $t$ disconnected. The cost of removing edges is equal to the sum of capacities of those edges.\n\n![](asset:d3196b563904b99a3a2220ce6068a9e09e68c35531e023741a70e54f347c604f)\n\nIn the previous **Question 3**, we want to increase the maximum flow by capacity 2 from the vertex $s$ to $t$. Select the edge, if we increase the capacity of that edge by 2, the maximum flow from $s$ to $t$ should be increased by 2.",
+      "options": [
+        {
+          "key": "a",
+          "md": "(a, b)"
+        },
+        {
+          "key": "b",
+          "md": "(d, b)"
+        },
+        {
+          "key": "c",
+          "md": "(b, t)"
+        },
+        {
+          "key": "d",
+          "md": "(d, t)"
+        },
+        {
+          "key": "e",
+          "md": "(c, d)"
+        }
+      ],
+      "answer": "d",
+      "explanation": {
+        "official": "The original minimum cut has capacity:\n\n$$(a,b)+(d,b)+(d,t)=12+7+4=23$$\n\nIf the capacity of $(d,t)$ is increased by 2, this minimum cut increases from $23$ to $25$. The other cuts have capacity at least $25$, so the maximum flow also increases by 2.\n\nTherefore, increasing the capacity of $(d,t)$ by 2 increases the maximum flow by 2.",
+        "generated": null
+      },
+      "sourcePage": 5
+    },
+    {
+      "num": 5,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "You need to remove some of the edges from the below given graph $G$ to make the vertices $s$ and $t$ disconnected. The cost of removing edges is equal to the sum of capacities of those edges.\n\n![](asset:58e46fef522b1305bddf33488d59b86069b399f0f5c91e3e93a634616becfd6a)\n\nWhat will be the minimum cost to make $s$ and $t$ disconnected?",
+      "options": null,
+      "answer": 17,
+      "explanation": {
+        "official": "Consider the cut with:\n\n$$\\{s, a, b, c, e\\}$$\n\non one side and\n\n$$\\{d, f, t\\}$$\n\non the other side.\n\nThe edges crossing this cut are:\n\n$$(a, d) = 3, \\quad (c, f) = 2, \\quad (e, d) = 3, \\quad (e, f) = 4, \\quad (e, t) = 5$$\n\nTherefore, the cut capacity is:\n\n$$3 + 2 + 3 + 4 + 5 = \\boxed{17}$$\n\nBy the **Max-Flow Min-Cut Theorem**, this is the minimum cost required to disconnect $s$ from $t$.\n\nHence, the answer is **17**.",
+        "generated": null
+      },
+      "sourcePage": 6
+    },
+    {
+      "num": 6,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the network given below with source $0$ and sink $5$, with the numbers on the edges denoting maximum capacity across a particular edge.\n\n![](asset:c8d718980e8c3978fa0891f8049eba9607318b86cd41d0c14e39bfcf08a66621)\n\nWhich of the following edges form a **valid min cut** in the given network?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Edges $\\{(1,3),(2,4)\\}$"
+        },
+        {
+          "key": "b",
+          "md": "Edges $\\{(1,3),(4,3)\\}$"
+        },
+        {
+          "key": "c",
+          "md": "Edges $\\{(1,2),(2,4)\\}$"
+        },
+        {
+          "key": "d",
+          "md": "Edges $\\{(2,1),(1,3),(3,4)\\}$"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "Consider the partition:\n\n$$\\{0,1,2\\} \\quad \\text{and} \\quad \\{3,4,5\\}$$\n\nThe edges crossing this cut are:\n\n$$(1,3) \\text{ with capacity } 5$$\n\nand\n\n$$(2,4) \\text{ with capacity } 10$$\n\nSo the cut capacity is:\n\n$$5+10=15$$\n\nThis is a valid minimum cut. Therefore, **option (a)** is correct.",
+        "generated": null
+      },
+      "sourcePage": 7
+    },
+    {
+      "num": 7,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Recall that, an (s, t) - cut is a partition of the vertices into disjoint subsets S and T such that S ∪ T = V and S ∩ T = ∅, where s ∈ S and t ∈ T. The capacity of a cut is the sum of the capacities of the edges that start in S and end in T.\n\nLet G (V, E) be an undirected graph with V as the vertex set an E as the edge set. Let (S, T) and (S', T') be the minimum (s, t) - cuts in G. Which of the following statement(s) is/are correct?\n\nI) (S ∩ S', T ∪ T') is also a min (s, t) - cut in G.\n\nII) (S ∪ S', T ∩ T') is also a min (s, t) - cut in G.",
+      "options": [
+        {
+          "key": "a",
+          "md": "Only statement (I) is Correct"
+        },
+        {
+          "key": "b",
+          "md": "Only statement (II) is Correct"
+        },
+        {
+          "key": "c",
+          "md": "Both are Correct"
+        },
+        {
+          "key": "d",
+          "md": "Both are Incorrect"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "Statement (I) is correct: If $(S,T)$ and $(S',T')$ are minimum cuts, then $(S \\cap S', T \\cup T')$ is also a minimum cut.\n\nStatement (II) is correct: Similarly, $(S \\cup S', T \\cap T')$ is also a minimum cut.\n\nThese properties follow from the submodularity of the cut-capacity function. If both original cuts have minimum capacity $k$, the sum of the capacities of their intersection and union cuts cannot exceed $2k$. Since neither cut can have capacity less than $k$, both must have capacity exactly $k$.\n\nTherefore, both statements are correct, making option (c) the correct answer.",
+        "generated": null
+      },
+      "sourcePage": 9
+    },
+    {
+      "num": 8,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "**Common Statement for Question 8 and 9**\n\nConsider the network given below with source $s$ and sink $t$, with the numbers on the edges denoting maximum capacity across a particular edge.\n\n![](asset:ff616031d957be3390910a327712b6e0830267ff9250df9d310201bad832b34e)\n\nIf we increase the capacity of both edges `(i,j)` and `(i,k)` by 1, the maximum flow from $s$ to $t$ will increase by 1.",
+      "options": [
+        {
+          "key": "a",
+          "md": "True"
+        },
+        {
+          "key": "b",
+          "md": "False"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "The maximum flow cannot increase by 1 by increasing the capacities of $(i,j)$ and $(i,k)$, because the bottleneck is on the **sink side**.\n\nThe edges entering $t$ are:\n\n$$(j,t)=3, \\qquad (k,t)=2$$\n\nSo the total capacity into $t$ is:\n\n$$3+2=5$$\n\nIncreasing the capacities of $(i,j)$ and $(i,k)$ does not increase the capacity of the edges entering $t$. Therefore, the maximum flow cannot increase beyond this bottleneck.\n\nHence, the statement is **False**, and the correct answer is **(b)**.",
+        "generated": null
+      },
+      "sourcePage": 10
+    },
+    {
+      "num": 9,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "**Common Statement for Question 8 and 9**\n\nConsider the network given below with source $s$ and sink $t$, with the numbers on the edges denoting maximum capacity across a particular edge.\n\n![](asset:ff616031d957be3390910a327712b6e0830267ff9250df9d310201bad832b34e)\n\nIf we Increase the capacity of both edges `(h,i)` and `(i,j)` by 1, the maximum flow from $s$ to $t$ will increase by 1.",
+      "options": [
+        {
+          "key": "a",
+          "md": "True"
+        },
+        {
+          "key": "b",
+          "md": "False"
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "Increasing the capacities of both $(h,i)$ and $(i,j)$ by 1 increases the capacity available along the route toward $j$ and subsequently to $t$. The additional capacity on these edges allows one more unit of flow to be sent from $s$ to $t$.\n\nTherefore, the maximum flow increases by **1**, so the statement is **True**.",
+        "generated": null
+      },
+      "sourcePage": 11
+    }
+  ],
+  "assets": {
+    "b79b347a41db7d4e1e452554df65cc7fc2f1163120b23bb3f5cd98fc40777414": {
+      "kind": "diagram",
+      "text": "A directed weighted graph (flow network) with six nodes drawn in circles: S (source, far left), A (top, second column), B (bottom, second column), C (top, third column), D (bottom, third column), and T (sink, far right).\n\nDirected edges with weights:\n- S → A: 7\n- S → B: 6\n- A → C: 4\n- A → D: 2 (diagonal edge from A down to D)\n- B → C: 2 (diagonal edge from B up to C, crossing the A → D edge)\n- B → D: 3\n- C → T: 9\n- D → T: 5",
+      "w": 1249,
+      "h": 465
+    },
+    "d3196b563904b99a3a2220ce6068a9e09e68c35531e023741a70e54f347c604f": {
+      "kind": "diagram",
+      "text": "A directed flow network with capacities on edges, six nodes: s (source, far left), a (top left-middle), b (top right-middle), c (bottom left-middle), d (bottom right-middle), t (sink, far right).\n\nDirected edges with capacities:\n- s → a: 16\n- s → c: 13\n- a → b: 12\n- a → c: 10\n- c → a: 4 (a and c are connected by two parallel vertical edges, one going down a → c with 10 and one going up c → a with 4)\n- b → c: 9 (diagonal from b down-left to c)\n- b → t: 20\n- c → d: 14\n- d → b: 7 (vertical, upward)\n- d → t: 4",
+      "w": 1198,
+      "h": 590
+    },
+    "58e46fef522b1305bddf33488d59b86069b399f0f5c91e3e93a634616becfd6a": {
+      "kind": "diagram",
+      "text": "A directed weighted graph (flow network) with 8 nodes: s (source, far left), t (sink, far right), and a, b, c, d, e, f arranged in a grid. Layout: top row a, d; middle row s, b, e, t; bottom row c, f.\n\nDirected edges with weights (capacities):\n- s → a: 8\n- s → b: 7\n- s → c: 4\n- a → d: 3\n- a → b: 2\n- a → e: 9\n- b → e: 6\n- b → c: 5\n- c → e: 7\n- c → f: 2\n- e → d: 3\n- e → t: 5\n- e → f: 4\n- d → t: 9\n- f → t: 8",
+      "w": 1014,
+      "h": 660
+    },
+    "c8d718980e8c3978fa0891f8049eba9607318b86cd41d0c14e39bfcf08a66621": {
+      "kind": "diagram",
+      "text": "A directed weighted graph with 6 nodes (circles labeled 0 to 5). Layout: node 0 at far left middle; nodes 1 (top) and 2 (bottom) in the second column; nodes 3 (top) and 4 (bottom) in the third column; node 5 at far right middle.\n\nDirected edges with weights:\n- 0 → 1, weight 10\n- 0 → 2, weight 8\n- 1 → 2, weight 5\n- 2 → 1, weight 4\n- 1 → 3, weight 5\n- 3 → 2, weight 7\n- 2 → 4, weight 10\n- 3 → 4, weight 6\n- 4 → 3, weight 10\n- 3 → 5, weight 3\n- 4 → 5, weight 14",
+      "w": 1378,
+      "h": 804
+    },
+    "ff616031d957be3390910a327712b6e0830267ff9250df9d310201bad832b34e": {
+      "kind": "diagram",
+      "text": "An undirected weighted graph with 13 nodes: s, a, b, c, d, e, f, g, h, i, j, k, t. The layout is a chain of diamond shapes from left (s) to right (t).\n\nEdges with weights:\n- s–a: 3\n- s–b: 3\n- a–c: 2\n- b–c: 3\n- c–d: 4\n- c–e: 1\n- d–e: 3\n- d–f: 1\n- e–f: 4\n- f–g: 2\n- f–h: 3\n- f–i: 1\n- g–i: 3\n- h–i: 1\n- i–j: 2\n- i–k: 2\n- j–t: 3\n- k–t: 2\n\nLayout: s is at the far left. a is above and b below, between s and c. c is in the middle-left. d is at the top and e at the bottom, in the middle. f is to the right of d and e. g is at the top and h at the bottom, between f and i. i is to the right of f. j is at the top and k at the bottom, between i and t. t is at the far right.",
+      "w": 1434,
+      "h": 688
+    }
+  }
+}

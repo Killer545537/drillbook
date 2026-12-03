@@ -1,0 +1,256 @@
+{
+  "course": "noc26_cs173",
+  "week": 5,
+  "questions": [
+    {
+      "num": 1,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "Consider a **simple directed graph** $G$ with 55 edges with the least number of vertices possible. What will be the number of vertices in graph $G$?\n\n**Simple directed graph:** Simple directed graphs are directed graphs that have no loops (arrows that directly connect vertices to themselves) and no multiple arrows with same source and target nodes.",
+      "options": null,
+      "answer": 8,
+      "explanation": {
+        "official": "In a simple directed graph without self-loops or duplicate directed edges, each ordered pair of distinct vertices $(u, v)$ with $u \\neq v$ can form at most one directed edge.\n\nFor a graph with $V$ vertices, the maximum possible number of directed edges is:\n\n$E_{\\max} = V(V-1)$\n\nTo find the least number of vertices $V$ that can support $E = 55$ edges, we must satisfy:\n\n$V(V-1) \\geq 55$\n\n**Testing Integer Values of $V$**\n\n- For $V = 7$:\n $E_{\\max} = 7 \\times 6 = 42 < 55$ (Cannot host 55 edges)\n- For $V = 8$:\n $E_{\\max} = 8 \\times 7 = 56 \\geq 55$ (Can host up to 56 edges)\n\nSince $V = 7$ can hold at most 42 edges, at least 8 vertices are required.",
+        "generated": null
+      },
+      "sourcePage": 2
+    },
+    {
+      "num": 2,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider a simple undirected connected graph `G` with `8` vertices. Which of the following is a possible listing of the degrees of vertices in graph `G`?",
+      "options": [
+        {
+          "key": "a",
+          "md": "2, 3, 1, 4, 3, 4, 3, 3"
+        },
+        {
+          "key": "b",
+          "md": "4, 2, 2, 3, 1, 3, 3, 5"
+        },
+        {
+          "key": "c",
+          "md": "1, 2, 3, 1, 4, 2, 1, 2"
+        },
+        {
+          "key": "d",
+          "md": "1, 2, 2, 2, 2, 1, 3, 4"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "To determine which degree sequence is possible for a simple undirected connected graph with 8 vertices, we test the fundamental constraints of graph theory:\n\n1. **Handshaking Lemma:** The sum of degrees in any undirected graph must be even (i.e., there must be an even number of vertices with odd degree) because each edge contributes 2 to the total degree sum: $\\sum_{v \\in V} \\deg(v) = 2|E|$\n2. **Connectivity:** A connected graph on $n = 8$ vertices must contain at least $n - 1 = 7$ edges, so $\\sum \\deg(v) \\geq 14$, and every vertex must have a degree of at least 1 ($\\deg(v) \\geq 1$).\n3. **Havel-Hakimi Theorem:** The sequence must be graphic (realizable as a simple graph).\n\n**Evaluating the Options**\n\n- **(a)** `2, 3, 1, 4, 3, 4, 3, 3`\n  - Number of odd-degree vertices: 5 (values: 3, 1, 3, 3, 3)\n  - Sum of degrees: $2+3+1+4+3+4+3+3 = 23$ (**Odd**)\n  - **Violates the Handshaking Lemma** $\\implies$ **Impossible.**\n- **(b)** `4, 2, 2, 3, 1, 3, 3, 5`\n  - Number of odd-degree vertices: 5 (values: 3, 1, 3, 3, 5)\n  - Sum of degrees: $4+2+2+3+1+3+3+5 = 23$ (**Odd**)\n  - **Violates the Handshaking Lemma** $\\implies$ **Impossible.**\n- **(d)** `1, 2, 2, 2, 2, 1, 3, 4`\n  - Number of odd-degree vertices: 3 (values: 1, 1, 3)\n  - Sum of degrees: $1+2+2+2+2+1+3+4 = 17$ (**Odd**)\n  - **Violates the Handshaking Lemma** $\\implies$ **Impossible.**\n\n**Verifying Option (c)**\n\n- **Degree sequence:** `1, 2, 3, 1, 4, 2, 1, 2`\n- **Odd-degree count:** 4 (values: 1, 3, 1, 1) $\\implies$ Even number of odd vertices.\n- **Sum of degrees:** $1+2+3+1+4+2+1+2 = 16$ (Even, yielding $|E| = 8 \\geq 7$).\n- **Havel-Hakimi test (Sorted:** `4, 3, 2, 2, 2, 1, 1, 1`**):**\n  1. Remove `4`, subtract 1 from the next 4 elements $\\rightarrow$ `2, 1, 1, 1, 1, 1, 1`\n  2. Remove `2`, subtract 1 from the next 2 elements $\\rightarrow$ `0, 0, 1, 1, 1, 1` $\\rightarrow$ Sort: `1, 1, 1, 1, 0, 0`\n  3. Remove `1`, subtract 1 from the next 1 element $\\rightarrow$ `0, 1, 1, 0, 0` $\\rightarrow$ Sort: `1, 1, 0, 0, 0`\n  4. Remove `1`, subtract 1 from the next 1 element $\\rightarrow$ `0, 0, 0, 0, 0`\n\n  Since the reduction terminates in all zeros, the sequence is graphic and can easily form a connected graph.\n\n**Conclusion**\n\nThe only possible degree listing is **(c)**.",
+        "generated": null
+      },
+      "sourcePage": 3
+    },
+    {
+      "num": 3,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "We are given a directed connected graph, using an **adjacency list** representation. For each vertex $v$ in the graph, we want to count the number of incoming edges $(u, v)$. Which of the following is the most accurate description of the complexity of this computation? ($n$ is the number of vertices and $m$ is the number of edges).",
+      "options": [
+        {
+          "key": "a",
+          "md": "$O(n^3)$"
+        },
+        {
+          "key": "b",
+          "md": "$O(n^2)$"
+        },
+        {
+          "key": "c",
+          "md": "$O(n+m)$"
+        },
+        {
+          "key": "d",
+          "md": "$O(nm)$"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "**Algorithm & Complexity:**\n\n- In a standard adjacency list representation of a directed graph, each vertex $u$ maintains a list of its outgoing edges $(u, v)$.\n- To calculate the in-degree (number of incoming edges) for all vertices, maintain an array `in_degree` of size $n$ initialized to zeros:\n  1. Initializing the array takes $O(n)$ time.\n  2. Iterate through all $n$ adjacency lists. Across the entire iteration, every directed edge $(u, v)$ is inspected exactly once to increment `in_degree[v]`, which takes $O(m)$ time.\n- Adding both phases gives an optimal overall running time of $O(n+m)$.\n\n**Why other options are incorrect:**\n\n- **(a), (b), and (d)** are strictly looser upper bounds. An $O(n^2)$ bound typically occurs when using an adjacency matrix representation (scanning all $n \\times n$ cells), but the adjacency list allows linear traversal proportional to the size of the graph, $O(n+m)$.",
+        "generated": null
+      },
+      "sourcePage": 5
+    },
+    {
+      "num": 4,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following graph\n\n![](asset:d9b4eec5a7f394a56fc23b9c26b46c8eb0c452a5c0e2ff70380de5013e79ec0e)\n\nWhich of the following vertex sequence is possible **BFS traversals** on the graph started from node **5**? Assume that when a node has multiple neighbors, BFS would visit the numerically smaller valued node first.",
+      "options": [
+        {
+          "key": "a",
+          "md": "$5, 4, 3, 6, 1, 2$"
+        },
+        {
+          "key": "b",
+          "md": "$5, 3, 4, 6, 2, 1$"
+        },
+        {
+          "key": "c",
+          "md": "$5, 3, 4, 6, 1, 2$"
+        },
+        {
+          "key": "d",
+          "md": "$5, 6, 4, 3, 2, 1$"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "**Step-by-Step BFS Traversal**\n\n- **Adjacency lists (sorted numerically):**\n  - Node 1: $[2, 3, 4]$\n  - Node 2: $[1, 3, 6]$\n  - Node 3: $[1, 2, 4, 5]$\n  - Node 4: $[1, 3, 5, 6]$\n  - Node 5: $[3, 4, 6]$\n  - Node 6: $[2, 4, 5]$\n\n**Queue & Traversal Trace**\n\n1. **Start at Node 5:**\n   - Visited: $\\{5\\}$\n   - Queue: `[5]`\n   - Traversal sequence: $5$\n2. **Dequeue 5:**\n   - Neighbors of 5: $3, 4, 6$ (all unvisited).\n   - Enqueue in ascending numerical order: `3`, `4`, `6`.\n   - Visited: $\\{5, 3, 4, 6\\}$\n   - Queue: `[3, 4, 6]`\n   - Traversal sequence: $5, 3, 4, 6$\n3. **Dequeue 3:**\n   - Neighbors of 3: $1, 2, 4, 5$.\n   - Unvisited neighbors: $1, 2$.\n   - Enqueue in ascending numerical order: `1`, `2`.\n   - Visited: $\\{5, 3, 4, 6, 1, 2\\}$\n   - Queue: `[4, 6, 1, 2]`\n   - Traversal sequence: $5, 3, 4, 6, 1, 2$\n4. **Remaining Queue Processing (`4, 6, 1, 2`):**\n   - All remaining adjacent vertices have already been visited, so no new nodes are added.\n\nThe resulting BFS traversal order is **5, 3, 4, 6, 1, 2**.",
+        "generated": null
+      },
+      "sourcePage": 6
+    },
+    {
+      "num": 5,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "Consider the following graph:\n\n![](asset:ae7d5c74c0efab3e4e4a2cb3bb60c2bb69474f357e3e669e2d65338e1c6fd633)\n\n**DFS traversal** is started from node `a` on the given graph. The nodes are listed in the order they are visited. Which of the following is the possible output?\n**Note:** When multiple eligible nodes are present to visit, DFS picks the nodes which is alphabetically prior.",
+      "options": [
+        {
+          "key": "a",
+          "md": "a b c d e f g"
+        },
+        {
+          "key": "b",
+          "md": "a b c f e d g"
+        },
+        {
+          "key": "c",
+          "md": "a b c e d f g"
+        },
+        {
+          "key": "d",
+          "md": "a b c e f d g"
+        }
+      ],
+      "answer": "b",
+      "explanation": {
+        "official": "**Step-by-Step DFS Traversal**\n\n- **Adjacency lists (sorted alphabetically):**\n  - **a:** $[b, d]$\n  - **b:** $[a, c, d, e]$\n  - **c:** $[b, f]$\n  - **d:** $[a, b, e, g]$\n  - **e:** $[b, d, f, g]$\n  - **f:** $[c, e, g]$\n  - **g:** $[d, e, f]$\n\n**Execution Trace**\n\n1. **Start at `a`:**\n   - Unvisited neighbors: $b, d$ $\\implies$ picks `b`.\n   - Traversal: $a, b$\n2. **From `b`:**\n   - Unvisited neighbors: $c, d, e$ $\\implies$ picks `c`.\n   - Traversal: $a, b, c$\n3. **From `c`:**\n   - Unvisited neighbors: $f$ $\\implies$ picks `f`.\n   - Traversal: $a, b, c, f$\n4. **From `f`:**\n   - Unvisited neighbors: $e, g$ $\\implies$ picks `e`.\n   - Traversal: $a, b, c, f, e$\n5. **From `e`:**\n   - Unvisited neighbors: $d, g$ $\\implies$ picks `d`.\n   - Traversal: $a, b, c, f, e, d$\n6. **From `d`:**\n   - Unvisited neighbors: $g$ $\\implies$ picks `g`.\n   - Traversal: $a, b, c, f, e, d, g$\n7. **From `g`:**\n   - All adjacent vertices ($d, e, f$) are already visited $\\implies$ Backtracks until the call stack unwinds.\n\nThe final DFS traversal order is **a b c f e d g**.",
+        "generated": null
+      },
+      "sourcePage": 8
+    },
+    {
+      "num": 6,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "Consider the following undirected graph:\n\n![](asset:48a74b39b601f6c07b1b729a90b376d587f580c9b793878ff4b63fb636bd96fc)\n\nThe maximum number of possible routes between node `0` and node `1` in the given graph without going through the same node again except for starting node `0` and end node `1` is ___.",
+      "options": null,
+      "answer": 3,
+      "explanation": {
+        "official": "To find the maximum number of simultaneous routes (internally vertex-disjoint paths) between node **0** and node **1** such that no two routes share any intermediate nodes:\n\n**Graph Connectivity Analysis**\n\n- **Neighbors of node 0:** $\\{2, 3, 6\\}$ (Degree = 3)\n- **Neighbors of node 1:** $\\{3, 5, 6\\}$ (Degree = 3)\n\nThe maximum number of paths that do not share intermediate vertices cannot exceed $\\min(\\deg(0), \\deg(1)) = 3$.\n\n**Finding the 3 Disjoint Routes**\n\nWe can construct 3 mutually vertex-disjoint paths connecting node 0 to node 1:\n\n1. **Route 1:** $0 \\rightarrow 6 \\rightarrow 1$\n\n   *(Intermediate node: $\\{6\\}$)*\n2. **Route 2:** $0 \\rightarrow 3 \\rightarrow 1$\n\n   *(Intermediate node: $\\{3\\}$)*\n3. **Route 3:** $0 \\rightarrow 2 \\rightarrow 4 \\rightarrow 5 \\rightarrow 1$\n\n   *(Intermediate nodes: $\\{2, 4, 5\\}$)*\n\n**Conclusion**\n\nThe intermediate node sets $\\{6\\}$, $\\{3\\}$, and $\\{2, 4, 5\\}$ are completely disjoint. Because node 0 and node 1 each have a degree of 3, it is impossible to have more than 3 such routes.\n\nThe maximum number of possible routes is **3**.",
+        "generated": null
+      },
+      "sourcePage": 10
+    },
+    {
+      "num": 7,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "**Virus Spread in a Computer Network**\n\nYou are given a computer network represented as an adjacency list. Each node in the network represents a computer, and an edge between two nodes indicates a network connection. A virus has infected one of the computers. The virus spreads from an infected computer to each of its neighbors in one time step. Your task is to find the minimum number of time steps required for the virus to infect all computers in the network.\n\nWhich of the following algorithm is best suited and efficient for solving this problem?",
+      "options": [
+        {
+          "key": "a",
+          "md": "Breadth-first search."
+        },
+        {
+          "key": "b",
+          "md": "Depth-first search."
+        }
+      ],
+      "answer": "a",
+      "explanation": {
+        "official": "**Why Breadth-First Search (BFS) is optimal:**\n\n- The problem models unit-time uniform expansion: each step takes exactly 1 time unit to infect all direct neighbors.\n- In an unweighted graph, **BFS traverses level by level**, where level $k$ corresponds exactly to computers reached at time step $k$.\n- Finding the minimum time to infect all reachable nodes is equivalent to computing the maximum shortest-path distance from the source infected node to any other node, which BFS finds directly in optimal $O(V+E)$ time.\n\n**Why Depth-First Search (DFS) is not suited:**\n\n- DFS traverses along a single path as deeply as possible before backtracking.\n- Because DFS does not explore nodes in order of their shortest distance from the source, it cannot track parallel unit-time wavefront propagation without exhaustively checking paths, making it inefficient and ill-suited for shortest time/path problems in unweighted graphs.",
+        "generated": null
+      },
+      "sourcePage": 12
+    },
+    {
+      "num": 8,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "**Virus Spread in a Computer Network**\n\nYou are given a computer network represented as an adjacency list. Each node in the network represents a computer, and an edge between two nodes indicates a network connection. A virus has infected one of the computers. The virus spreads from an infected computer to each of its neighbors in one time step. Your task is to find the minimum number of time steps required for the virus to infect all computers in the network.\n\nIn the previous **question-7**, consider the network with 10 computers (labelled from 0 to 9) given below in the adjacency list where in each `key: value`, `key` represents the computer and `value` represent the list of computer which are direct connected to that computer. The computer with the label `3` is initially infected.\n\n```\n10 //represent total computers in network\n{0:[1],1:[0,2,3],2:[1,4],3:[1,5],4:[2,8],5:[3,6],6:[5,7],7:[6,8,9],8:[4,7],9:[7]} //adjacency list for network\n3 //represent initially infected computer\n```\n\nThe minimum number of time steps required for the virus to infect all computers in the network is ___.",
+      "options": null,
+      "answer": 4,
+      "explanation": {
+        "official": "To find the minimum number of time steps required for the virus to infect all computers, perform a Breadth-First Search (BFS) starting from the source computer **3**:\n\n**BFS Level-by-Level Infection Trace**\n\n- **Time $t=0$:**\n  - Initially infected: $\\{3\\}$\n- **Time $t=1$:**\n  - Direct neighbors of $3$: $\\{1, 5\\}$\n  - Newly infected: $\\{1, 5\\}$\n- **Time $t=2$:**\n  - Neighbors of $1$: $0, 2$\n  - Neighbors of $5$: $6$\n  - Newly infected: $\\{0, 2, 6\\}$\n- **Time $t=3$:**\n  - Neighbors of $0$: None uninfected\n  - Neighbors of $2$: $4$\n  - Neighbors of $6$: $7$\n  - Newly infected: $\\{4, 7\\}$\n- **Time $t=4$:**\n  - Neighbors of $4$: $8$\n  - Neighbors of $7$: $8, 9$\n  - Newly infected: $\\{8, 9\\}$\n\n**Summary of Infection Times**\n\n| Time Step (t) | Newly Infected Computers | Total Computers Infected |\n|---|---|---|\n| **0** | $3$ | 1 |\n| **1** | $1, 5$ | 3 |\n| **2** | $0, 2, 6$ | 6 |\n| **3** | $4, 7$ | 8 |\n| **4** | $8, 9$ | 10 |\n\nAll 10 computers are infected by time step **4**.",
+        "generated": null
+      },
+      "sourcePage": 13
+    },
+    {
+      "num": 9,
+      "type": "numeric",
+      "marks": 1.0,
+      "stem": "Applying for permits to set up a company is an 9-step process. These steps can be performed in parallel but some steps depend on others, as described below.\n\n- Step 1 must be completed before steps 3 and 4 start.\n- Step 2 must be completed before steps 3, 6 and 7 start.\n- Step 3 must be completed before step 7 starts.\n- Step 4 must be completed before step 5 starts.\n- Step 5 must be completed before step 7 starts.\n- Step 7 must be completed before steps 8 and 9 start.\n\nEach step takes a week to complete. What is the minimum number of weeks required to get all the permits in place?",
+      "options": null,
+      "answer": 5,
+      "explanation": {
+        "official": "This problem models project scheduling on a Directed Acyclic Graph (DAG), where the minimum total time required corresponds to the **longest path (critical path)** from any start step to any finish step.\n\n**Dependency Graph (Prerequisites)**\n\n- $1 \\rightarrow 3$\n- $1 \\rightarrow 4$\n- $2 \\rightarrow 3, 6, 7$\n- $3 \\rightarrow 7$\n- $4 \\rightarrow 5$\n- $5 \\rightarrow 7$\n- $7 \\rightarrow 8, 9$\n\n**Parallel Execution Schedule (Week by Week)**\n\n- **Week 1:** Steps with no prerequisites can run in parallel:\n  - Execute **Step 1** and **Step 2**.\n- **Week 2:** Prerequisites for Steps 3, 4, and 6 are met:\n  - Execute **Step 3**, **Step 4**, and **Step 6**.\n- **Week 3:** Step 4 is complete, enabling Step 5:\n  - Execute **Step 5**.\n- **Week 4:** Steps 2, 3, and 5 are all complete, satisfying all prerequisites for Step 7:\n  - Execute **Step 7**.\n- **Week 5:** Step 7 is complete, enabling the final steps:\n  - Execute **Step 8** and **Step 9**.\n\n**Critical Path**\n\nThe bottleneck chain determining the duration is:\n\n![](asset:db472101eb3bae382cffb17ed02e3621484622de52567af254355253902dde0c)\n\nSince this path consists of 5 sequential dependent steps and each takes 1 week, the minimum time required is **5** weeks.",
+        "generated": null
+      },
+      "sourcePage": 15
+    },
+    {
+      "num": 10,
+      "type": "mcq",
+      "marks": 1.0,
+      "stem": "**Cool Worker**\n\nA group of workers has to complete a list of tasks, those tasks have dependencies within the task list. But the workers prefer some interesting tasks and hate to do some boring ones. They always do the most interesting one among the available tasks (with no dependency) to be done.\n\nYou are given **9** task(labelled from 0 to 8) with an adjacency list `AList` representing the dependencies, where each `key: value` represents that task `key` should be complete before all tasks inside the corresponding `value` list. A list `preference` is the tasks sorted in preferred order, in which the task in index `0` is the most preferred and the last index (last element) is the least preferred.\n\n```python\nAList = {0: [1, 2, 3],\n         1: [7],\n         2: [3, 5],\n         3: [4, 1, 8],\n         7: [],\n         5: [6, 1],\n         4: [5, 7],\n         8: [5],\n         6: [7]}\npreference = [1, 3, 2, 6, 8, 5, 4, 0, 7]\n```\n\nWhich of the following is the correct order in which the tasks will be done?",
+      "options": [
+        {
+          "key": "a",
+          "md": "[0, 2, 3, 8, 4, 5, 7, 6, 1]"
+        },
+        {
+          "key": "b",
+          "md": "[0, 2, 3, 8, 1, 5, 4, 6, 7]"
+        },
+        {
+          "key": "c",
+          "md": "[0, 2, 3, 8, 4, 5, 1, 6, 7]"
+        },
+        {
+          "key": "d",
+          "md": "[0, 2, 3, 8, 4, 6, 5, 1, 7]"
+        }
+      ],
+      "answer": "c",
+      "explanation": {
+        "official": "The problem asks for a **lexicographical topological sort** (Kahn's algorithm) where ties among available tasks (in-degree = 0) are broken using the priority order given by `preference = [1, 3, 2, 6, 8, 5, 4, 0, 7]`.\n\n**Step 1: In-Degree Calculation**\n\nCount the incoming dependencies for each task:\n\n- $0$: $0$\n- $1$: $0 \\rightarrow 1, 3 \\rightarrow 1, 5 \\rightarrow 1 \\implies 3$\n- $2$: $0 \\rightarrow 2 \\implies 1$\n- $3$: $0 \\rightarrow 3, 2 \\rightarrow 3 \\implies 2$\n- $4$: $3 \\rightarrow 4 \\implies 1$\n- $5$: $2 \\rightarrow 5, 4 \\rightarrow 5, 8 \\rightarrow 5 \\implies 3$\n- $6$: $5 \\rightarrow 6 \\implies 1$\n- $7$: $1 \\rightarrow 7, 4 \\rightarrow 7, 6 \\rightarrow 7 \\implies 3$\n- $8$: $3 \\rightarrow 8 \\implies 1$\n\n**Step 2: Step-by-Step Simulation**\n\n- **Initial available set:** $\\{0\\}$\n  - Choose `0`.\n  - Outgoing: decrements in-degree of $1$ (to 2), $2$ (to 0), $3$ (to 1).\n  - Result: `[0]`\n- **Available:** $\\{2\\}$\n  - Choose `2`.\n  - Outgoing: decrements $3$ (to 0), $5$ (to 2).\n  - Result: `[0, 2]`\n- **Available:** $\\{3\\}$\n  - Choose `3`.\n  - Outgoing: decrements $4$ (to 0), $1$ (to 1), $8$ (to 0).\n  - Result: `[0, 2, 3]`\n- **Available:** $\\{4, 8\\}$\n  - Checking `preference = [1, 3, 2, 6, 8, 5, 4, 0, 7]`: **8** comes before 4.\n  - Choose `8`.\n  - Outgoing: decrements $5$ (to 1).\n  - Result: `[0, 2, 3, 8]`\n- **Available:** $\\{4\\}$\n  - Choose `4`.\n  - Outgoing: decrements $5$ (to 0), $7$ (to 2).\n  - Result: `[0, 2, 3, 8, 4]`\n- **Available:** $\\{5\\}$\n  - Choose `5`.\n  - Outgoing: decrements $6$ (to 0), $1$ (to 0).\n  - Result: `[0, 2, 3, 8, 4, 5]`\n- **Available:** $\\{1, 6\\}$\n  - Checking preference: **1** comes before 6.\n  - Choose `1`.\n  - Outgoing: decrements $7$ (to 1).\n  - Result: `[0, 2, 3, 8, 4, 5, 1]`\n- **Available:** $\\{6\\}$\n  - Choose `6`.\n  - Outgoing: decrements $7$ (to 0).\n  - Result: `[0, 2, 3, 8, 4, 5, 1, 6]`\n- **Available:** $\\{7\\}$\n  - Choose `7`.\n  - Result: `[0, 2, 3, 8, 4, 5, 1, 6, 7]`\n\n**Final Order**\n\nThe resulting task execution sequence is `[0, 2, 3, 8, 4, 5, 1, 6, 7]`.",
+        "generated": null
+      },
+      "sourcePage": 17
+    }
+  ],
+  "assets": {
+    "d9b4eec5a7f394a56fc23b9c26b46c8eb0c452a5c0e2ff70380de5013e79ec0e": {
+      "kind": "diagram",
+      "text": "Caption: \"Consider the following graph\"\n\nAn undirected graph with 6 nodes, each drawn as a circle labeled 1 to 6. Layout: node 1 at top, nodes 2, 3, 4 in a middle row (2 left, 3 centre, 4 right), node 5 below node 3, and node 6 at the bottom.\n\nEdges (10 in total):\n- 1–2\n- 1–3\n- 1–4\n- 2–3\n- 3–4\n- 3–5\n- 4–5\n- 2–6\n- 4–6\n- 5–6\n\nNode degrees: 1 has 3, 2 has 3, 3 has 4, 4 has 4, 5 has 3, 6 has 3.",
+      "w": 485,
+      "h": 645
+    },
+    "ae7d5c74c0efab3e4e4a2cb3bb60c2bb69474f357e3e669e2d65338e1c6fd633": {
+      "kind": "diagram",
+      "text": "An undirected graph with 7 vertices, drawn as circles labelled a, b, c, d, e, f, g. There are no edge weights or arrows.\n\nApproximate layout: g at top-left-center, f at top-right, d at middle-left, e at center, c at middle-right, a at bottom-left, b at bottom-center.\n\nEdges (11 in total):\n- g–f\n- g–d\n- g–e\n- f–e\n- f–c\n- d–e\n- d–a\n- d–b\n- e–b\n- c–b\n- a–b\n\nDegrees: a=2, b=4, c=2, d=4, e=4, f=3, g=3.",
+      "w": 865,
+      "h": 864
+    },
+    "48a74b39b601f6c07b1b729a90b376d587f580c9b793878ff4b63fb636bd96fc": {
+      "kind": "diagram",
+      "text": "An undirected graph with 7 vertices, labeled 0 to 6, drawn as circles roughly around a ring. Approximate positions: 5 at top, 6 at upper right, 1 at right, 0 at lower right, 2 at bottom, 3 at left-lower, 4 at upper left.\n\nEdges (11 in total):\n- 5–6\n- 5–4\n- 5–1\n- 6–1\n- 6–0\n- 4–3\n- 4–2\n- 3–1\n- 3–0\n- 3–2\n- 2–0\n\nVertex degrees: 0 has 3 (6, 3, 2); 1 has 3 (5, 6, 3); 2 has 3 (4, 3, 0); 3 has 4 (4, 1, 0, 2); 4 has 3 (5, 3, 2); 5 has 3 (6, 4, 1); 6 has 3 (5, 1, 0).",
+      "w": 692,
+      "h": 704
+    },
+    "db472101eb3bae382cffb17ed02e3621484622de52567af254355253902dde0c": {
+      "kind": "text",
+      "text": "$1 \\longrightarrow 4 \\longrightarrow 5 \\longrightarrow 7 \\longrightarrow 8$ (or 9)",
+      "w": 463,
+      "h": 67
+    }
+  }
+}
