@@ -22,6 +22,10 @@ This Next.js version has breaking changes: APIs, conventions and file structure 
 - `ingest/data/` holds downloaded PDFs and ingester output. It is gitignored; never commit it.
 - `ingest/evals/<run>/w<NN>/questions.json` are hand-written expected outputs, used to grade the parser. Official text in them is transcribed verbatim, typos included.
 
+## Agents
+
+- Never run more than 2 subagents at the same time. Batch larger work (one agent per week, say) two at a time, starting the next only when one finishes.
+
 ## Commands
 
 Run from the repo root (`just` lists them all):
