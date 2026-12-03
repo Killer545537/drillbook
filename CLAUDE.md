@@ -36,6 +36,7 @@ Run from the repo root (`just` lists them all):
 - `just check`: lint, format checks, type checks (ty, tsc) and both sides' tests. Must pass before every commit.
 - `just dev`: start the site.
 - `just ingest <course> <week>`: run the ingester on `ingest/data/<course>/w<NN>/solution.pdf`, its LLM calls through `claude -p` on your subscription (`DRILL_LLM=api` uses `ANTHROPIC_API_KEY` instead). Review `verify.json`'s flags before pushing.
+- `just eval [from]`: re-run the ingester on every week in `ingest/evals/` and score it (`from=structure`, the default, reuses the cached extraction; `from=extract` starts from the PDFs). Run it before and after changing a prompt or the extract stage.
 - `just push <course> <week>`: upload a week's images to R2, then its questions to the site's `POST /api/ingest`, with settings from `ingest/.env` (never commit it).
 
 CI (`.github/workflows/`) has one workflow per flow (`lint`, `typecheck`, `test`, `gen`), each calling only `just`; the shared `.github/actions/setup` installs the tools and runs `just setup`. A new flow is a recipe first, then a workflow that calls it.

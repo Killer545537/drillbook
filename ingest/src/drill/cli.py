@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from drill.enrich import enrich
+from drill.evaluate import evaluate
 from drill.extract import assets, extract
 from drill.push import push
 from drill.structure import structure
@@ -38,10 +39,15 @@ def main(argv: list[str] | None = None) -> None:
     send = commands.add_parser(
         "push", help="upload the week's images to R2, then its questions to the site (reads ingest/.env)"
     )
+    score = commands.add_parser("eval", help="re-run the pipeline on every week in evals/ and score it")
+    score.add_argument("--from", dest="start", choices=("structure", "extract"), default="structure")
     for command in (ingest, run, send):
         command.add_argument("--course", type=course_id, required=True)
         command.add_argument("--week", type=int, required=True)
     args = parser.parse_args(argv)
+    if args.command == "eval":
+        evaluate(args.start)
+        return
 
     folder = ROOT / "data" / args.course / f"w{args.week:02}"
     folder.mkdir(parents=True, exist_ok=True)

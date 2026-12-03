@@ -54,6 +54,11 @@ seed:
 ingest course week:
     cd ingest && DRILL_LLM="${DRILL_LLM:-claude-code}" uv run drill ingest "data/{{course}}/w$(printf %02d {{week}})/solution.pdf" --course {{course}} --week {{week}}
 
+# Re-run the ingester on every week in ingest/evals/ and score it: from=structure reuses the cached extraction (one
+# LLM call a week), from=extract re-runs everything from the PDF
+eval from="structure":
+    cd ingest && DRILL_LLM="${DRILL_LLM:-claude-code}" uv run drill eval --from {{from}}
+
 # Push a week: its images to R2, then its questions to the site (settings from ingest/.env)
 push course week:
     cd ingest && uv run --env-file .env drill push --course {{course}} --week {{week}}
