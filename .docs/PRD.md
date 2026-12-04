@@ -113,19 +113,19 @@ Build against one hand-written week first, then replace the hand-writing with th
   Done when: the hand-written file validates on both sides.
 - [x] **3. Database and Practice page.** Drizzle tables, a seed from the hand-written file, the Practice screen reading it.
   Done when: you can practise the week locally, math and images rendering.
-  Images are not yet seen on screen: Week 1 has none and R2 comes in step 4, so check them then.
+  Figures in stems and explanations render from R2 (Weeks 5–9).
 - [ ] **4. Ingest endpoint and push.** `POST /api/ingest` plus `drill push`, R2 bucket on a custom domain.
   Status: the endpoint, `drill push` and the R2 bucket (on its `r2.dev` URL) work locally. Left: the custom domain and the deployed site.
   Done when: pushing the hand-written week makes it appear on the deployed site, and pushing it again changes nothing.
-- [ ] **5. Extract and assets.** Docling layout, page renders, crops, hashing, kind and transcription.
+- [x] **5. Extract and assets.** Docling layout, page renders, crops, hashing, kind and transcription.
   Done when: every figure in the week's PDF is cropped cleanly and labelled.
   Built. `just eval extract` re-runs Weeks 1–9 from their PDFs: 21 figures across Weeks 5–9, cropped without catching nearby text and without duplicates, and labelled through `claude -p`.
-- [ ] **6. Structure.** LLM structuring with placeholders.
+- [x] **6. Structure.** LLM structuring with placeholders.
   Done when: the output matches your hand-written file for that week.
   Built. Through `claude -p` on Sonnet 5.5, `just eval extract` scores 88 of 88 eval questions in Weeks 1–9 (type, key, marks, options, figure count, stem). Earlier runs scored 83–86: Week 3's follow-up questions sometimes put the earlier question's setup after their own text, and Week 8 Q1's PDF accepts either of two keys.
-- [ ] **7. Verify and enrich.** Deterministic checks, the independent solve, generated explanations.
+- [x] **7. Verify and enrich.** Deterministic checks, the independent solve, generated explanations.
   Done when: a deliberately broken key is flagged.
-  Built. The checks are tested, a broken key is flagged with a stand-in solver, and the real solve runs through `claude -p`: on Weeks 1 and 7 it flags one question (Week 1 Q7, where it disputes the official key).
+  Built. The checks are tested, a broken key is flagged with a stand-in solver, and the real solve runs through `claude -p`: across Weeks 1–9 it disputes three official keys (Week 1 Q7, Week 4 Q8, Week 5 Q6), still to be settled.
 - [ ] **8. A second course.** Pick one with a different PDF layout.
   Done when: it ingests with no code changes, only prompt tweaks.
 - [x] **9. The rest of the site.** Auth, course library and dashboard, mistake ledger with FSRS, timed mocks, search, profile.

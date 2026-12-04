@@ -34,4 +34,4 @@ schema/   Zod schema: the single source of truth, exported as JSON Schema
 
 ## Status
 
-Planning. Nothing is built yet; see the build order in [PRD.md](PRD.md#build-order).
+Built and running locally against the Neon dev branch; not deployed yet. Weeks 1–9 of `noc26_cs173` are ingested, pushed and graded as evals (88 of 88 questions). Left: a second course, an image-only question and an image option, the custom domain and the deployed site. See the build order in [PRD.md](PRD.md#build-order).
