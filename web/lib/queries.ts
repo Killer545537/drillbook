@@ -7,6 +7,7 @@ import { courses } from "../db/schema/courses.ts";
 import { questions } from "../db/schema/questions.ts";
 import { route } from "./route.ts";
 import { MATCH_END, MATCH_START, SEARCH_LIMIT, snippetRuns, TS_CONFIG } from "./search.ts";
+import { traced } from "./trace.ts";
 
 // A question is live while at least one run still includes it (see seenInRuns in db/schema/questions.ts).
 export const live = sql`cardinality(${questions.seenInRuns}) > 0`;
@@ -125,11 +126,7 @@ const HEADLINE = `StartSel=${MATCH_START}, StopSel=${MATCH_END}, MaxFragments=1,
 // Figures are left out of the snippet: a hash means nothing to a reader.
 const FIGURE_REF = String.raw`!\[[^]]*\]\(asset:[0-9a-f]+\)`;
 
-/** Live questions matching a tsquery string from toTsQuery (lib/search.ts), best match first, with a snippet of
- * the stem. Keyed by that normalized string, so "Graph " and "graph" share one cache entry. */
-export async function searchQuestions(tsQuery: string) {
-  "use cache";
-  cacheFor("courses");
+async function findQuestions(tsQuery: string) {
   const config = sql.raw(`'${TS_CONFIG}'`);
   const query = sql`to_tsquery(${config}, ${tsQuery})`;
   const rows = await db
@@ -162,4 +159,19 @@ export async function searchQuestions(tsQuery: string) {
     // Opens the practice week at this question.
     href: route(`${practiceHref(r.courseId, r.week)}?q=${r.num}`),
   }));
+}
+
+/** Live questions matching a tsquery string from toTsQuery (lib/search.ts), best match first, with a snippet of
+ * the stem. Keyed by that normalized string, so "Graph " and "graph" share one cache entry. */
+export async function searchQuestions(tsQuery: string) {
+  "use cache";
+  cacheFor("courses");
+  // The word count, not the words: search text is whatever someone typed.
+  const attributes = { "search.terms": tsQuery.split(" & ").length };
+  const hits = await traced("searchQuestions", attributes, async (span) => {
+    const found = await findQuestions(tsQuery);
+    span.setAttribute("search.results", found.length);
+    return found;
+  });
+  return hits;
 }

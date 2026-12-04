@@ -1,15 +1,14 @@
 "use server";
 
-import { grade } from "@drillbook/schema/grade";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db/index.ts";
 import { questions } from "@/db/schema/questions.ts";
 import { live, weekQuestions } from "@/lib/queries.ts";
-import { responseOf } from "@/lib/responses.ts";
-import { gradable } from "@/lib/week.tsx";
+import { traced } from "@/lib/trace.ts";
 
+import { gradeMock, isCorrect } from "./grading.ts";
 import { currentUserId } from "./queries.ts";
 import { saveGraded } from "./save.ts";
 
@@ -27,14 +26,18 @@ const CheckedAnswer = z.object({
  * live. */
 export async function recordAnswer(input: z.input<typeof CheckedAnswer>) {
   const { questionId, response, mode } = CheckedAnswer.parse(input);
-  const userId = await currentUserId();
-  if (userId === undefined) return;
-  const [q] = await db
-    .select({ type: questions.type, answer: questions.answer })
-    .from(questions)
-    .where(and(eq(questions.id, questionId), live));
-  if (q === undefined) return;
-  await saveGraded(userId, [{ questionId, response, correct: grade(gradable(q), response) }], mode);
+  await traced("recordAnswer", { "question.id": questionId, "answer.mode": mode }, async (span) => {
+    const userId = await currentUserId();
+    span.setAttribute("viewer.signed_in", userId !== undefined);
+    if (userId === undefined) return;
+    const [q] = await db
+      .select({ type: questions.type, answer: questions.answer })
+      .from(questions)
+      .where(and(eq(questions.id, questionId), live));
+    span.setAttribute("question.live", q !== undefined);
+    if (q === undefined) return;
+    await saveGraded(userId, [{ questionId, response, correct: isCorrect(q, response) }], mode);
+  });
 }
 
 const MockSubmission = z.object({
@@ -52,16 +55,14 @@ const MockSubmission = z.object({
 /** Grades a submitted mock and saves it with one attempt per answered question, for the signed-in learner. */
 export async function submitMock(input: z.input<typeof MockSubmission>) {
   const { courseId, week, answers, seconds } = MockSubmission.parse(input);
-  const userId = await currentUserId();
-  if (userId === undefined) return;
-  const rows = await weekQuestions(courseId, week);
-  if (rows.length === 0) return;
-  const graded = rows.flatMap((r) => {
-    const q = gradable(r);
-    const response = responseOf(q, answers[String(r.num)]);
-    return response === undefined ? [] : [{ questionId: r.id, response, correct: grade(q, response), marks: r.marks }];
+  await traced("submitMock", { "course.id": courseId, "course.week": week, "mock.seconds": seconds }, async (span) => {
+    const userId = await currentUserId();
+    span.setAttribute("viewer.signed_in", userId !== undefined);
+    if (userId === undefined) return;
+    const rows = await weekQuestions(courseId, week);
+    if (rows.length === 0) return;
+    const { graded, score, maxScore } = gradeMock(rows, answers);
+    span.setAttributes({ "questions.count": rows.length, "answers.count": graded.length });
+    await saveGraded(userId, graded, { courseId, week, seconds, score, maxScore });
   });
-  const score = graded.reduce((n, g) => n + (g.correct ? g.marks : 0), 0);
-  const maxScore = rows.reduce((n, r) => n + r.marks, 0);
-  await saveGraded(userId, graded, { courseId, week, seconds, score, maxScore });
 }

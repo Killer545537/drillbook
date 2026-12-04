@@ -217,6 +217,25 @@ No websockets are needed.
 
 react-markdown with remark-math and rehype-katex renders inside Server Components, so students load only KaTeX's CSS. `asset:<sha>` links are rewritten to the R2 public URL. The landing's sample questions go through the same renderer (`Md`/`MdInline` in `web/lib/markdown.tsx`), handed to its client components as rendered nodes, so their math matches the study pages; the `(study)` and `(marketing)` layouts each import KaTeX's stylesheet.
 
+### Tracing
+
+OpenTelemetry through `@vercel/otel`, registered as service `drillbook` in `web/instrumentation.ts`.
+
+- **Free.** Next.js's own spans (each request, route render, route handler, metadata), Better Auth's (its endpoints and hooks) and one `fetch` span per outgoing request. Neon's driver queries over `fetch`, so every Drizzle and Better Auth query shows as a `fetch POST …/sql` child without wrapping it; a `db.batch` is one span.
+- **Ours**, made with `traced()` in `web/lib/trace.ts`. A failed one records only the error's class, since a query error's message carries its parameters.
+
+| Span | Attributes |
+| --- | --- |
+| `upsertWeek` | `course.run`, `course.id`, `course.week`, `questions.count`, `assets.count`, `questions.inserted`, `questions.updated`, `questions.retired` |
+| `searchQuestions` | `search.terms` (word count, never the words), `search.results` |
+| `recordAnswer` | `question.id`, `answer.mode`, `viewer.signed_in`, `question.live` |
+| `submitMock` | `course.id`, `course.week`, `mock.seconds`, `viewer.signed_in`, `questions.count`, `answers.count` |
+
+- **Never in a span:** emails, names, answers, search text or tokens. Next puts the full URL on request spans, so `web/instrumentation.ts` cuts every query string (mock answers, search text, OAuth codes) before export. Errors thrown inside Next's or Better Auth's own spans are recorded as those libraries choose.
+- **`"use cache"`.** A cached function's body only runs on a miss, so `searchQuestions` and the queries inside any cached read appear only then; a hit has no span.
+- **Export.** Set by the standard `OTEL_EXPORTER_OTLP_ENDPOINT` and `OTEL_EXPORTER_OTLP_HEADERS`, which the library reads itself (not through `web/env.ts`), so moving to a hosted backend needs no code change. Unset, spans go to OTLP's default, `http://localhost:4318`; with nothing listening there the export fails silently and the site runs as normal.
+- **Local viewer.** `just traces` runs Jaeger in Docker (OTLP over HTTP on 4318, UI on http://localhost:16686). That is the default endpoint, so `just dev` needs no setting to reach it.
+
 ## Database
 
 Neon Postgres through Drizzle (`web/db/schema/`, migrations in `web/db/migrations/`), in eight tables plus BetterAuth's own. A question belongs to a course rather than a single run, so a question recycled across the January and July runs is one row and a student's history carries over.

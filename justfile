@@ -67,5 +67,9 @@ push course week:
 dev:
     pnpm --dir web dev
 
+# Start a local Jaeger in Docker for the site's traces: OTLP over HTTP on 4318, the UI on http://localhost:16686
+traces:
+    docker run --rm --name drillbook-jaeger -p 127.0.0.1:4318:4318 -p 127.0.0.1:16686:16686 jaegertracing/jaeger:2.23.0
+
 # Everything that must pass before a commit
 check: lint typecheck test

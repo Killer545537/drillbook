@@ -7,7 +7,8 @@ import { z } from "zod";
 
 import { db } from "@/db/index.ts";
 import { env } from "@/env.ts";
-import { missingAssets, upsertWeek } from "@/lib/ingest.ts";
+import { upsertWeek } from "@/lib/ingest.ts";
+import { missingAssets } from "@/lib/missing-assets.ts";
 
 // drill push's POST: { week: <questions.json>, source: { pdfSha256, parserVersion } }. The week itself is validated by
 // the contract (Week, with its cross-field rules) inside upsertWeek.

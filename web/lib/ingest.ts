@@ -8,8 +8,8 @@ import { assets } from "../db/schema/assets.ts";
 import { courseRuns } from "../db/schema/courses.ts";
 import { questions } from "../db/schema/questions.ts";
 import { sources } from "../db/schema/sources.ts";
-import { env } from "../env.ts";
 import { TS_CONFIG } from "./search.ts";
+import { traced } from "./trace.ts";
 
 // `search` is computed in SQL (searchDocument below).
 type QuestionRow = Omit<typeof questions.$inferInsert, "search"> & { contentHash: string; search: SQL };
@@ -104,25 +104,11 @@ const upsertAssets = (db: Db, rows: AssetRow[]) =>
 const assetRowsOf = (week: Week): AssetRow[] =>
   Object.entries(week.assets).map(([sha256, a]) => ({ sha256, kind: a.kind, text: a.text, width: a.w, height: a.h }));
 
-/** The images of these hashes not yet served from R2 (a HEAD on the public URL each). POST /api/ingest refuses a week
- * that points at one, so the site never shows a broken image. */
-export async function missingAssets(shas: string[]) {
-  if (shas.length === 0) return [];
-  const base = env.ASSETS_URL;
-  if (base === undefined) return shas;
-  const found = await Promise.all(
-    shas.map(async (sha) => (await fetch(`${base}/assets/${sha}.webp`, { method: "HEAD", cache: "no-store" })).ok),
-  );
-  return shas.filter((_, i) => found[i] !== true);
-}
-
 /** Where a pushed week came from, recorded in `sources`. `just seed`'s hand-written evals have none. */
 export type Source = { pdfSha256: string | null; parserVersion: number };
 
-/** Validate one week and write it in a single transaction, with its source if given. Shared by `just seed` and
- * POST /api/ingest. */
-export async function upsertWeek(db: Db, input: unknown, source?: Source) {
-  const week = Week.parse(input);
+/** Write one validated week in a single transaction, with its source if given. */
+async function writeWeek(db: Db, week: Week, source?: Source) {
   const run = week.course;
   const [found] = await db.select({ courseId: courseRuns.courseId }).from(courseRuns).where(eq(courseRuns.id, run));
   if (found === undefined) throw new Error(`unknown run ${run}: add it to web/db/courses.ts and run just seed`);
@@ -166,4 +152,26 @@ export async function upsertWeek(db: Db, input: unknown, source?: Source) {
     updated: changed.filter((r) => !r.inserted).length,
     retired: retired.length,
   };
+}
+
+/** Validate one week and write it. Shared by `just seed` and POST /api/ingest. */
+export async function upsertWeek(db: Db, input: unknown, source?: Source) {
+  const week = Week.parse(input);
+  const attributes = {
+    "course.run": week.course,
+    "course.week": week.week,
+    "questions.count": week.questions.length,
+    "assets.count": Object.keys(week.assets).length,
+  };
+  const written = await traced("upsertWeek", attributes, async (span) => {
+    const result = await writeWeek(db, week, source);
+    span.setAttributes({
+      "course.id": result.courseId,
+      "questions.inserted": result.inserted,
+      "questions.updated": result.updated,
+      "questions.retired": result.retired,
+    });
+    return result;
+  });
+  return written;
 }
