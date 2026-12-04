@@ -1,3 +1,6 @@
+# Remotion launch video: a standalone project, kept out of the repo
+video/
+
 # Source PDFs and per-week ingester output; sources.pdf_sha256 records what was ingested
 ingest/data/
 # R2 credentials for drill push
