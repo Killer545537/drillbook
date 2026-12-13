@@ -6,6 +6,9 @@ ingest/data/
 # R2 credentials for drill push
 ingest/.env
 
+# macOS custom-folder-icon file (its name ends in a carriage return)
+Icon?
+
 node_modules/
 .venv/
 __pycache__/
