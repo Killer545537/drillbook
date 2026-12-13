@@ -128,6 +128,7 @@ Build against one hand-written week first, then replace the hand-writing with th
   Built. The checks are tested, a broken key is flagged with a stand-in solver, and the real solve runs through `claude -p`: across Weeks 1–9 it disputes three official keys (Week 1 Q7, Week 4 Q8, Week 5 Q6), still to be settled.
 - [ ] **8. A second course.** Pick one with a different PDF layout.
   Done when: it ingests with no code changes, only prompt tweaks.
+  Status: Blockchain and its Applications (`noc22_cs44`, IIT Kharagpur) is on the site: Weeks 0–12, 122 questions. Its assignments are screenshots of NPTEL's graded quiz pages, not PDFs, so the ingester can't read them; Sonnet subagents transcribed each week by hand, answered every question and compared with NPTEL's accepted answers (the key is what's stored; disagreements are in each week's `check.md`). Questions the schema can't hold (a hash or a decimal range as the answer), worth 0 points, or repeated from an earlier week were left out. Still open: a course whose solution PDFs go through `just ingest`.
 - [x] **9. The rest of the site.** Auth, course library and dashboard, mistake ledger with FSRS, timed mocks, search, profile.
   Status: auth, the library, dashboard progress, the mistake ledger with FSRS and a review session over the questions due today, saved mocks with a mock-tests index, profile stats, and question search (Postgres full-text, from the app bar or ⌘K) are built, and Google sign-in is confirmed working.
   Done when: every screen in the design works against real data.
